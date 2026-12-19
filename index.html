@@ -1242,7 +1242,26 @@ body.is-dragging .bench-drop-hint { display: block; }
 
 .live-errors { gap: 6px; grid-template-columns: 1fr !important; }
 .live-errors .muted { font-weight: 500; }
-.pass-row { grid-template-columns: auto repeat(4, 1fr); background: rgba(74,168,255,0.1); border-color: rgba(74,168,255,0.3); }
+.pass-row { display: block; background: rgba(74,168,255,0.1); border-color: rgba(74,168,255,0.3); }
+.pr-head { display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; font-size: 13px; color: #bfe0ff; }
+.pr-head svg.icon { width: 16px; height: 16px; color: var(--them); flex-shrink: 0; }
+.pr-head span { flex: 1; min-width: 0; }
+.pr-head .link-btn { font-size: 12px; white-space: nowrap; }
+.pr-head.armed { color: var(--us); }
+.pr-head.armed svg.icon { color: var(--us); }
+.pr-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.out-btn.stacked { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; line-height: 1.1; }
+.out-btn.stacked .ob-num { font-family: var(--font-display); font-size: 22px; font-weight: 800; }
+.out-btn.stacked .ob-word { font-size: 11px; font-weight: 700; opacity: .85; }
+.out-btn.armed .ob-word { opacity: 1; }
+.pass-guide { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+.pass-guide li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
+.pass-guide b { color: var(--text); }
+.pg-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-3); font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.pg-num.good { background: var(--good-soft, rgba(52,211,153,.15)); color: var(--good); }
+.pg-num.bad { background: var(--bad-soft); color: var(--bad); }
+.pg-foot { font-size: 13px; line-height: 1.5; }
+.ps-hint .link-btn { font-size: 12px; }
 .pass-row .who { color: #bfe0ff; }
 .pass-row .who svg.icon { color: var(--them); }
 .out-btn.armed { background: var(--us); border-color: var(--us); color: #1d0c03; }
@@ -2196,7 +2215,16 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
     <h3>Player stats (2 taps)</h3>
     <ul>
       <li>Tap a player on the Live court, then the outcome: Serve (P1), Pass, Attack, Block (front row), Dig, and errors.</li>
-      <li>When you're serving, the server's Ace / In / Error buttons sit under the court. When they serve, tap the pass grade (3 / 2 / 1 / 0) and then the passer.</li>
+      <li>When you're serving, the server's Ace / In / Error buttons sit under the court.</li>
+      <li>When they serve, grade your team's pass (the first touch), then tap the player who passed:</li>
+    </ul>
+    <ul class="pass-guide">
+      <li><span class="pg-num good">3</span><div><b>Perfect.</b> The pass goes right to the setter. The setter barely moves and can set any hitter, including a quick set to the middle.</div></li>
+      <li><span class="pg-num">2</span><div><b>Good.</b> The setter has to move a few steps but still sets a real attack. Usually only one or two hitters are possible (no quick middle).</div></li>
+      <li><span class="pg-num">1</span><div><b>Poor.</b> The setter is scrambling, or someone else has to set. All you can do is a high, safe ball to the outside, or send it over as a free ball.</div></li>
+      <li><span class="pg-num bad">0</span><div><b>Error.</b> The serve is an ace or the pass is shanked: it hits the floor, goes out, or can't be kept in play. The other team gets the point.</div></li>
+    </ul>
+    <ul>
       <li>Block assist asks who blocked with them; both players get an assist.</li>
       <li>Open your setter's card and tap <b>Make setter</b>: every kill then credits them with an assist.</li>
       <li>Outcomes marked <b>+1</b> also score the point. Turn this off in Settings.</li>
@@ -2371,6 +2399,24 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<div id="passGuideModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Grading a pass</h2>
+      <button class="close-btn" id="closePassGuide" aria-label="Close">&times;</button>
+    </div>
+    <p class="modal-message">When the other team serves, the first touch on your side is the <b>pass</b>. Grade it by what it lets your setter do:</p>
+    <ul class="pass-guide">
+      <li><span class="pg-num good">3</span><div><b>Perfect.</b> The pass goes right to the setter. The setter barely moves and can set any hitter, including a quick set to the middle.</div></li>
+      <li><span class="pg-num">2</span><div><b>Good.</b> The setter has to move a few steps but still sets a real attack. Usually only one or two hitters are possible (no quick middle).</div></li>
+      <li><span class="pg-num">1</span><div><b>Poor.</b> The setter is scrambling, or someone else has to set. All you can do is a high, safe ball to the outside, or send it over as a free ball.</div></li>
+      <li><span class="pg-num bad">0</span><div><b>Error.</b> The serve is an ace or the pass is shanked: it hits the floor, goes out, or can't be kept in play. The other team gets the point.</div></li>
+    </ul>
+    <p class="muted pg-foot">How to log it: tap the grade under the court, then tap the player who passed (the libero bar for the libero).<br>The <b>pass average</b> on the Stats screen is all the grades added up, divided by the number of passes. Around 2.0 is solid; 2.3 or higher is excellent.</p>
+    <div class="modal-actions"><button class="btn btn-primary" id="closePassGuide2">Got it</button></div>
+  </div>
+</div>
+
 <div id="confirmActionModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -2439,6 +2485,8 @@ function setupEventListeners() {
   on('closePlayerSheet', () => closeModal('playerSheet'));
   on('psSub', () => { const pos = sheetState.pos; closeModal('playerSheet'); openSubstitution(pos); });
   on('psSetter', toggleSetter);
+  on('closePassGuide', () => closeModal('passGuideModal'));
+  on('closePassGuide2', () => closeModal('passGuideModal'));
   document.getElementById('passRowToggle').addEventListener('change', e => { appState.passRow = e.target.checked; saveState(); renderAll(); });
   on('dismissTimeout', () => { timeoutDismissedFor = document.getElementById('timeoutReasons').textContent.replace(/\d+/g, '#'); renderMomentum(); });
   document.getElementById('autoScoreToggle').addEventListener('change', e => { appState.autoScore = e.target.checked; saveState(); });
@@ -4868,7 +4916,7 @@ const TEAM_ERROR_LABELS = {
 };
 const STAT_RESULTS = {
   serve: [{ value: 'ace', label: 'Ace', tone: 'good' }, { value: 'in', label: 'In', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
-  pass: [{ value: '3', label: '3', tone: 'good' }, { value: '2', label: '2', tone: 'neutral' }, { value: '1', label: '1', tone: 'neutral' }, { value: '0', label: '0', tone: 'bad' }],
+  pass: [{ value: '3', label: '3', word: 'Perfect', tone: 'good' }, { value: '2', label: '2', word: 'Good', tone: 'neutral' }, { value: '1', label: '1', word: 'Poor', tone: 'neutral' }, { value: '0', label: '0', word: 'Error', tone: 'bad' }],
   attack: [{ value: 'kill', label: 'Kill', tone: 'good' }, { value: 'attempt', label: 'Attempt', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
   block: [{ value: 'solo', label: 'Solo', tone: 'good' }, { value: 'assist', label: 'Assist', tone: 'good' }, { value: 'error', label: 'Error', tone: 'bad' }],
   dig: [{ value: 'dig', label: 'Dig', tone: 'good' }]
@@ -5389,7 +5437,8 @@ function toggleSetter() {
 function outcomeButton(tag, r, playerId) {
   const winner = autoScoreOn() ? pointWinnerFor(tag, r.value) : null;
   const pt = winner ? `<span class="pt ${winner}">+1</span>` : '';
-  return `<button class="out-btn ${r.tone}" data-tag="${tag}" data-result="${r.value}" data-player="${esc(playerId)}">${r.label}${pt}</button>`;
+  const text = r.word ? `<span class="ob-num">${r.label}${pt}</span><span class="ob-word">${r.word}</span>` : `${r.label}${pt}`;
+  return `<button class="out-btn ${r.tone}${r.word ? ' stacked' : ''}" data-tag="${tag}" data-result="${r.value}" data-player="${esc(playerId)}">${text}</button>`;
 }
 
 function bindOutcomeButtons(root, after) {
@@ -5436,7 +5485,7 @@ function openPlayerSheet(pos) {
       <div class="ps-row${buttons.length === 4 ? ' four' : ''}">${buttons.join('')}</div>
     </div>`);
   const std = tag => STAT_RESULTS[tag].map(r => outcomeButton(tag, r, player.id));
-  const passSection = () => section('dig', 'Pass', std('pass'), '3 perfect · 2 good · 1 poor · 0 error');
+  const passSection = () => section('dig', 'Pass', std('pass'), '<button class="link-btn pg-open" type="button">What do these mean?</button>');
 
   if (serving === 'them') passSection();
   if (canServe) section('serve', 'Serve', std('serve'));
@@ -5447,6 +5496,7 @@ function openPlayerSheet(pos) {
 
   const body = document.getElementById('psBody');
   body.innerHTML = sections.join('');
+  body.querySelectorAll('.pg-open').forEach(b => b.addEventListener('click', () => openModal('passGuideModal')));
   body.querySelectorAll('.out-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.tag === 'block' && b.dataset.result === 'assist') {
       showBlockPartner(player, pos);
@@ -5495,12 +5545,17 @@ function renderLiveExtras(serving) {
   document.querySelectorAll('[data-court="live"]').forEach(c => c.classList.toggle('pick-passer', passArm !== null));
   if (liberoEl.firstElementChild) liberoEl.firstElementChild.classList.toggle('pick', passArm !== null);
   passRow.innerHTML = showPass
-    ? `<span class="who"><svg class="icon"><use href="#i-dig"/></svg>${passArm === null ? 'Pass' : 'Tap passer'}</span>` +
+    ? `<div class="pr-head${passArm === null ? '' : ' armed'}"><svg class="icon"><use href="#i-dig"/></svg>` +
+      (passArm === null
+        ? `<span><b>Their serve:</b> how good was our pass?</span><button class="link-btn pg-open" type="button">What's this?</button>`
+        : `<span><b>Now tap the player who passed</b> (or tap ${passArm} again to cancel)</span>`) +
+      `</div><div class="pr-btns">` +
       STAT_RESULTS.pass.map(r => {
         const pt = r.value === '0' && autoScoreOn() ? '<span class="pt them">+1</span>' : '';
-        return `<button class="out-btn ${r.tone}${passArm === r.value ? ' armed' : ''}" data-grade="${r.value}">${r.label}${pt}</button>`;
-      }).join('')
+        return `<button class="out-btn stacked ${r.tone}${passArm === r.value ? ' armed' : ''}" data-grade="${r.value}"><span class="ob-num">${r.label}${pt}</span><span class="ob-word">${r.word}</span></button>`;
+      }).join('') + '</div>'
     : '';
+  passRow.querySelectorAll('.pg-open').forEach(b => b.addEventListener('click', () => openModal('passGuideModal')));
   passRow.querySelectorAll('[data-grade]').forEach(b => b.addEventListener('click', () => {
     passArm = passArm === b.dataset.grade ? null : b.dataset.grade;
     renderLiveExtras(getServingTeam());
