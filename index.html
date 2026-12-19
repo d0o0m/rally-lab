@@ -2,22 +2,73 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Volleyball Stats Dashboard</title>
 
-<!-- Emoji Favicon - Volleyball 🏐 -->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏐</text></svg>">
-
-<!-- Apple Touch Icon for iOS devices -->
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏐</text></svg>">
+<!-- Icons (Chargers VB logo) -->
+<link rel="icon" href="Chargers%20VB.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/logo-256.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
 <!-- Theme color for mobile browsers -->
-<meta name="theme-color" content="#c62828">
+<meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Volleyball">
+<meta name="apple-mobile-web-app-title" content="Chargers VB">
+
+<!-- Scoreboard font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 
 <style>
+/* ==========================================================================
+   Chargers theme tokens — change colors here, not in the rules below.
+   Brand colors are sampled from the Chargers VB logo.
+   ========================================================================== */
+:root {
+  /* Surfaces (darkest to lightest) */
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --surface-2: #1b1b1e;
+  --surface-3: #25252a;
+  --border: #2c2c31;
+  --border-strong: #3f3f46;
+
+  /* Text */
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+
+  /* Brand */
+  --crimson: #a51c24;
+  --crimson-bright: #c4262f;
+  --crimson-deep: #4a0d11;
+  --crimson-text: #f2777d;
+  --gold: #d1a640;
+  --gold-deep: #9d7a1f;
+  --gold-soft: rgba(209, 166, 64, 0.14);
+
+  /* Team identity: us = Chargers gold, them = neutral */
+  --us: var(--gold);
+  --them: #d4d4d8;
+
+  /* Meaning (used only for data: won/lost, +/-, errors, alerts) */
+  --good: #4ade80;
+  --good-bg: rgba(74, 222, 128, 0.12);
+  --bad: #f87171;
+  --bad-bg: rgba(248, 113, 113, 0.12);
+  --alert-bg: #7f1d1d;
+
+  /* Shape and type */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-score: 'Orbitron', ui-monospace, "SF Mono", Menlo, monospace;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -25,74 +76,182 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0a0a0a;
-  color: #fff;
-  padding: 0;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap');
+h3 { font-size: 18px; }
+h4 { font-size: 15px; }
 
-.team-banner {
-  width: 100%;
-  background: linear-gradient(135deg, #c62828 0%, #8b1a1a 100%);
-  padding: 20px;
+/* ---------- Utilities ---------- */
+.hidden { display: none !important; }
+.muted { color: var(--text-muted); }
+.text-good { color: var(--good); }
+.text-bad { color: var(--bad); }
+.text-error-soft { color: var(--crimson-text); }
+.empty-state {
+  color: var(--text-dim);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  position: relative;
+  padding: 20px;
+  font-size: 14px;
 }
 
-.team-banner img {
-  max-width: 300px;
-  height: auto;
-  display: block;
-  margin: 0 auto;
+.section-title { margin-bottom: 12px; }
+.section-title.spaced { margin-top: 24px; }
+.subsection-title {
+  margin: 20px 0 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ---------- Banner ---------- */
+.team-banner {
+  background: linear-gradient(180deg, #000 0%, var(--surface) 100%);
+  border-bottom: 3px solid var(--crimson);
+  box-shadow: inset 0 -1px 0 var(--gold-deep);
+  padding: 14px 16px;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+
+.banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.banner-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  border: 2px solid var(--gold-deep);
+  background: #eaeaea;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.banner-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.banner-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.banner-subtitle {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 4px;
 }
 
 .main-content {
   padding: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
+/* ---------- Instructions bar ---------- */
+.help-bar {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.help-bar:hover {
+  background: var(--surface-2);
+  border-color: var(--gold-deep);
+}
+
+.help-bar-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+
+.help-bar-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ---------- Scoreboard header ---------- */
 .header {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: var(--shadow);
 }
 
 .set-tracker {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 8px;
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
+.set-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 40px;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.set-score .us { color: var(--us); }
+.set-score .sep { color: var(--text-dim); }
+.set-score .them { color: var(--them); }
+
 .set-badge {
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
-  background: #1e293b;
-  color: #94a3b8;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  border: 1px solid transparent;
 }
 
 .set-badge.won {
-  background: #22c55e;
-  color: #fff;
+  background: var(--good-bg);
+  color: var(--good);
+  border-color: rgba(74, 222, 128, 0.35);
 }
 
 .set-badge.lost {
-  background: #ef4444;
-  color: #fff;
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: rgba(248, 113, 113, 0.35);
 }
 
 .set-badge.current {
-  background: #3b82f6;
-  color: #fff;
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: var(--gold-deep);
   animation: pulse-badge 2s infinite;
 }
 
@@ -102,13 +261,13 @@ body {
 }
 
 .match-winner {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  color: #fff;
+  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+  color: #111;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-align: center;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 800;
   margin: 12px 0;
   animation: pulse 2s infinite;
 }
@@ -118,27 +277,23 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
+  font-family: var(--font-score);
+  font-weight: 700;
 }
 
-.team-score {
-  font-size: 48px;
-  font-weight: bold;
-  min-width: 80px;
-  text-align: center;
-}
-
-.us-score { color: #4ade80; }
-.them-score { color: #f87171; }
+.us-score { color: var(--us); }
+.them-score { color: var(--them); }
 
 .set-info {
+  font-family: var(--font-ui);
   font-size: 14px;
-  color: #94a3b8;
+  color: var(--text-muted);
   text-align: center;
 }
 
 .momentum-bar {
   height: 8px;
-  background: #1e293b;
+  background: var(--surface-3);
   border-radius: 4px;
   margin: 12px 0;
   overflow: hidden;
@@ -146,7 +301,7 @@ body {
 
 .momentum-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4ade80, #22c55e);
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
   transition: width 0.3s ease;
 }
 
@@ -154,16 +309,17 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .timeout-alert {
-  background: #dc2626;
+  background: var(--alert-bg);
+  border: 1px solid var(--bad);
   color: #fff;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin: 12px 0;
-  font-weight: bold;
+  font-weight: 700;
   animation: pulse 2s infinite;
 }
 
@@ -172,84 +328,98 @@ body {
   50% { opacity: 0.7; }
 }
 
-@keyframes flash-success {
-  0% { background: #22c55e; transform: scale(1); }
-  50% { background: #4ade80; transform: scale(0.95); box-shadow: 0 0 20px rgba(34, 197, 94, 0.6); }
-  100% { background: #22c55e; transform: scale(1); }
-}
-
-@keyframes flash-danger {
-  0% { background: #ef4444; transform: scale(1); }
-  50% { background: #f87171; transform: scale(0.95); box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
-  100% { background: #ef4444; transform: scale(1); }
-}
-
-@keyframes flash-error {
-  0% { background: #450a0a; transform: scale(1); }
-  50% { background: #7f1d1d; transform: scale(0.95); box-shadow: 0 0 20px rgba(220, 38, 38, 0.6); }
-  100% { background: #450a0a; transform: scale(1); }
-}
-
-.btn.flash-success {
-  animation: flash-success 0.3s ease-out;
-}
-
-.btn.flash-danger {
-  animation: flash-danger 0.3s ease-out;
-}
-
-.btn.flash-error {
-  animation: flash-error 0.3s ease-out;
-}
-
-select.flash-success {
-  animation: flash-success 0.3s ease-out;
-}
-
+/* ---------- Buttons ---------- */
 .btn {
-  background: #1e293b;
-  color: #fff;
-  border: none;
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
   padding: 16px 24px;
-  border-radius: 8px;
+  border-radius: var(--radius);
+  font: inherit;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s, border-color 0.2s, transform 0.1s;
   touch-action: manipulation;
 }
 
-.btn:active {
-  transform: scale(0.95);
-}
+.btn:hover { border-color: var(--text-dim); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.btn-primary {
-  background: #3b82f6;
-}
-
+.btn-primary,
 .btn-success {
-  background: #22c55e;
+  background: var(--crimson);
+  border-color: var(--crimson-bright);
+  color: #fff;
 }
 
+.btn-primary:hover,
+.btn-success:hover {
+  background: var(--crimson-bright);
+  border-color: var(--crimson-bright);
+}
+
+/* Destructive actions are outlined so they never look like the brand red */
 .btn-danger {
-  background: #ef4444;
+  background: transparent;
+  border-color: var(--bad);
+  color: var(--bad);
 }
 
-.btn-small {
-  padding: 8px 12px;
-  font-size: 14px;
+.btn-danger:hover {
+  background: var(--bad-bg);
+  border-color: var(--bad);
 }
 
-.btn-sm {
-  padding: 6px 10px;
-  font-size: 12px;
+.btn-small { padding: 8px 12px; font-size: 14px; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-block { display: block; width: 100%; }
+.btn-stack > .btn { margin-bottom: 12px; }
+.bench-btn { margin-bottom: 8px; }
+
+@keyframes flash-us {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); box-shadow: 0 0 24px rgba(209, 166, 64, 0.7); }
+  100% { transform: scale(1); }
 }
 
+@keyframes flash-them {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); box-shadow: 0 0 24px rgba(212, 212, 216, 0.5); }
+  100% { transform: scale(1); }
+}
+
+@keyframes flash-error {
+  0% { background: var(--crimson-deep); transform: scale(1); }
+  50% { background: var(--crimson); transform: scale(0.95); box-shadow: 0 0 20px rgba(196, 38, 47, 0.6); }
+  100% { background: var(--crimson-deep); transform: scale(1); }
+}
+
+@keyframes flash-select {
+  0% { border-color: var(--border-strong); }
+  50% { border-color: var(--gold); box-shadow: 0 0 16px rgba(209, 166, 64, 0.6); }
+  100% { border-color: var(--border-strong); }
+}
+
+.btn.flash-success { animation: flash-us 0.3s ease-out; }
+.btn.flash-danger { animation: flash-them 0.3s ease-out; }
+.btn.flash-error { animation: flash-error 0.3s ease-out; }
+select.flash-success { animation: flash-select 0.3s ease-out; }
+
+/* ---------- Quick log ---------- */
 .quick-log {
-  background: #1a1a2e;
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   margin-bottom: 16px;
+}
+
+.new-match-btn {
+  padding: 12px;
+  font-size: 15px;
+  margin-bottom: 12px;
 }
 
 .log-buttons {
@@ -260,24 +430,41 @@ select.flash-success {
 }
 
 .log-btn {
-  padding: 48px 24px;
-  font-size: 24px;
-  font-weight: bold;
+  padding: 40px 24px;
+  font-size: 22px;
+  font-weight: 700;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 8px;
+  border-radius: var(--radius-lg);
 }
 
+.log-btn-us {
+  background: linear-gradient(160deg, var(--crimson-bright) 0%, var(--crimson) 60%, #7d141a 100%);
+  border: 2px solid var(--gold-deep);
+  color: #fff;
+}
+
+.log-btn-us .score-display-btn { color: var(--gold); }
+
+.log-btn-them {
+  background: linear-gradient(160deg, #2e2e34 0%, var(--surface-3) 100%);
+  border: 2px solid var(--border-strong);
+  color: var(--text);
+}
+
+.log-btn-us:hover { border-color: var(--gold); }
+.log-btn-them:hover { border-color: var(--text-dim); }
+
 .score-display-btn {
-  font-family: 'Orbitron', monospace;
+  font-family: var(--font-score);
   font-size: 72px;
   font-weight: 900;
   line-height: 1;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-  letter-spacing: -2px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .tag-grid {
@@ -290,37 +477,78 @@ select.flash-success {
 .tag-btn {
   padding: 12px 8px;
   font-size: 13px;
-  background: #3b82f6;
 }
 
 .player-stat-btn {
-  padding: 24px 8px;
+  padding: 22px 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .tag-btn.active {
-  background: #2563eb;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 12px rgba(209, 166, 64, 0.35);
 }
 
+.team-errors {
+  margin: 12px 0;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--radius);
+}
+
+.team-errors .tag-grid { margin-bottom: 0; }
+
+.team-errors-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--crimson-text);
+  margin-bottom: 8px;
+}
+
+.error-btn {
+  background: var(--crimson-deep);
+  border-color: rgba(196, 38, 47, 0.6);
+  color: #fbd5d7;
+}
+
+.error-btn:hover { border-color: var(--crimson-bright); }
+
 .player-select {
-  background: #0f172a;
-  color: #fff;
-  border: 1px solid #334155;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
+  font: inherit;
   font-size: 14px;
   width: 100%;
   margin-top: 8px;
 }
 
+.secondary-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Lineup / court ---------- */
 .lineup-panel {
-  background: #1a1a2e;
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   margin-bottom: 16px;
 }
+
+.court-wrap { position: relative; }
 
 .rotation-ring {
   position: relative;
@@ -334,9 +562,9 @@ select.flash-success {
   width: 280px;
   height: 60px;
   margin: 10px auto;
-  background: #0f172a;
-  border: 2px solid #f59e0b;
-  border-radius: 8px;
+  background: var(--surface-2);
+  border: 2px dashed var(--crimson);
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,22 +573,24 @@ select.flash-success {
   gap: 12px;
 }
 
-.libero-slot:active {
-  transform: scale(0.98);
-}
+.libero-slot:active { transform: scale(0.98); }
 
 .libero-slot.filled {
-  background: #78350f;
-  border-color: #f59e0b;
+  background: var(--crimson-deep);
+  border-style: solid;
+  border-color: var(--crimson-bright);
 }
 
 .libero-label {
-  font-weight: bold;
-  color: #f59e0b;
+  font-weight: 700;
+  color: var(--crimson-text);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
+
+.libero-number { font-size: 16px; font-weight: 700; }
+.libero-name { font-size: 12px; }
 
 .net-line {
   position: absolute;
@@ -370,7 +600,7 @@ select.flash-success {
   text-align: center;
   font-size: 11px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -383,17 +613,17 @@ select.flash-success {
   transform: translateX(-50%);
   width: 330px;
   height: 2px;
-  background: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(209, 166, 64, 0.5);
 }
 
 .position-slot {
   position: absolute;
   width: 90px;
   height: 80px;
-  background: #0f172a;
-  border: 2px solid #334155;
-  border-radius: 8px;
+  background: var(--surface-2);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -403,36 +633,37 @@ select.flash-success {
   transition: all 0.2s;
 }
 
-.position-slot:active {
-  transform: scale(0.95);
-}
+.position-slot:active { transform: scale(0.95); }
 
 .position-slot.filled {
-  background: #1e40af;
-  border-color: #3b82f6;
+  background: var(--surface-3);
+  border-style: solid;
+  border-color: var(--gold-deep);
 }
 
 .pos-label {
-  font-weight: bold;
-  color: #94a3b8;
+  font-weight: 700;
+  color: var(--text-dim);
   font-size: 10px;
   margin-bottom: 2px;
 }
 
+.slot-empty { color: var(--text-dim); font-size: 11px; }
+
 .player-info {
   text-align: center;
-  color: #fff;
+  color: var(--text);
 }
 
 .player-info > div:first-child {
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   margin-bottom: 2px;
 }
 
-.player-info > div:last-child {
-  font-size: 10px;
-}
+.position-slot .player-info > div:first-child { color: var(--gold); }
+
+.player-info > div:last-child { font-size: 10px; }
 
 .pos-1 { bottom: 20px; right: 15px; }
 .pos-2 { top: 40px; right: 15px; }
@@ -448,6 +679,7 @@ select.flash-success {
   margin-top: 12px;
 }
 
+/* ---------- Tabs ---------- */
 .tabs {
   display: flex;
   gap: 8px;
@@ -457,32 +689,36 @@ select.flash-success {
 
 .tab {
   padding: 12px 20px;
-  background: #1a1a2e;
-  border: none;
-  color: #94a3b8;
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: var(--radius);
   cursor: pointer;
   white-space: nowrap;
+  font: inherit;
   font-size: 14px;
   font-weight: 600;
 }
 
+.tab:hover { color: var(--text); }
+
 .tab.active {
-  background: #3b82f6;
+  background: var(--crimson);
+  border-color: var(--crimson-bright);
   color: #fff;
 }
 
 .tab-content {
   display: none;
-  background: #1a1a2e;
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
-.tab-content.active {
-  display: block;
-}
+.tab-content.active { display: block; }
 
+/* ---------- Tables ---------- */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -491,23 +727,27 @@ table {
 }
 
 th {
-  background: #0f172a;
+  background: var(--surface-2);
   padding: 10px 8px;
   text-align: left;
   font-weight: 600;
-  color: #94a3b8;
-  border-bottom: 2px solid #334155;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--gold-deep);
 }
 
 td {
   padding: 10px 8px;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--border);
 }
 
-tr:hover {
-  background: #0f172a;
-}
+tr:hover { background: var(--surface-2); }
 
+.table-scroll { overflow-x: auto; }
+.set-table-section + .set-table-section { margin-top: 30px; }
+.row-clickable { cursor: pointer; }
+.row-unassigned { font-style: italic; color: var(--text-muted); }
+
+/* ---------- Stat cards ---------- */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -516,33 +756,83 @@ tr:hover {
 }
 
 .stat-card {
-  background: #0f172a;
+  background: var(--surface-2);
   padding: 14px;
-  border-radius: 8px;
-  border-left: 4px solid #3b82f6;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
 }
+
+.stat-card.is-error { border-left-color: var(--crimson-bright); }
 
 .stat-label {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .stat-value {
   font-size: 24px;
-  font-weight: bold;
+  font-weight: 700;
   margin-top: 4px;
 }
 
+/* ---------- Info / definition cards and callouts ---------- */
+.info-card {
+  background: var(--surface-2);
+  padding: 16px;
+  border-radius: var(--radius);
+  margin-top: 20px;
+  border-left: 3px solid var(--gold-deep);
+}
+
+.info-card-title {
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.definitions {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.definitions p { margin-bottom: 6px; }
+.definitions strong { color: var(--text); }
+
+.definitions .note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-style: italic;
+}
+
+.callout {
+  background: var(--surface-2);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  margin: 12px 0;
+  border-left: 3px solid var(--gold-deep);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.callout ul { margin: 8px 0 0; padding-left: 20px; }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); color: var(--bad); }
+
+.keep-clear .keep-title { font-weight: 600; margin-bottom: 8px; color: var(--good); }
+.keep-clear .clear-title { font-weight: 600; margin: 12px 0 8px; color: var(--bad); }
+.keep-clear ul { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 13px; }
+
+/* ---------- Modals ---------- */
 .modal {
   display: none;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0,0,0,0.85);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
   z-index: 1000;
   overflow-y: auto;
   padding: 20px;
@@ -555,13 +845,16 @@ tr:hover {
 }
 
 .modal-content {
-  background: #1a1a2e;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--crimson);
   padding: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   max-width: 500px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: var(--shadow);
 }
 
 .modal-header {
@@ -573,13 +866,27 @@ tr:hover {
 
 .modal-title {
   font-size: 20px;
-  font-weight: bold;
+  font-weight: 700;
 }
+
+.modal-message {
+  margin: 20px 0;
+  color: var(--text-muted);
+}
+
+.modal-message.strong { color: var(--text); margin: 0 0 16px; }
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-actions > .btn { flex: 1; }
 
 .close-btn {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 28px;
   cursor: pointer;
   padding: 0;
@@ -587,14 +894,14 @@ tr:hover {
   height: 32px;
 }
 
-.form-group {
-  margin-bottom: 16px;
-}
+.close-btn:hover { color: var(--text); }
+
+.form-group { margin-bottom: 16px; }
 
 .form-label {
   display: block;
   margin-bottom: 6px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -602,11 +909,19 @@ tr:hover {
 .form-input {
   width: 100%;
   padding: 12px;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  color: #fff;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
   font-size: 14px;
+}
+
+.form-input:focus,
+.player-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
 .roster-list {
@@ -614,29 +929,51 @@ tr:hover {
   overflow-y: auto;
 }
 
-.roster-item {
-  background: #0f172a;
+.roster-item,
+.saved-roster-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin-bottom: 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
-.player-name {
-  font-weight: 600;
-}
+.player-name { font-weight: 600; }
 
 .player-number {
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
-.chart-container {
-  background: #0f172a;
+.saved-roster-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.saved-roster-actions { display: flex; gap: 6px; }
+
+.settings-panel {
+  background: var(--surface-2);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  border-left: 3px solid var(--gold-deep);
+}
+
+.settings-panel-intro {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* ---------- Charts ---------- */
+.chart-section { margin-bottom: 30px; }
+
+.chart-container {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: var(--radius);
   margin: 16px 0;
   height: 300px;
   position: relative;
@@ -645,30 +982,29 @@ tr:hover {
 .chart-canvas {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
+/* ---------- Recommendations ---------- */
 .recommendation-box {
-  background: #0f172a;
-  border-left: 4px solid #f59e0b;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
   padding: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   margin: 12px 0;
 }
 
 .rec-title {
-  font-weight: bold;
-  color: #f59e0b;
+  font-weight: 700;
+  color: var(--gold);
   margin-bottom: 8px;
 }
 
-.rec-list {
-  list-style: none;
-  padding-left: 0;
-}
+.rec-list { list-style: none; padding-left: 0; }
 
 .rec-list li {
-  padding: 6px 0;
-  padding-left: 20px;
+  padding: 6px 0 6px 20px;
   position: relative;
 }
 
@@ -676,13 +1012,161 @@ tr:hover {
   content: "→";
   position: absolute;
   left: 0;
-  color: #f59e0b;
+  color: var(--gold);
 }
 
-.hidden {
-  display: none !important;
+.rec-lineup {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
+.rec-lineup-title { font-weight: 600; color: var(--gold); margin-bottom: 6px; }
+
+/* ---------- Awards ---------- */
+.awards-group { margin-bottom: 24px; }
+.awards-group-title { margin-bottom: 12px; color: var(--gold); font-size: 16px; }
+
+.award-card {
+  background: linear-gradient(135deg, var(--surface-3) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.award-card.player-award { border-left-color: var(--crimson-bright); }
+
+.award-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.award-icon { font-size: 32px; }
+.award-title-wrap { flex: 1; }
+.award-title { font-size: 18px; font-weight: 700; }
+.award-subtitle { font-size: 13px; color: var(--text-muted); font-style: italic; }
+
+.award-recognizes {
+  background: var(--gold-soft);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  border-left: 3px solid var(--gold);
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.award-tie {
+  background: var(--gold-soft);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  border-left: 3px solid var(--gold);
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.award-body {
+  background: var(--surface);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+}
+
+.award-body + .award-body { margin-top: 12px; }
+
+.award-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.award-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.award-stat-value { font-size: 22px; font-weight: 700; color: var(--gold); }
+.award-stat-value.highlight { color: var(--text); }
+.align-right { text-align: right; }
+
+.award-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.award-lineup {
+  background: var(--surface);
+  padding: 12px;
+  border-radius: var(--radius);
+  margin-top: 12px;
+}
+
+.award-lineup-title {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.award-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.award-lineup-slot {
+  background: var(--surface-3);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.award-lineup-pos { font-size: 10px; color: var(--text-dim); margin-bottom: 2px; }
+.award-lineup-num { font-size: 13px; font-weight: 700; color: var(--gold); }
+.award-lineup-name { font-size: 11px; color: var(--text); }
+
+.award-winner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.award-jersey {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--crimson-bright), var(--crimson));
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.award-winner-name { font-size: 20px; font-weight: 700; }
+
+/* ---------- Rally history ---------- */
 .rally-history {
   max-height: 200px;
   overflow-y: auto;
@@ -690,9 +1174,10 @@ tr:hover {
 }
 
 .rally-item {
-  background: #0f172a;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-bottom: 6px;
   font-size: 13px;
   display: flex;
@@ -700,43 +1185,18 @@ tr:hover {
   align-items: center;
 }
 
-.rally-details {
-  flex: 1;
-}
+.rally-details { flex: 1; }
+.rally-result { font-size: 12px; }
+.rally-result.us { color: var(--us); }
+.rally-result.them { color: var(--them); }
+.rally-tags { font-size: 11px; color: var(--text-muted); }
+.rally-actions { display: flex; gap: 6px; }
 
-.rally-actions {
-  display: flex;
-  gap: 6px;
-}
-
-@media (max-width: 640px) {
-  .team-score {
-    font-size: 36px;
-  }
-  
-  .rotation-ring {
-    width: 280px;
-    height: 180px;
-  }
-  
-  .position-slot {
-    width: 75px;
-    height: 70px;
-    font-size: 11px;
-  }
-  
-  .player-info > div:first-child {
-    font-size: 14px;
-  }
-}
-
+/* ---------- Instructions modal ---------- */
 .instructions-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.8);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
   z-index: 2000;
   display: flex;
   justify-content: center;
@@ -744,76 +1204,84 @@ tr:hover {
   padding: 20px;
 }
 
-.instructions-modal.hidden {
-  display: none;
-}
+.instructions-modal.hidden { display: none; }
 
 .instructions-content {
-  background: #1e293b;
-  border-radius: 12px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
   padding: 24px;
   max-width: 600px;
   max-height: 80vh;
   overflow-y: auto;
-  border: 2px solid #3b82f6;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--crimson);
+  box-shadow: var(--shadow);
 }
 
 .instructions-content h2 {
-  color: #3b82f6;
+  color: var(--text);
   margin-bottom: 16px;
   font-size: 24px;
 }
 
 .instructions-content h3 {
-  color: #f59e0b;
+  color: var(--gold);
   margin-top: 20px;
   margin-bottom: 10px;
   font-size: 18px;
 }
 
-.instructions-content p, .instructions-content ul {
-  color: #cbd5e1;
+.instructions-content p,
+.instructions-content ul,
+.instructions-content ol {
+  color: #d4d4d8;
   line-height: 1.6;
   margin-bottom: 12px;
   font-size: 14px;
 }
 
-.instructions-content ul {
-  padding-left: 20px;
-}
+.instructions-content ul,
+.instructions-content ol { padding-left: 20px; }
 
-.instructions-content li {
-  margin-bottom: 8px;
-}
+.instructions-content li { margin-bottom: 8px; }
 
 .close-instructions-btn {
   margin-top: 20px;
   width: 100%;
   padding: 12px;
-  background: #3b82f6;
-  color: white;
-  border: none;
-  border-radius: 8px;
+  background: var(--crimson);
+  color: #fff;
+  border: 1px solid var(--crimson-bright);
+  border-radius: var(--radius);
+  font: inherit;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.close-instructions-btn:hover {
-  background: #2563eb;
-}
+.close-instructions-btn:hover { background: var(--crimson-bright); }
 
-#instructionsBarBtn:hover {
-  background: #1e293b;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-}
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .banner-logo { width: 52px; height: 52px; border-radius: 12px; }
+  .banner-title { font-size: 19px; }
+  .banner-subtitle { font-size: 11px; letter-spacing: 2px; }
 
-#instructionsBarBtn:active {
-  transform: translateY(0);
-}
+  .set-score { font-size: 32px; }
 
+  .rotation-ring {
+    width: 280px;
+    height: 180px;
+  }
+
+  .position-slot {
+    width: 75px;
+    height: 70px;
+    font-size: 11px;
+  }
+
+  .player-info > div:first-child { font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -822,7 +1290,7 @@ tr:hover {
 <div class="instructions-modal hidden" id="instructionsModal">
   <div class="instructions-content">
     <h2>📋 How to Use This App</h2>
-    
+
     <h3>🎯 Quick Start Workflow</h3>
     <p><strong>Follow these steps to get started:</strong></p>
     <ol>
@@ -831,14 +1299,14 @@ tr:hover {
       <li><strong>Save Your Roster (Optional):</strong> Go to Settings → Click "💾 Save Current Roster" to save up to 3 team rosters with lineups for quick access later.</li>
       <li><strong>Start Tracking:</strong> Begin logging points and player stats during the match!</li>
     </ol>
-    
+
     <h3>⚡ Scoring & Rotation</h3>
     <ul>
       <li><strong>Log Points:</strong> Click "Us" or "Them" buttons to score points</li>
       <li><strong>Auto-Rotation:</strong> The lineup automatically rotates when you win a point after the opponent scored (sideout)</li>
       <li><strong>Manual Rotation:</strong> Use the "Rotate ↻" button if needed to manually rotate the lineup</li>
     </ul>
-    
+
     <h3>📊 Player Stats Logging</h3>
     <p><strong>Track individual player performance:</strong></p>
     <ul>
@@ -852,7 +1320,7 @@ tr:hover {
         </ul>
       </li>
     </ul>
-    
+
     <h3>🚫 Team Errors</h3>
     <p><strong>Log team errors (no player assignment needed):</strong></p>
     <ul>
@@ -862,7 +1330,7 @@ tr:hover {
       <li><strong>Over/Under Net:</strong> Player crossed over/under the net</li>
     </ul>
     <p><em>Just click once - these log instantly!</em></p>
-    
+
     <h3>📑 Understanding the Tabs</h3>
     <ul>
       <li><strong>Team Stats:</strong> Overall team performance (kills, aces, digs, blocks, errors)</li>
@@ -872,7 +1340,7 @@ tr:hover {
       <li><strong>Awards:</strong> Match awards for best rotations and top player performances</li>
       <li><strong>Settings:</strong> Configure team name, opponent, export data, and timeout thresholds</li>
     </ul>
-    
+
     <h3>👥 Roster Management</h3>
     <p><strong>Save and manage multiple team rosters:</strong></p>
     <ul>
@@ -882,7 +1350,7 @@ tr:hover {
       <li><strong>Perfect for:</strong> Coaches managing multiple teams (Varsity, JV, different age groups)</li>
       <li><strong>Limit:</strong> Up to 3 saved rosters at a time</li>
     </ul>
-    
+
     <h3>💾 Saving Your Data</h3>
     <p><strong>Save Rosters:</strong></p>
     <ul>
@@ -897,7 +1365,7 @@ tr:hover {
       <li>Opens in Excel/Google Sheets with complete match data, stats, and definitions</li>
       <li>All match data is automatically saved to your browser's local storage</li>
     </ul>
-    
+
     <h3>⏱️ Timeout Alerts</h3>
     <p>The app tracks momentum and suggests timeouts when:</p>
     <ul>
@@ -905,29 +1373,27 @@ tr:hover {
       <li>Your team commits multiple unforced errors (default: 4 UEs in 6 rallies)</li>
     </ul>
     <p><em>Customize thresholds in Settings tab.</em></p>
-    
+
     <button class="close-instructions-btn" id="closeInstructionsBtn">Got It!</button>
   </div>
 </div>
 
-<div class="team-banner">
-  <img src="https://i.imgur.com/placeholder.png" alt="Chargers Volleyball" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-  <div style="display: none; color: #fff; font-size: 48px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
-    CHARGERS VOLLEYBALL<br>
-    <span style="font-size: 24px;">MATCH TRACKER</span>
+<header class="team-banner">
+  <div class="banner-inner">
+    <img class="banner-logo" src="img/logo-256.png" alt="Chargers Volleyball logo" onerror="this.remove()">
+    <div class="banner-wordmark">
+      <span class="banner-title">CHARGERS VOLLEYBALL</span>
+      <span class="banner-subtitle">Match Tracker</span>
+    </div>
   </div>
-</div>
+</header>
 
 <div class="main-content">
 
-<div style="background: #0f172a; padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 3px solid #3b82f6; cursor: pointer;" id="instructionsBarBtn">
-  <div style="font-size: 14px; font-weight: 600; color: #3b82f6; text-align: center;">
-    📋 INSTRUCTIONS
-  </div>
-  <div style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 4px;">
-    Tap to view app guide
-  </div>
-</div>
+<button type="button" class="help-bar" id="instructionsBarBtn">
+  <div class="help-bar-title">📋 INSTRUCTIONS</div>
+  <div class="help-bar-sub">Tap to view app guide</div>
+</button>
 
 <div class="header">
   <div class="set-tracker" id="setTracker"></div>
@@ -947,66 +1413,60 @@ tr:hover {
 </div>
 
 <div class="quick-log">
-  <div style="margin-bottom: 12px;">
-    <button class="btn btn-primary" id="newMatchMainBtn" style="width: 100%; padding: 12px; font-size: 15px;">
-      New Match
-    </button>
-  </div>
-  
+  <button class="btn btn-primary btn-block new-match-btn" id="newMatchMainBtn">New Match</button>
+
   <div class="tag-grid">
     <button class="btn tag-btn player-stat-btn" data-tag="serve">Serve</button>
     <button class="btn tag-btn player-stat-btn" data-tag="attack">Attack</button>
     <button class="btn tag-btn player-stat-btn" data-tag="dig">Dig</button>
     <button class="btn tag-btn player-stat-btn" data-tag="block">Block</button>
   </div>
-  
+
   <div id="tagDetails" class="hidden">
     <select class="player-select" id="tagPlayer">
       <option value="">Select Player</option>
     </select>
-    <select class="player-select" id="tagResult" style="margin-top: 8px;">
+    <select class="player-select" id="tagResult">
       <option value="">Result</option>
     </select>
   </div>
-  
-  <div style="margin: 12px 0; padding: 8px; background: #7f1d1d; border-radius: 6px; border: 2px solid #dc2626;">
-    <div style="text-align: center; font-size: 11px; color: #fca5a5; margin-bottom: 6px; font-weight: 600;">
-      Team Errors (No Player Assignment)
-    </div>
+
+  <div class="team-errors">
+    <div class="team-errors-label">Team Errors (No Player Assignment)</div>
     <div class="tag-grid">
-      <button class="btn tag-btn" data-tag="receive-error" style="border: 2px solid #dc2626; background: #450a0a;">Receive Error</button>
-      <button class="btn tag-btn" data-tag="dt-error" style="border: 2px solid #dc2626; background: #450a0a;">Double Touch or Carry</button>
-      <button class="btn tag-btn" data-tag="net-touch" style="border: 2px solid #dc2626; background: #450a0a;">Net Touch</button>
-      <button class="btn tag-btn" data-tag="net-error" style="border: 2px solid #dc2626; background: #450a0a;">Over/Under Net</button>
+      <button class="btn tag-btn error-btn" data-tag="receive-error">Receive Error</button>
+      <button class="btn tag-btn error-btn" data-tag="dt-error">Double Touch or Carry</button>
+      <button class="btn tag-btn error-btn" data-tag="net-touch">Net Touch</button>
+      <button class="btn tag-btn error-btn" data-tag="net-error">Over/Under Net</button>
     </div>
   </div>
-  
+
   <div class="log-buttons">
-    <button class="btn btn-success log-btn" id="usScoreBtn" style="padding: 48px 24px;">
+    <button class="btn log-btn log-btn-us" id="usScoreBtn">
       <span class="score-display-btn" id="usScoreBtnDisplay">0</span>
       <span>Us Scored</span>
     </button>
-    <button class="btn btn-danger log-btn" id="themScoreBtn" style="padding: 48px 24px;">
+    <button class="btn log-btn log-btn-them" id="themScoreBtn">
       <span class="score-display-btn" id="themScoreBtnDisplay">0</span>
       <span>Them Scored</span>
     </button>
   </div>
-  
-  <div style="display: flex; gap: 8px; margin-top: 12px;">
+
+  <div class="secondary-actions">
     <button class="btn btn-small" id="undoBtn">Undo (Z)</button>
     <button class="btn btn-small" id="historyBtn">History</button>
   </div>
 </div>
 
 <div class="lineup-panel">
-  <h3 style="margin-bottom: 12px;">On-Court Lineup</h3>
-  <div style="position: relative;">
+  <h3 class="section-title">On-Court Lineup</h3>
+  <div class="court-wrap">
     <div class="net-line">NET</div>
     <div class="rotation-ring" id="rotationRing"></div>
     <div class="libero-slot" id="liberoSlot">
       <div class="libero-label">Libero</div>
       <div class="player-info" id="liberoInfo">
-        <div style="color: #64748b; font-size: 12px;">Not Set</div>
+        <div class="slot-empty">Not Set</div>
       </div>
     </div>
   </div>
@@ -1026,56 +1486,56 @@ tr:hover {
 </div>
 
 <div id="teamTab" class="tab-content active">
-  <h3 style="margin-bottom: 12px;">Team Statistics</h3>
+  <h3 class="section-title">Team Statistics</h3>
   <div class="stat-grid" id="teamStats"></div>
-  
-  <h3 style="margin: 20px 0 12px;">Momentum Charts</h3>
+
+  <h3 class="section-title spaced">Momentum Charts</h3>
   <div id="momentumChartsContainer"></div>
-  
-  <div style="background: #0f172a; padding: 16px; border-radius: 8px; margin-top: 20px; border-left: 3px solid #3b82f6;">
-    <h4 style="margin-bottom: 12px; color: #3b82f6; font-size: 14px;">Stat Definitions</h4>
-    <div style="font-size: 12px; color: #94a3b8; line-height: 1.8;">
-      <p style="margin-bottom: 6px;"><strong>Kills:</strong> Successful attacks that result in an immediate point.</p>
-      <p style="margin-bottom: 6px;"><strong>Attack Eff:</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage measuring attacking effectiveness.</p>
-      <p style="margin-bottom: 6px;"><strong>Aces:</strong> Serves that land untouched for an immediate point.</p>
-      <p style="margin-bottom: 6px;"><strong>Serve Eff:</strong> ((Aces - Errors) / Total Attempts) × 100; shown as a percentage measuring serving effectiveness.</p>
-      <p style="margin-bottom: 6px;"><strong>Digs:</strong> Successful defensive plays that keep the ball in play.</p>
-      <p style="margin-bottom: 6px;"><strong>Blocks:</strong> Successful defensive plays at the net (Stuff or Hands on/In Play). Block misses are tracked but do not count toward block totals.</p>
-      <p style="margin-bottom: 6px;"><strong>Block Eff:</strong> (Successful Blocks / Total Block Attempts) × 100; shown as a percentage measuring blocking effectiveness.</p>
-      <p style="margin-bottom: 6px;"><strong>UE (Unforced Errors):</strong> Total of all team errors (Receive Errors + Double Touch/Carry + Net Touch + Over/Under Net).</p>
-      <p style="margin-bottom: 6px;"><strong>Receive Errors:</strong> Service reception errors that result in a point for the opponent.</p>
-      <p style="margin-bottom: 6px;"><strong>Double Touch/Carry:</strong> Ball handling violations including double contacts or lifts/carries.</p>
-      <p style="margin-bottom: 6px;"><strong>Net Touch:</strong> Touching the net during play.</p>
-      <p style="margin-bottom: 6px;"><strong>Over/Under Net:</strong> Crossing over or under the net during play.</p>
+
+  <div class="info-card">
+    <h4 class="info-card-title">Stat Definitions</h4>
+    <div class="definitions">
+      <p><strong>Kills:</strong> Successful attacks that result in an immediate point.</p>
+      <p><strong>Attack Eff:</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage measuring attacking effectiveness.</p>
+      <p><strong>Aces:</strong> Serves that land untouched for an immediate point.</p>
+      <p><strong>Serve Eff:</strong> ((Aces - Errors) / Total Attempts) × 100; shown as a percentage measuring serving effectiveness.</p>
+      <p><strong>Digs:</strong> Successful defensive plays that keep the ball in play.</p>
+      <p><strong>Blocks:</strong> Successful defensive plays at the net (Stuff or Hands on/In Play). Block misses are tracked but do not count toward block totals.</p>
+      <p><strong>Block Eff:</strong> (Successful Blocks / Total Block Attempts) × 100; shown as a percentage measuring blocking effectiveness.</p>
+      <p><strong>UE (Unforced Errors):</strong> Total of all team errors (Receive Errors + Double Touch/Carry + Net Touch + Over/Under Net).</p>
+      <p><strong>Receive Errors:</strong> Service reception errors that result in a point for the opponent.</p>
+      <p><strong>Double Touch/Carry:</strong> Ball handling violations including double contacts or lifts/carries.</p>
+      <p><strong>Net Touch:</strong> Touching the net during play.</p>
+      <p><strong>Over/Under Net:</strong> Crossing over or under the net during play.</p>
     </div>
   </div>
 </div>
 
 <div id="rotationsTab" class="tab-content">
-  <h3 style="margin-bottom: 12px;">Rotation Analysis</h3>
-  
-  <div style="overflow-x: auto;" id="rotationTable"></div>
-  
-  <div style="background: #0f172a; padding: 16px; border-radius: 8px; margin-top: 20px; border-left: 3px solid #3b82f6;">
-    <h4 style="margin-bottom: 12px; color: #3b82f6; font-size: 14px;">Stat Definitions</h4>
-    <div style="font-size: 12px; color: #94a3b8; line-height: 1.8;">
-      <p style="margin-bottom: 6px;"><strong>Rotation:</strong> The position configuration (R1-R6) based on where the setter is located.</p>
-      <p style="margin-bottom: 6px;"><strong>+/- (Plus/Minus):</strong> Point differential when in this rotation (positive is better).</p>
-      <p style="margin-bottom: 6px;"><strong>Rallies:</strong> Total number of rallies played in this rotation.</p>
-      <p style="margin-bottom: 6px;"><strong>Sideout%:</strong> Percentage of times your team won the point after receiving serve.</p>
-      <p style="margin-bottom: 6px;"><strong>UE Rate:</strong> Percentage of rallies in this rotation that resulted in an unforced error.</p>
-      <p style="margin-bottom: 6px;"><strong>Atk Eff (Attack Efficiency):</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage for this rotation.</p>
-      <p style="margin-bottom: 6px;"><strong>Rcv Err (Receive Errors):</strong> Number of service reception errors in this rotation.</p>
-      <p style="margin-bottom: 6px;"><strong>DT/Carry (Double Touch/Carry):</strong> Number of ball handling violations in this rotation.</p>
-      <p style="margin-bottom: 6px;"><strong>Net Touch:</strong> Number of times the net was touched during play in this rotation.</p>
-      <p style="margin-bottom: 6px;"><strong>Over/Under Net:</strong> Number of times a player crossed over or under the net in this rotation.</p>
+  <h3 class="section-title">Rotation Analysis</h3>
+
+  <div class="table-scroll" id="rotationTable"></div>
+
+  <div class="info-card">
+    <h4 class="info-card-title">Stat Definitions</h4>
+    <div class="definitions">
+      <p><strong>Rotation:</strong> The position configuration (R1-R6) based on where the setter is located.</p>
+      <p><strong>+/- (Plus/Minus):</strong> Point differential when in this rotation (positive is better).</p>
+      <p><strong>Rallies:</strong> Total number of rallies played in this rotation.</p>
+      <p><strong>Sideout%:</strong> Percentage of times your team won the point after receiving serve.</p>
+      <p><strong>UE Rate:</strong> Percentage of rallies in this rotation that resulted in an unforced error.</p>
+      <p><strong>Atk Eff (Attack Efficiency):</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage for this rotation.</p>
+      <p><strong>Rcv Err (Receive Errors):</strong> Number of service reception errors in this rotation.</p>
+      <p><strong>DT/Carry (Double Touch/Carry):</strong> Number of ball handling violations in this rotation.</p>
+      <p><strong>Net Touch:</strong> Number of times the net was touched during play in this rotation.</p>
+      <p><strong>Over/Under Net:</strong> Number of times a player crossed over or under the net in this rotation.</p>
     </div>
   </div>
 </div>
 
 <div id="playersTab" class="tab-content">
-  <h3 style="margin-bottom: 12px;">Player Statistics</h3>
-  <div style="overflow-x: auto;">
+  <h3 class="section-title">Player Statistics</h3>
+  <div class="table-scroll">
     <table id="playerTable">
       <thead>
         <tr>
@@ -1091,61 +1551,65 @@ tr:hover {
       <tbody></tbody>
     </table>
   </div>
-  
-  <div style="background: #0f172a; padding: 16px; border-radius: 8px; margin-top: 20px; border-left: 3px solid #3b82f6;">
-    <h4 style="margin-bottom: 12px; color: #3b82f6; font-size: 14px;">Stat Definitions</h4>
-    <div style="font-size: 12px; color: #94a3b8; line-height: 1.8;">
-      <p style="margin-bottom: 6px;"><strong>Serves (Ace-Att-Err):</strong> Aces, total serve attempts, and service errors for this player. Note: Aces and errors automatically count as attempts.</p>
-      <p style="margin-bottom: 6px;"><strong>Srv Eff (Serve Efficiency):</strong> ((Aces - Errors) / Total Attempts) × 100; shown as a percentage measuring serving effectiveness.</p>
-      <p style="margin-bottom: 6px;"><strong>Attacks (K-A-E):</strong> Kills, total attempts, and errors for attacks. Note: Kills and errors automatically count as attempts.</p>
-      <p style="margin-bottom: 6px;"><strong>Atk Eff (Attack Efficiency):</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage measuring attacking effectiveness.</p>
-      <p style="margin-bottom: 6px;"><strong>Digs:</strong> Successful defensive plays that kept the ball alive.</p>
-      <p style="margin-bottom: 6px;"><strong>Blocks:</strong> Successful blocks at the net (Stuff or Hands on/In Play). Block misses are tracked but do not count toward block totals.</p>
-      <p style="margin-bottom: 6px;"><strong>Unassigned:</strong> Events recorded without a specific player assignment (still count toward team totals).</p>
-      <p style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; font-style: italic;"><strong>Note:</strong> Player stats are logged independently using the event log system and are tracked separately from scoring.</p>
+
+  <div class="info-card">
+    <h4 class="info-card-title">Stat Definitions</h4>
+    <div class="definitions">
+      <p><strong>Serves (Ace-Att-Err):</strong> Aces, total serve attempts, and service errors for this player. Note: Aces and errors automatically count as attempts.</p>
+      <p><strong>Srv Eff (Serve Efficiency):</strong> ((Aces - Errors) / Total Attempts) × 100; shown as a percentage measuring serving effectiveness.</p>
+      <p><strong>Attacks (K-A-E):</strong> Kills, total attempts, and errors for attacks. Note: Kills and errors automatically count as attempts.</p>
+      <p><strong>Atk Eff (Attack Efficiency):</strong> ((Kills - Errors) / Total Attempts) × 100; shown as a percentage measuring attacking effectiveness.</p>
+      <p><strong>Digs:</strong> Successful defensive plays that kept the ball alive.</p>
+      <p><strong>Blocks:</strong> Successful blocks at the net (Stuff or Hands on/In Play). Block misses are tracked but do not count toward block totals.</p>
+      <p><strong>Unassigned:</strong> Events recorded without a specific player assignment (still count toward team totals).</p>
+      <p class="note"><strong>Note:</strong> Player stats are logged independently using the event log system and are tracked separately from scoring.</p>
     </div>
   </div>
 </div>
 
 <div id="recommendationsTab" class="tab-content">
-  <h3 style="margin-bottom: 12px;">Rotation Rank Analysis</h3>
+  <h3 class="section-title">Rotation Rank Analysis</h3>
   <div id="futureRecs"></div>
 </div>
 
 <div id="awardsTab" class="tab-content">
-  <h3 style="margin-bottom: 16px;">Match Awards</h3>
-  
-  <div style="margin-bottom: 24px;">
-    <h4 style="margin-bottom: 12px; color: #3b82f6; font-size: 16px;">Match Rotation Awards</h4>
+  <h3 class="section-title">Match Awards</h3>
+
+  <div class="awards-group">
+    <h4 class="awards-group-title">Match Rotation Awards</h4>
     <div id="rotationAwards"></div>
   </div>
-  
-  <div style="margin-bottom: 24px;">
-    <h4 style="margin-bottom: 12px; color: #22c55e; font-size: 16px;">Match Player Awards</h4>
+
+  <div class="awards-group">
+    <h4 class="awards-group-title">Match Player Awards</h4>
     <div id="playerAwards"></div>
   </div>
 </div>
 
 <div id="settingsTab" class="tab-content">
-  <h3 style="margin-bottom: 12px;">Saved Rosters</h3>
-  <div style="background: #1e293b; padding: 16px; border-radius: 8px; margin-bottom: 16px; border-left: 3px solid #22c55e;">
-    <div style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">
+  <h3 class="section-title">Saved Rosters</h3>
+  <div class="settings-panel">
+    <div class="settings-panel-intro">
       Save up to 3 rosters with lineups. Load a saved roster to start a new match with that team.
     </div>
     <div id="savedRostersList"></div>
-    <button class="btn btn-success" id="saveCurrentRosterBtn" style="width: 100%; margin-top: 12px;">💾 Save Current Roster</button>
+    <button class="btn btn-success btn-block" id="saveCurrentRosterBtn">💾 Save Current Roster</button>
   </div>
-  
-  <h3 style="margin-bottom: 12px;">Match Settings</h3>
-  <button class="btn btn-primary" id="matchSettingsBtn" style="width: 100%; margin-bottom: 12px;">Edit Match Info</button>
-  <button class="btn" id="newMatchBtn" style="width: 100%; margin-bottom: 12px;">New Match (Keep Roster)</button>
-  <button class="btn" id="sampleDataBtn" style="width: 100%; margin-bottom: 12px;">Load Sample Data</button>
-  <button class="btn btn-danger" id="clearAllDataBtn" style="width: 100%; margin-bottom: 12px;">Clear All Data</button>
-  
-  <h3 style="margin: 20px 0 12px;">Export</h3>
-  <button class="btn btn-success" id="exportCSVBtn" style="width: 100%; margin-bottom: 12px;">Export CSV</button>
-  
-  <h3 style="margin: 20px 0 12px;">Timeout Thresholds</h3>
+
+  <h3 class="section-title">Match Settings</h3>
+  <div class="btn-stack">
+    <button class="btn btn-primary btn-block" id="matchSettingsBtn">Edit Match Info</button>
+    <button class="btn btn-block" id="newMatchBtn">New Match (Keep Roster)</button>
+    <button class="btn btn-block" id="sampleDataBtn">Load Sample Data</button>
+    <button class="btn btn-danger btn-block" id="clearAllDataBtn">Clear All Data</button>
+  </div>
+
+  <h3 class="section-title spaced">Export</h3>
+  <div class="btn-stack">
+    <button class="btn btn-success btn-block" id="exportCSVBtn">Export CSV</button>
+  </div>
+
+  <h3 class="section-title spaced">Timeout Thresholds</h3>
   <div class="form-group">
     <label class="form-label">Opponent Run Threshold</label>
     <input type="number" class="form-input" id="runThreshold" value="7">
@@ -1162,7 +1626,7 @@ tr:hover {
       <h2 class="modal-title">Roster Manager</h2>
       <button class="close-btn" id="closeRosterModal">&times;</button>
     </div>
-    
+
     <div class="form-group">
       <label class="form-label">Player Number</label>
       <input type="text" class="form-input" id="playerNumber" placeholder="e.g., 12">
@@ -1171,9 +1635,9 @@ tr:hover {
       <label class="form-label">Player Name</label>
       <input type="text" class="form-input" id="playerName" placeholder="e.g., Sarah Johnson">
     </div>
-    <button class="btn btn-success" id="addPlayerBtn" style="width: 100%; margin-bottom: 16px;">Add Player</button>
-    
-    <h3 style="margin: 20px 0 12px;">Current Roster</h3>
+    <button class="btn btn-success btn-block" id="addPlayerBtn">Add Player</button>
+
+    <h3 class="section-title spaced">Current Roster</h3>
     <div class="roster-list" id="rosterList"></div>
   </div>
 </div>
@@ -1184,13 +1648,11 @@ tr:hover {
       <h2 class="modal-title">Match Settings</h2>
       <button class="close-btn" id="closeMatchModal">&times;</button>
     </div>
-    
-    <div id="matchModalInfo" style="background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid #3b82f6; display: none;">
-      <div style="font-size: 13px; color: #94a3b8;">
-        ✓ Roster loaded! Team name is set. Please enter the opponent name to continue.
-      </div>
+
+    <div id="matchModalInfo" class="callout" style="display: none;">
+      ✓ Roster loaded! Team name is set. Please enter the opponent name to continue.
     </div>
-    
+
     <div class="form-group">
       <label class="form-label">Team Name</label>
       <input type="text" class="form-input" id="teamName" placeholder="Our Team">
@@ -1199,7 +1661,7 @@ tr:hover {
       <label class="form-label">Opponent</label>
       <input type="text" class="form-input" id="opponentName" placeholder="Opponent Team">
     </div>
-    <button class="btn btn-primary" id="saveMatchBtn" style="width: 100%;">Save</button>
+    <button class="btn btn-primary btn-block" id="saveMatchBtn">Save</button>
   </div>
 </div>
 
@@ -1219,7 +1681,7 @@ tr:hover {
       <h2 class="modal-title">Substitute Player</h2>
       <button class="close-btn" id="closeSubModal">&times;</button>
     </div>
-    <p style="margin-bottom: 16px; color: #94a3b8;" id="subInfo"></p>
+    <p class="modal-message" id="subInfo"></p>
     <div id="benchPlayers"></div>
   </div>
 </div>
@@ -1230,10 +1692,10 @@ tr:hover {
       <h2 class="modal-title">Confirm Delete</h2>
       <button class="close-btn" id="closeDeleteModal">&times;</button>
     </div>
-    <p id="deleteMessage" style="margin: 20px 0; color: #94a3b8;"></p>
-    <div style="display: flex; gap: 12px;">
-      <button class="btn btn-danger" id="confirmDeleteBtn" style="flex: 1;">Delete</button>
-      <button class="btn" id="cancelDeleteBtn" style="flex: 1;">Cancel</button>
+    <p id="deleteMessage" class="modal-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      <button class="btn" id="cancelDeleteBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -1244,10 +1706,10 @@ tr:hover {
       <h2 class="modal-title">Confirm Delete Rally</h2>
       <button class="close-btn" id="closeDeleteRallyModal">&times;</button>
     </div>
-    <p id="deleteRallyMessage" style="margin: 20px 0; color: #94a3b8;"></p>
-    <div style="display: flex; gap: 12px;">
-      <button class="btn btn-danger" id="confirmDeleteRallyBtn" style="flex: 1;">Delete Rally</button>
-      <button class="btn" id="cancelDeleteRallyBtn" style="flex: 1;">Cancel</button>
+    <p id="deleteRallyMessage" class="modal-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="confirmDeleteRallyBtn">Delete Rally</button>
+      <button class="btn" id="cancelDeleteRallyBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -1258,9 +1720,9 @@ tr:hover {
       <h2 class="modal-title">Start New Match</h2>
       <button class="close-btn" id="closeNewMatchModal">&times;</button>
     </div>
-    <p id="newMatchMessage" style="margin: 20px 0; color: #94a3b8;"></p>
-    
-    <div style="margin: 16px 0;">
+    <p id="newMatchMessage" class="modal-message"></p>
+
+    <div>
       <div class="form-group">
         <label class="form-label">Team Name</label>
         <input type="text" class="form-input" id="newMatchTeamName" placeholder="Your team name">
@@ -1270,24 +1732,24 @@ tr:hover {
         <input type="text" class="form-input" id="newMatchOpponent" placeholder="Opponent team name">
       </div>
     </div>
-    
-    <div style="background: #0f172a; padding: 12px; border-radius: 8px; margin: 12px 0;">
-      <div style="font-weight: 600; margin-bottom: 8px; color: #4ade80;">Will be preserved:</div>
-      <ul style="margin: 0; padding-left: 20px; color: #94a3b8; font-size: 13px;">
+
+    <div class="callout keep-clear">
+      <div class="keep-title">Will be preserved:</div>
+      <ul>
         <li>All players in roster</li>
         <li>Settings & thresholds</li>
       </ul>
-      <div style="font-weight: 600; margin: 12px 0 8px; color: #f87171;">Will be cleared:</div>
-      <ul style="margin: 0; padding-left: 20px; color: #94a3b8; font-size: 13px;">
+      <div class="clear-title">Will be cleared:</div>
+      <ul>
         <li>All scores and rallies</li>
         <li>Set tracking</li>
         <li>Court lineup</li>
         <li>Current tags</li>
       </ul>
     </div>
-    <div style="display: flex; gap: 12px;">
-      <button class="btn btn-primary" id="confirmNewMatchBtn" style="flex: 1;">Start New Match</button>
-      <button class="btn" id="cancelNewMatchBtn" style="flex: 1;">Cancel</button>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmNewMatchBtn">Start New Match</button>
+      <button class="btn" id="cancelNewMatchBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -1303,21 +1765,19 @@ tr:hover {
         <label class="form-label">Roster Name</label>
         <input type="text" class="form-input" id="rosterNameInput" placeholder="e.g., Varsity A Team, JV Squad">
       </div>
-      <div style="background: #0f172a; padding: 12px; border-radius: 6px; margin: 12px 0; border-left: 3px solid #3b82f6;">
-        <div style="font-size: 12px; color: #94a3b8;">
-          <strong>This will save:</strong>
-          <ul style="margin: 8px 0 0 0; padding-left: 20px;">
-            <li>All players in current roster</li>
-            <li>Current court lineup (P1-P6)</li>
-            <li>Libero assignment</li>
-          </ul>
-        </div>
+      <div class="callout">
+        <strong>This will save:</strong>
+        <ul>
+          <li>All players in current roster</li>
+          <li>Current court lineup (P1-P6)</li>
+          <li>Libero assignment</li>
+        </ul>
       </div>
-      <div id="saveRosterSlotInfo" style="margin-bottom: 12px;"></div>
+      <div id="saveRosterSlotInfo"></div>
     </div>
-    <div style="display: flex; gap: 12px;">
-      <button class="btn btn-success" id="confirmSaveRosterBtn" style="flex: 1;">💾 Save</button>
-      <button class="btn" id="cancelSaveRosterBtn" style="flex: 1;">Cancel</button>
+    <div class="modal-actions">
+      <button class="btn btn-success" id="confirmSaveRosterBtn">💾 Save</button>
+      <button class="btn" id="cancelSaveRosterBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -1328,11 +1788,11 @@ tr:hover {
       <h2 class="modal-title" id="confirmActionTitle">Confirm Action</h2>
     </div>
     <div class="modal-body">
-      <p id="confirmActionMessage" style="color: #fff; margin-bottom: 16px;"></p>
+      <p id="confirmActionMessage" class="modal-message strong"></p>
     </div>
-    <div style="display: flex; gap: 12px;">
-      <button class="btn btn-primary" id="confirmActionYesBtn" style="flex: 1;">Confirm</button>
-      <button class="btn" id="confirmActionNoBtn" style="flex: 1;">Cancel</button>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmActionYesBtn">Confirm</button>
+      <button class="btn" id="confirmActionNoBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -1393,21 +1853,21 @@ function setupEventListeners() {
   document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
   document.getElementById('confirmDeleteRallyBtn').addEventListener('click', confirmDeleteRally);
   document.getElementById('confirmNewMatchBtn').addEventListener('click', confirmNewMatch);
-  
+
   // Saved roster listeners
   document.getElementById('saveCurrentRosterBtn').addEventListener('click', openSaveRosterModal);
   document.getElementById('closeSaveRosterModal').addEventListener('click', () => closeModal('saveRosterModal'));
   document.getElementById('cancelSaveRosterBtn').addEventListener('click', () => closeModal('saveRosterModal'));
   document.getElementById('confirmSaveRosterBtn').addEventListener('click', confirmSaveRoster);
-  
+
   document.querySelectorAll('.tag-btn').forEach(btn => {
     btn.addEventListener('click', () => toggleTag(btn.dataset.tag));
   });
-  
+
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => switchTab(tab.dataset.tab));
   });
-  
+
   document.getElementById('closeRosterModal').addEventListener('click', () => closeModal('rosterModal'));
   document.getElementById('closeMatchModal').addEventListener('click', () => closeModal('matchModal'));
   document.getElementById('closeHistoryModal').addEventListener('click', () => closeModal('historyModal'));
@@ -1418,24 +1878,24 @@ function setupEventListeners() {
   document.getElementById('cancelDeleteRallyBtn').addEventListener('click', () => closeModal('deleteRallyModal'));
   document.getElementById('closeNewMatchModal').addEventListener('click', () => closeModal('newMatchModal'));
   document.getElementById('cancelNewMatchBtn').addEventListener('click', () => closeModal('newMatchModal'));
-  
+
   document.getElementById('runThreshold').addEventListener('change', (e) => updateThreshold('run', e.target.value));
   document.getElementById('ueThreshold').addEventListener('change', (e) => updateThreshold('ue', e.target.value));
-  
+
   // Instructions button listener
   document.getElementById('instructionsBarBtn').addEventListener('click', openInstructions);
   document.getElementById('closeInstructionsBtn').addEventListener('click', closeInstructions);
   document.getElementById('instructionsModal').addEventListener('click', (e) => {
     if (e.target.id === 'instructionsModal') closeInstructions();
   });
-  
+
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key.toLowerCase() === 'u') scorePoint('us');
     else if (e.key.toLowerCase() === 't') scorePoint('them');
     else if (e.key.toLowerCase() === 'z') undoLastRally();
   });
-  
+
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal')) {
       e.target.classList.remove('active');
@@ -1469,20 +1929,20 @@ function logEvent() {
   if (!activeTagBtn) {
     return;
   }
-  
+
   const tagType = activeTagBtn.dataset.tag;
   const playerId = document.getElementById('tagPlayer').value;
   const result = document.getElementById('tagResult').value;
-  
+
   // Team errors don't require a player
   const isTeamError = ['receive-error', 'dt-error', 'net-touch', 'net-error'].includes(tagType);
-  
+
   if (!playerId && !isTeamError) {
     return;
   }
-  
+
   const currentSet = getCurrentSet();
-  
+
   const event = {
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
     set: currentSet,
@@ -1496,7 +1956,7 @@ function logEvent() {
     },
     timestamp: new Date().toISOString()
   };
-  
+
   appState.events.push(event);
   clearTagSelection();
   saveState();
@@ -1507,21 +1967,21 @@ function scorePoint(team) {
   if (appState.matchWinner) {
     return;
   }
-  
+
   // Add visual feedback
   const button = team === 'us' ? document.getElementById('usScoreBtn') : document.getElementById('themScoreBtn');
   const flashClass = team === 'us' ? 'flash-success' : 'flash-danger';
   button.classList.add(flashClass);
   setTimeout(() => button.classList.remove(flashClass), 300);
-  
+
   // Add haptic feedback on mobile
   if (navigator.vibrate) {
     navigator.vibrate(50);
   }
-  
+
   const currentSet = getCurrentSet();
   const previousRally = appState.rallies[appState.rallies.length - 1];
-  
+
   const rally = {
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
     set: currentSet,
@@ -1534,21 +1994,21 @@ function scorePoint(team) {
     },
     timestamp: new Date().toISOString()
   };
-  
+
   const scores = calculateCurrentScore();
   rally.scoreAfter = {
     us: team === 'us' ? scores.us + 1 : scores.us,
     them: team === 'them' ? scores.them + 1 : scores.them
   };
-  
+
   appState.rallies.push(rally);
   appState.currentTags = {};
   clearTagSelection();
-  
+
   if (team === 'us' && previousRally && previousRally.pointTo === 'them') {
     rotateLineup();
   }
-  
+
   checkSetComplete(rally.scoreAfter, currentSet);
   saveState();
   renderAll();
@@ -1557,20 +2017,20 @@ function scorePoint(team) {
 function checkSetComplete(scores, setNumber) {
   const target = setNumber === 3 ? 15 : 25;
   const diff = Math.abs(scores.us - scores.them);
-  
+
   if ((scores.us >= target || scores.them >= target) && diff >= 2) {
     const winner = scores.us > scores.them ? 'us' : 'them';
-    
+
     appState.sets.push({
       set: setNumber,
       winner: winner,
       scoreUs: scores.us,
       scoreThem: scores.them
     });
-    
+
     const usSetWins = appState.sets.filter(s => s.winner === 'us').length;
     const themSetWins = appState.sets.filter(s => s.winner === 'them').length;
-    
+
     if (usSetWins === 2) {
       appState.matchWinner = 'us';
     } else if (themSetWins === 2) {
@@ -1588,42 +2048,42 @@ function checkSetComplete(scores, setNumber) {
 function toggleTag(tagType) {
   const tagBtns = document.querySelectorAll('.tag-btn');
   const btn = Array.from(tagBtns).find(b => b.dataset.tag === tagType);
-  
+
   if (btn.classList.contains('active')) {
     btn.classList.remove('active');
     delete appState.currentTags[tagType];
     document.getElementById('tagDetails').classList.add('hidden');
     return;
   }
-  
+
   tagBtns.forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  
+
   // Team errors don't need player/result selection
   const isTeamError = ['receive-error', 'dt-error', 'net-touch', 'net-error'].includes(tagType);
-  
+
   if (isTeamError) {
     // Add visual feedback for team error buttons
     btn.classList.add('flash-error');
     setTimeout(() => btn.classList.remove('flash-error'), 300);
-    
+
     // Add haptic feedback on mobile
     if (navigator.vibrate) {
       navigator.vibrate(50);
     }
-    
+
     document.getElementById('tagDetails').classList.add('hidden');
     // Auto-log team errors immediately
     logEvent();
     return;
   }
-  
+
   const tagDetails = document.getElementById('tagDetails');
   const playerSelect = document.getElementById('tagPlayer');
   const resultSelect = document.getElementById('tagResult');
-  
+
   tagDetails.classList.remove('hidden');
-  
+
   playerSelect.innerHTML = '<option value="">Select Player (Optional)</option>';
   appState.roster.forEach(p => {
     const opt = document.createElement('option');
@@ -1632,10 +2092,10 @@ function toggleTag(tagType) {
     if (appState.lastSelectedPlayer === p.id) opt.selected = true;
     playerSelect.appendChild(opt);
   });
-  
+
   resultSelect.innerHTML = '<option value="">Result</option>';
   resultSelect.classList.add('hidden');
-  
+
   if (tagType === 'serve') {
     resultSelect.classList.remove('hidden');
     ['ace', 'error', 'in'].forEach(r => {
@@ -1673,7 +2133,7 @@ function toggleTag(tagType) {
       resultSelect.appendChild(opt);
     });
   }
-  
+
   const updateTag = () => {
     const playerId = playerSelect.value;
     const result = resultSelect.value;
@@ -1683,23 +2143,23 @@ function toggleTag(tagType) {
       playerId: playerId || undefined,
       result: result || undefined
     };
-    
+
     // Auto-log when both player and result are selected for serve, attack, dig, or block
     if (['serve', 'attack', 'dig', 'block'].includes(tagType) && playerId && result) {
       // Add green flash to result select
       resultSelect.classList.add('flash-success');
       setTimeout(() => resultSelect.classList.remove('flash-success'), 300);
-      
+
       // Add haptic feedback on mobile
       if (navigator.vibrate) {
         navigator.vibrate(50);
       }
-      
+
       // Auto-log the event
       setTimeout(() => logEvent(), 100);
     }
   };
-  
+
   playerSelect.onchange = updateTag;
   resultSelect.onchange = updateTag;
   if (appState.lastSelectedPlayer) updateTag();
@@ -1726,14 +2186,14 @@ function getCurrentSet() {
 function calculateCurrentScore() {
   const currentSet = getCurrentSet();
   let us = 0, them = 0;
-  
+
   appState.rallies.forEach(r => {
     if (r.set === currentSet) {
       if (r.pointTo === 'us') us++;
       else them++;
     }
   });
-  
+
   return { us, them };
 }
 
@@ -1752,32 +2212,30 @@ function rotateLineup() {
 
 function openSubstitution(position) {
   subPosition = position;
-  
+
   if (position === 'libero') {
     const currentLibero = appState.lineup.libero;
     const currentPlayer = appState.roster.find(p => p.id === currentLibero);
-    
+
     document.getElementById('subInfo').textContent = currentPlayer ? 
       `Substituting out Libero: #${currentPlayer.number} ${currentPlayer.name}` :
       `Select player for Libero position`;
-    
+
     const onCourtIds = appState.lineup.onCourt.filter(id => id !== null);
     const available = appState.roster.filter(p => 
       !onCourtIds.includes(p.id) && p.id !== currentLibero
     );
-    
+
     if (currentLibero) {
       available.unshift(appState.roster.find(p => p.id === currentLibero));
     }
-    
+
     const benchDiv = document.getElementById('benchPlayers');
     benchDiv.innerHTML = '';
-    
+
     if (currentLibero) {
       const clearBtn = document.createElement('button');
-      clearBtn.className = 'btn btn-danger';
-      clearBtn.style.width = '100%';
-      clearBtn.style.marginBottom = '8px';
+      clearBtn.className = 'btn btn-danger btn-block bench-btn';
       clearBtn.textContent = 'Clear Libero';
       clearBtn.addEventListener('click', () => {
         appState.lineup.libero = null;
@@ -1787,12 +2245,10 @@ function openSubstitution(position) {
       });
       benchDiv.appendChild(clearBtn);
     }
-    
+
     available.forEach(p => {
       const btn = document.createElement('button');
-      btn.className = 'btn';
-      btn.style.width = '100%';
-      btn.style.marginBottom = '8px';
+      btn.className = 'btn btn-block bench-btn';
       btn.textContent = `#${p.number} ${p.name}`;
       btn.addEventListener('click', () => {
         appState.lineup.libero = p.id;
@@ -1805,25 +2261,23 @@ function openSubstitution(position) {
   } else {
     const currentPlayerId = appState.lineup.onCourt[position];
     const currentPlayer = appState.roster.find(p => p.id === currentPlayerId);
-    
+
     document.getElementById('subInfo').textContent = currentPlayer ? 
       `Substituting out: #${currentPlayer.number} ${currentPlayer.name}` :
       `Select player for Position ${position + 1}`;
-    
+
     const onCourtIds = appState.lineup.onCourt.filter(id => id !== null);
     const liberoId = appState.lineup.libero;
     const available = appState.roster.filter(p => 
       (!onCourtIds.includes(p.id) || p.id === currentPlayerId) && p.id !== liberoId
     );
-    
+
     const benchDiv = document.getElementById('benchPlayers');
     benchDiv.innerHTML = '';
-    
+
     if (currentPlayerId) {
       const clearBtn = document.createElement('button');
-      clearBtn.className = 'btn btn-danger';
-      clearBtn.style.width = '100%';
-      clearBtn.style.marginBottom = '8px';
+      clearBtn.className = 'btn btn-danger btn-block bench-btn';
       clearBtn.textContent = 'Clear Position';
       clearBtn.addEventListener('click', () => {
         appState.lineup.onCourt[subPosition] = null;
@@ -1833,12 +2287,10 @@ function openSubstitution(position) {
       });
       benchDiv.appendChild(clearBtn);
     }
-    
+
     available.forEach(p => {
       const btn = document.createElement('button');
-      btn.className = 'btn';
-      btn.style.width = '100%';
-      btn.style.marginBottom = '8px';
+      btn.className = 'btn btn-block bench-btn';
       btn.textContent = `#${p.number} ${p.name}`;
       btn.addEventListener('click', () => {
         appState.lineup.onCourt[subPosition] = p.id;
@@ -1849,55 +2301,55 @@ function openSubstitution(position) {
       benchDiv.appendChild(btn);
     });
   }
-  
+
   document.getElementById('subModal').classList.add('active');
 }
 
 function renderRotationRing() {
   const ring = document.getElementById('rotationRing');
   ring.innerHTML = '';
-  
+
   for (let i = 0; i < 6; i++) {
     const slot = document.createElement('div');
     slot.className = `position-slot pos-${i + 1}`;
-    
+
     const playerId = appState.lineup.onCourt[i];
     const player = appState.roster.find(p => p.id === playerId);
-    
+
     if (player) {
       slot.classList.add('filled');
       slot.innerHTML = `
         <div class="pos-label">P${i + 1}</div>
         <div class="player-info">
           <div>#${player.number}</div>
-          <div style="font-size: 9px;">${player.name.split(' ')[0]}</div>
+          <div>${player.name.split(' ')[0]}</div>
         </div>
       `;
     } else {
       slot.innerHTML = `
         <div class="pos-label">P${i + 1}</div>
-        <div style="color: #64748b; font-size: 11px;">Empty</div>
+        <div class="slot-empty">Empty</div>
       `;
     }
-    
+
     slot.addEventListener('click', () => openSubstitution(i));
     ring.appendChild(slot);
   }
-  
+
   const liberoSlot = document.getElementById('liberoSlot');
   const liberoInfo = document.getElementById('liberoInfo');
   const liberoId = appState.lineup.libero;
   const liberoPlayer = appState.roster.find(p => p.id === liberoId);
-  
+
   if (liberoPlayer) {
     liberoSlot.classList.add('filled');
     liberoInfo.innerHTML = `
-      <div style="font-size: 16px; font-weight: bold; color: #fff;">#${liberoPlayer.number}</div>
-      <div style="font-size: 12px; color: #fff;">${liberoPlayer.name}</div>
+      <div class="libero-number">#${liberoPlayer.number}</div>
+      <div class="libero-name">${liberoPlayer.name}</div>
     `;
   } else {
     liberoSlot.classList.remove('filled');
-    liberoInfo.innerHTML = '<div style="color: #64748b; font-size: 12px;">Not Set</div>';
+    liberoInfo.innerHTML = '<div class="slot-empty">Not Set</div>';
   }
 }
 
@@ -1909,17 +2361,17 @@ function openRosterManager() {
 function addPlayer() {
   const number = document.getElementById('playerNumber').value.trim();
   const name = document.getElementById('playerName').value.trim();
-  
+
   if (!number || !name) {
     return;
   }
-  
+
   appState.roster.push({
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
     number,
     name
   });
-  
+
   saveState();
   document.getElementById('playerNumber').value = '';
   document.getElementById('playerName').value = '';
@@ -1930,7 +2382,7 @@ function addPlayer() {
 function deletePlayer(playerId) {
   const player = appState.roster.find(p => p.id === playerId);
   if (!player) return;
-  
+
   playerToDelete = playerId;
   document.getElementById('deleteMessage').textContent = 
     `Delete ${player.name} (#${player.number})? This will remove them from all stats.`;
@@ -1939,11 +2391,11 @@ function deletePlayer(playerId) {
 
 function confirmDelete() {
   if (!playerToDelete) return;
-  
+
   const playerId = playerToDelete;
   appState.roster = appState.roster.filter(p => p.id !== playerId);
   appState.lineup.onCourt = appState.lineup.onCourt.map(id => id === playerId ? null : id);
-  
+
   appState.rallies.forEach(rally => {
     Object.keys(rally.tags).forEach(tagType => {
       const tag = rally.tags[tagType];
@@ -1953,9 +2405,9 @@ function confirmDelete() {
       rally.rotationAtRally.onCourt = rally.rotationAtRally.onCourt.map(id => id === playerId ? null : id);
     }
   });
-  
+
   if (appState.lastSelectedPlayer === playerId) appState.lastSelectedPlayer = null;
-  
+
   saveState();
   renderRosterList();
   renderAll();
@@ -1966,27 +2418,27 @@ function confirmDelete() {
 function renderRosterList() {
   const list = document.getElementById('rosterList');
   list.innerHTML = '';
-  
+
   if (appState.roster.length === 0) {
-    list.innerHTML = '<p style="color: #64748b; text-align: center; padding: 20px;">No players added yet</p>';
+    list.innerHTML = '<p class="empty-state">No players added yet</p>';
     return;
   }
-  
+
   appState.roster.forEach(p => {
     const item = document.createElement('div');
     item.className = 'roster-item';
-    
+
     const infoDiv = document.createElement('div');
     infoDiv.innerHTML = `
       <div class="player-name">${p.name}</div>
       <div class="player-number">#${p.number}</div>
     `;
-    
+
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'btn btn-danger btn-small';
     deleteBtn.textContent = 'Delete';
     deleteBtn.addEventListener('click', () => deletePlayer(p.id));
-    
+
     item.appendChild(infoDiv);
     item.appendChild(deleteBtn);
     list.appendChild(item);
@@ -1995,7 +2447,7 @@ function renderRosterList() {
 
 function computeAggregates() {
   const agg = { perSet: {}, perRotation: {}, perPlayer: {}, perSetRotation: {} };
-  
+
   appState.roster.forEach(p => {
     agg.perPlayer[p.id] = {
       serves: { att: 0, ace: 0, err: 0 },
@@ -2005,7 +2457,7 @@ function computeAggregates() {
       assists: 0, ue: 0
     };
   });
-  
+
   agg.perPlayer['unassigned'] = {
     serves: { att: 0, ace: 0, err: 0 },
     attacks: { k: 0, a: 0, e: 0, eff: 0 },
@@ -2013,14 +2465,14 @@ function computeAggregates() {
     blocks: { successful: 0, attempts: 0, eff: 0 },
     assists: 0, ue: 0
   };
-  
+
   agg.teamErrors = {
     receiveError: 0,
     dtError: 0,
     netTouch: 0,
     netError: 0
   };
-  
+
   for (let i = 0; i < 6; i++) {
     agg.perRotation[`R${i + 1}`] = {
       plusMinus: 0, rallies: 0, usPoints: 0, themPoints: 0,
@@ -2030,7 +2482,7 @@ function computeAggregates() {
       teamErrors: { receiveError: 0, dtError: 0, netTouch: 0, netError: 0 }
     };
   }
-  
+
   const maxSet = Math.max(...appState.rallies.map(r => r.set), 0);
   for (let setNum = 1; setNum <= maxSet; setNum++) {
     agg.perSetRotation[`Set${setNum}`] = {};
@@ -2044,13 +2496,13 @@ function computeAggregates() {
       };
     }
   }
-  
+
   appState.rallies.forEach((rally, idx) => {
     const rot = `R${rally.rotationAtRally.rotationIndex + 1}`;
     const rotStats = agg.perRotation[rot];
     const setKey = `Set${rally.set}`;
     const setRotStats = agg.perSetRotation[setKey] ? agg.perSetRotation[setKey][rot] : null;
-    
+
     rotStats.rallies++;
     if (rally.pointTo === 'us') {
       rotStats.usPoints++;
@@ -2059,7 +2511,7 @@ function computeAggregates() {
       rotStats.themPoints++;
       rotStats.plusMinus--;
     }
-    
+
     if (setRotStats) {
       setRotStats.rallies++;
       if (rally.pointTo === 'us') {
@@ -2070,18 +2522,18 @@ function computeAggregates() {
         setRotStats.plusMinus--;
       }
     }
-    
+
     if (idx > 0 && appState.rallies[idx - 1].pointTo !== rally.pointTo) {
       rotStats.sideoutAtt++;
       if (rally.pointTo === 'us') rotStats.sideoutSuccess++;
-      
+
       if (setRotStats) {
         setRotStats.sideoutAtt++;
         if (rally.pointTo === 'us') setRotStats.sideoutSuccess++;
       }
     }
   });
-  
+
   appState.events.forEach(event => {
     const pid = event.playerId || 'unassigned';
     const pStats = agg.perPlayer[pid];
@@ -2089,7 +2541,7 @@ function computeAggregates() {
     const rotStats = agg.perRotation[rot];
     const setKey = `Set${event.set}`;
     const setRotStats = agg.perSetRotation[setKey] ? agg.perSetRotation[setKey][rot] : null;
-    
+
     // Handle team errors first (they don't need player stats)
     if (event.type === 'receive-error') {
       agg.teamErrors.receiveError++;
@@ -2131,9 +2583,9 @@ function computeAggregates() {
       }
       return;
     }
-    
+
     if (!pStats) return;
-    
+
     if (event.type === 'serve') {
       pStats.serves.att++;
       rotStats.serves.att++;
@@ -2149,7 +2601,7 @@ function computeAggregates() {
       }
       // 'in' result also counts as an attempt (already incremented above)
     }
-    
+
     if (event.type === 'attack') {
       pStats.attacks.a++;
       rotStats.attacks.a++;
@@ -2165,7 +2617,7 @@ function computeAggregates() {
       }
       // 'attempt' result also counts as an attempt (already incremented above)
     }
-    
+
     if (event.type === 'dig') {
       // Only count digs with 'success' result or no result (for backward compatibility)
       if (!event.result || event.result === 'success') {
@@ -2187,7 +2639,7 @@ function computeAggregates() {
       if (setRotStats) setRotStats.ueCount++;
     }
   });
-  
+
   Object.keys(agg.perPlayer).forEach(pid => {
     const p = agg.perPlayer[pid];
     if (p.attacks.a > 0) {
@@ -2197,7 +2649,7 @@ function computeAggregates() {
       p.blocks.eff = ((p.blocks.successful / p.blocks.attempts) * 100).toFixed(1);
     }
   });
-  
+
   Object.keys(agg.perRotation).forEach(rot => {
     const r = agg.perRotation[rot];
     r.sideoutPct = r.sideoutAtt > 0 ? (r.sideoutSuccess / r.sideoutAtt * 100).toFixed(1) : 0;
@@ -2205,7 +2657,7 @@ function computeAggregates() {
     r.attackEff = r.attacks.a > 0 ? (((r.attacks.k - r.attacks.e) / r.attacks.a) * 100).toFixed(1) : 0;
     r.serveEff = r.serves.att > 0 ? (((r.serves.ace - r.serves.err) / r.serves.att) * 100).toFixed(1) : 0;
   });
-  
+
   Object.keys(agg.perSetRotation).forEach(setKey => {
     Object.keys(agg.perSetRotation[setKey]).forEach(rot => {
       const r = agg.perSetRotation[setKey][rot];
@@ -2215,14 +2667,14 @@ function computeAggregates() {
       r.serveEff = r.serves.att > 0 ? (((r.serves.ace - r.serves.err) / r.serves.att) * 100).toFixed(1) : 0;
     });
   });
-  
+
   return agg;
 }
 
 function getMomentumData() {
   const data = { run: 0, runTeam: null };
   if (appState.rallies.length === 0) return data;
-  
+
   let run = 0, runTeam = null;
   for (let i = appState.rallies.length - 1; i >= 0; i--) {
     const rally = appState.rallies[i];
@@ -2237,7 +2689,7 @@ function getMomentumData() {
   }
   data.run = run;
   data.runTeam = runTeam;
-  
+
   return data;
 }
 
@@ -2245,20 +2697,20 @@ function checkTimeoutRecommendation() {
   const thresholds = appState.thresholds;
   const reasons = [];
   if (appState.rallies.length < 5) return null;
-  
+
   const momentum = getMomentumData();
   if (momentum.runTeam === 'them' && momentum.run >= thresholds.run) {
     reasons.push(`Opponent on ${momentum.run}-point run`);
   }
-  
+
   const last7 = appState.rallies.slice(-6);
   let ueCount = 0;
-  
+
   // Count player UEs from rally tags
   last7.forEach(r => {
     if (r.tags.ue && r.tags.ue.team === 'us') ueCount++;
   });
-  
+
   // Count team errors from events in the last 6 rallies
   const lastRallyTimestamp = appState.rallies.length > 0 ? appState.rallies[appState.rallies.length - 6]?.timestamp : null;
   if (lastRallyTimestamp) {
@@ -2269,11 +2721,11 @@ function checkTimeoutRecommendation() {
       }
     });
   }
-  
+
   if (ueCount >= thresholds.ue) {
     reasons.push(`${ueCount} unforced errors in last 6 rallies`);
   }
-  
+
   // Check for 5 consecutive receive errors
   const recentEvents = appState.events.slice(-5);
   if (recentEvents.length === 5) {
@@ -2282,7 +2734,7 @@ function checkTimeoutRecommendation() {
       reasons.push(`5 consecutive receive errors`);
     }
   }
-  
+
   const last10 = appState.rallies.slice(-10);
   let attacks = { k: 0, a: 0, e: 0 };
   last10.forEach(r => {
@@ -2296,14 +2748,14 @@ function checkTimeoutRecommendation() {
     const eff = (attacks.k - attacks.e) / attacks.a;
     if (eff <= 0.0) reasons.push(`Attack efficiency ${eff.toFixed(3)} (last 10)`);
   }
-  
+
   return reasons.length > 0 ? reasons : null;
 }
 
 function generateRecommendations() {
   const agg = computeAggregates();
   const recs = [];
-  
+
   const allRotationData = [];
   Object.keys(agg.perSetRotation).forEach(setKey => {
     const setNum = setKey.replace('Set', '');
@@ -2314,7 +2766,7 @@ function generateRecommendations() {
           r.set === parseInt(setNum) && 
           r.rotationAtRally.rotationIndex === parseInt(rot.replace('R', '')) - 1
         );
-        
+
         allRotationData.push({
           rotation: rot,
           set: setNum,
@@ -2324,23 +2776,23 @@ function generateRecommendations() {
       }
     });
   });
-  
+
   allRotationData.sort((a, b) => b.stats.plusMinus - a.stats.plusMinus);
-  
+
   allRotationData.slice(0, 3).forEach((rotData, idx) => {
     const reasons = [];
     reasons.push(`Plus/Minus: ${rotData.stats.plusMinus > 0 ? '+' : ''}${rotData.stats.plusMinus}`);
     if (parseFloat(rotData.stats.sideoutPct) > 50) reasons.push(`Strong sideout: ${rotData.stats.sideoutPct}%`);
     if (parseFloat(rotData.stats.ueRate) < 10) reasons.push(`Low UE rate: ${rotData.stats.ueRate}%`);
     if (parseFloat(rotData.stats.attackEff) > 0.2) reasons.push(`Good attack efficiency: ${rotData.stats.attackEff}`);
-    
+
     // Add total team error count
     const totalErrors = rotData.stats.teamErrors.receiveError + 
                        rotData.stats.teamErrors.dtError + 
                        rotData.stats.teamErrors.netTouch +
                        rotData.stats.teamErrors.netError;
     reasons.push(`Total team errors: ${totalErrors} (Rcv: ${rotData.stats.teamErrors.receiveError}, DT/C: ${rotData.stats.teamErrors.dtError}, Net Touch: ${rotData.stats.teamErrors.netTouch}, Over/Under: ${rotData.stats.teamErrors.netError})`);
-    
+
     let lineupHTML = '';
     if (rotData.lineup) {
       const lineupNames = rotData.lineup.map((pid, pos) => {
@@ -2348,19 +2800,19 @@ function generateRecommendations() {
         const player = appState.roster.find(p => p.id === pid);
         return player ? `P${pos + 1}: #${player.number} ${player.name}` : `P${pos + 1}: Unknown`;
       });
-      lineupHTML = `<div style="margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 6px; font-size: 11px; line-height: 1.6;">
-        <div style="font-weight: 600; color: #3b82f6; margin-bottom: 6px;">Court Lineup:</div>
-        ${lineupNames.map(name => `<div style="color: #94a3b8;">${name}</div>`).join('')}
+      lineupHTML = `<div class="rec-lineup">
+        <div class="rec-lineup-title">Court Lineup:</div>
+        ${lineupNames.map(name => `<div>${name}</div>`).join('')}
       </div>`;
     }
-    
+
     recs.push({ 
       title: `${idx + 1}. Start in ${rotData.rotation} (from Set ${rotData.set})`, 
       reasons,
       lineupHTML
     });
   });
-  
+
   return recs;
 }
 
@@ -2383,31 +2835,31 @@ function renderScore() {
   document.getElementById('usScore').textContent = scores.us;
   document.getElementById('themScore').textContent = scores.them;
   document.getElementById('setInfo').textContent = `Set ${getCurrentSet()}`;
-  
+
   // Update button score displays
   document.getElementById('usScoreBtnDisplay').textContent = scores.us;
   document.getElementById('themScoreBtnDisplay').textContent = scores.them;
-  
+
   const setTracker = document.getElementById('setTracker');
   setTracker.innerHTML = '';
-  
+
   const currentSet = getCurrentSet();
   const usSetWins = appState.sets.filter(s => s.winner === 'us').length;
   const themSetWins = appState.sets.filter(s => s.winner === 'them').length;
-  
+
   const setScoreDiv = document.createElement('div');
-  setScoreDiv.style.cssText = 'display: flex; align-items: center; gap: 12px; font-size: 42px; font-weight: 600;';
+  setScoreDiv.className = 'set-score';
   setScoreDiv.innerHTML = `
-    <span style="color: #4ade80;">Sets: ${usSetWins}</span>
-    <span style="color: #94a3b8;">-</span>
-    <span style="color: #f87171;">${themSetWins}</span>
+    <span class="us">Sets: ${usSetWins}</span>
+    <span class="sep">-</span>
+    <span class="them">${themSetWins}</span>
   `;
   setTracker.appendChild(setScoreDiv);
-  
+
   for (let i = 1; i <= 3; i++) {
     const badge = document.createElement('div');
     badge.className = 'set-badge';
-    
+
     const completedSet = appState.sets.find(s => s.set === i);
     if (completedSet) {
       if (completedSet.winner === 'us') {
@@ -2423,10 +2875,10 @@ function renderScore() {
     } else {
       badge.textContent = `Set ${i}: -`;
     }
-    
+
     setTracker.appendChild(badge);
   }
-  
+
   const winnerDiv = document.getElementById('matchWinner');
   if (appState.matchWinner) {
     const winnerName = appState.matchWinner === 'us' ? 
@@ -2443,14 +2895,14 @@ function renderMomentum() {
   const momentum = getMomentumData();
   const runInfo = document.getElementById('runInfo');
   const momentumFill = document.getElementById('momentumFill');
-  
+
   if (momentum.run > 0) {
     const teamLabel = momentum.runTeam === 'us' ? 'Our' : 'Their';
     runInfo.textContent = `${teamLabel} run: ${momentum.run}`;
   } else {
     runInfo.textContent = 'No run';
   }
-  
+
   let momentumPct = 50;
   if (momentum.runTeam === 'us') {
     momentumPct = 50 + Math.min(momentum.run * 5, 40);
@@ -2458,7 +2910,7 @@ function renderMomentum() {
     momentumPct = 50 - Math.min(momentum.run * 5, 40);
   }
   momentumFill.style.width = momentumPct + '%';
-  
+
   const timeoutReasons = checkTimeoutRecommendation();
   const alertDiv = document.getElementById('timeoutAlert');
   if (timeoutReasons) {
@@ -2478,7 +2930,7 @@ function renderTeamStats() {
     blocks: { successful: 0, attempts: 0 },
     assists: 0, ue: 0
   };
-  
+
   Object.keys(agg.perPlayer).forEach(pid => {
     const p = agg.perPlayer[pid];
     teamTotals.serves.att += p.serves.att;
@@ -2493,17 +2945,17 @@ function renderTeamStats() {
     teamTotals.assists += p.assists;
     teamTotals.ue += p.ue;
   });
-  
+
   const attackEff = teamTotals.attacks.a > 0 ? 
     (((teamTotals.attacks.k - teamTotals.attacks.e) / teamTotals.attacks.a) * 100).toFixed(1) + '%' : '0.0%';
   const serveEff = teamTotals.serves.att > 0 ?
     (((teamTotals.serves.ace - teamTotals.serves.err) / teamTotals.serves.att) * 100).toFixed(1) + '%' : '0.0%';
   const blockEff = teamTotals.blocks.attempts > 0 ?
     ((teamTotals.blocks.successful / teamTotals.blocks.attempts) * 100).toFixed(1) + '%' : '0.0%';
-  
+
   // Calculate total team errors (UE)
   const totalTeamErrors = agg.teamErrors.receiveError + agg.teamErrors.dtError + agg.teamErrors.netTouch + agg.teamErrors.netError;
-  
+
   document.getElementById('teamStats').innerHTML = `
     <div class="stat-card"><div class="stat-label">Kills</div><div class="stat-value">${teamTotals.attacks.k}</div></div>
     <div class="stat-card"><div class="stat-label">Attack Eff</div><div class="stat-value">${attackEff}</div></div>
@@ -2512,11 +2964,11 @@ function renderTeamStats() {
     <div class="stat-card"><div class="stat-label">Digs</div><div class="stat-value">${teamTotals.digs}</div></div>
     <div class="stat-card"><div class="stat-label">Blocks</div><div class="stat-value">${teamTotals.blocks.successful}</div></div>
     <div class="stat-card"><div class="stat-label">Block Eff</div><div class="stat-value">${blockEff}</div></div>
-    <div class="stat-card" style="border-left-color: #dc2626;"><div class="stat-label">UE</div><div class="stat-value">${totalTeamErrors}</div></div>
-    <div class="stat-card" style="border-left-color: #dc2626;"><div class="stat-label">Receive Errors</div><div class="stat-value">${agg.teamErrors.receiveError}</div></div>
-    <div class="stat-card" style="border-left-color: #dc2626;"><div class="stat-label">Double Touch/Carry</div><div class="stat-value">${agg.teamErrors.dtError}</div></div>
-    <div class="stat-card" style="border-left-color: #dc2626;"><div class="stat-label">Net Touch</div><div class="stat-value">${agg.teamErrors.netTouch}</div></div>
-    <div class="stat-card" style="border-left-color: #dc2626;"><div class="stat-label">Over/Under Net</div><div class="stat-value">${agg.teamErrors.netError}</div></div>
+    <div class="stat-card is-error"><div class="stat-label">UE</div><div class="stat-value">${totalTeamErrors}</div></div>
+    <div class="stat-card is-error"><div class="stat-label">Receive Errors</div><div class="stat-value">${agg.teamErrors.receiveError}</div></div>
+    <div class="stat-card is-error"><div class="stat-label">Double Touch/Carry</div><div class="stat-value">${agg.teamErrors.dtError}</div></div>
+    <div class="stat-card is-error"><div class="stat-label">Net Touch</div><div class="stat-value">${agg.teamErrors.netTouch}</div></div>
+    <div class="stat-card is-error"><div class="stat-label">Over/Under Net</div><div class="stat-value">${agg.teamErrors.netError}</div></div>
   `;
 }
 
@@ -2524,24 +2976,21 @@ function renderRotationTable() {
   const agg = computeAggregates();
   const container = document.getElementById('rotationTable');
   container.innerHTML = '';
-  
+
   const setKeys = Object.keys(agg.perSetRotation).sort();
   setKeys.forEach(setKey => {
     const setNum = setKey.replace('Set', '');
     const setSection = document.createElement('div');
-    setSection.style.marginTop = setKeys.indexOf(setKey) === 0 ? '0' : '30px';
-    
+    setSection.className = 'set-table-section';
+
     const completedSet = appState.sets.find(s => s.set === parseInt(setNum));
     const setStatus = completedSet ? 
       ` - ${completedSet.winner === 'us' ? 'Won' : 'Lost'} (${completedSet.scoreUs}-${completedSet.scoreThem})` :
       ' - In Progress';
-    
-    setSection.innerHTML = `<h4 style="margin: 20px 0 12px; color: #f59e0b; font-weight: bold;">Set ${setNum} Rotations${setStatus}</h4>`;
-    
+
+    setSection.innerHTML = `<h4 class="subsection-title">Set ${setNum} Rotations${setStatus}</h4>`;
+
     const setTable = document.createElement('table');
-    setTable.style.width = '100%';
-    setTable.style.borderCollapse = 'collapse';
-    setTable.style.marginBottom = '12px';
     setTable.innerHTML = `
       <thead>
         <tr>
@@ -2561,27 +3010,27 @@ function renderRotationTable() {
     `;
     setSection.appendChild(setTable);
     container.appendChild(setSection);
-    
+
     const setBody = document.getElementById(`${setKey}Body`);
     for (let i = 0; i < 6; i++) {
       const rot = `R${i + 1}`;
       const stats = agg.perSetRotation[setKey][rot];
-      
+
       if (stats.rallies === 0) continue;
-      
+
       const tr = document.createElement('tr');
-      tr.style.cursor = 'pointer';
+      tr.className = 'row-clickable';
       tr.innerHTML = `
         <td><strong>${rot}</strong></td>
-        <td style="color: ${stats.plusMinus >= 0 ? '#4ade80' : '#f87171'}">${stats.plusMinus > 0 ? '+' : ''}${stats.plusMinus}</td>
+        <td class="${stats.plusMinus >= 0 ? 'text-good' : 'text-bad'}">${stats.plusMinus > 0 ? '+' : ''}${stats.plusMinus}</td>
         <td>${stats.rallies}</td>
         <td>${stats.sideoutPct}%</td>
         <td>${stats.ueRate}%</td>
         <td>${stats.attackEff}%</td>
-        <td style="color: #fca5a5;">${stats.teamErrors.receiveError}</td>
-        <td style="color: #fca5a5;">${stats.teamErrors.dtError}</td>
-        <td style="color: #fca5a5;">${stats.teamErrors.netTouch}</td>
-        <td style="color: #fca5a5;">${stats.teamErrors.netError}</td>
+        <td class="text-error-soft">${stats.teamErrors.receiveError}</td>
+        <td class="text-error-soft">${stats.teamErrors.dtError}</td>
+        <td class="text-error-soft">${stats.teamErrors.netTouch}</td>
+        <td class="text-error-soft">${stats.teamErrors.netError}</td>
       `;
       setBody.appendChild(tr);
     }
@@ -2592,14 +3041,14 @@ function renderPlayerTable() {
   const agg = computeAggregates();
   const tbody = document.querySelector('#playerTable tbody');
   tbody.innerHTML = '';
-  
+
   appState.roster.forEach(player => {
     const stats = agg.perPlayer[player.id];
     if (!stats) return;
-    
+
     const serveEff = stats.serves.att > 0 ? 
       (((stats.serves.ace - stats.serves.err) / stats.serves.att) * 100).toFixed(1) : '0.0';
-    
+
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>#${player.number} ${player.name}</strong></td>
@@ -2612,15 +3061,14 @@ function renderPlayerTable() {
     `;
     tbody.appendChild(tr);
   });
-  
+
   const unassigned = agg.perPlayer['unassigned'];
   if (unassigned && (unassigned.serves.att > 0 || unassigned.attacks.a > 0 || unassigned.digs > 0)) {
     const unassignedServeEff = unassigned.serves.att > 0 ? 
       (((unassigned.serves.ace - unassigned.serves.err) / unassigned.serves.att) * 100).toFixed(1) : '0.0';
-    
+
     const tr = document.createElement('tr');
-    tr.style.fontStyle = 'italic';
-    tr.style.color = '#94a3b8';
+    tr.className = 'row-unassigned';
     tr.innerHTML = `
       <td><strong>Unassigned</strong></td>
       <td>${unassigned.serves.ace}-${unassigned.serves.att}-${unassigned.serves.err}</td>
@@ -2647,7 +3095,7 @@ function renderRecommendations() {
     `).join('');
   } else {
     futureDiv.innerHTML = `
-      <p style="color: #94a3b8; text-align: center; padding: 20px;">
+      <p class="empty-state">
         Need more data (≥3 rallies per rotation) to generate recommendations.
       </p>
     `;
@@ -2656,19 +3104,19 @@ function renderRecommendations() {
 
 function renderMatchAwards() {
   const awardsDiv = document.getElementById('rotationAwards');
-  
+
   if (appState.rallies.length === 0) {
-    awardsDiv.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">No match data available for awards yet.</p>';
+    awardsDiv.innerHTML = '<p class="empty-state">No match data available for awards yet.</p>';
     return;
   }
-  
+
   const agg = computeAggregates();
   const awards = [];
-  
+
   // 1. The SWAT Team - Highest Attack Efficiency
   // Check all sets and rotations for the best attack efficiency
   let bestAttackEff = { rotation: null, set: null, eff: -999, lineup: null, kills: 0, errors: 0, attempts: 0 };
-  
+
   Object.keys(agg.perSetRotation).forEach(setKey => {
     const setNum = parseInt(setKey.replace('Set', ''));
     Object.keys(agg.perSetRotation[setKey]).forEach(rot => {
@@ -2682,7 +3130,7 @@ function renderMatchAwards() {
             r.rotationAtRally && 
             r.rotationAtRally.rotationIndex === (rotNum - 1)
           );
-          
+
           bestAttackEff = {
             rotation: rot,
             set: setNum,
@@ -2696,7 +3144,7 @@ function renderMatchAwards() {
       }
     });
   });
-  
+
   if (bestAttackEff.rotation) {
     awards.push({
       title: '🎯 The SWAT Team',
@@ -2709,16 +3157,16 @@ function renderMatchAwards() {
       lineup: bestAttackEff.lineup
     });
   }
-  
+
   // 2. The Brick Squad - Most Blocks
   // Check all sets and rotations for the most blocks
   let bestBlocks = { rotation: null, set: null, blocks: 0, lineup: null };
-  
+
   Object.keys(agg.perSetRotation).forEach(setKey => {
     const setNum = parseInt(setKey.replace('Set', ''));
     Object.keys(agg.perSetRotation[setKey]).forEach(rot => {
       const stats = agg.perSetRotation[setKey][rot];
-      
+
       // Calculate blocks from events for this rotation and set
       let blockCount = 0;
       appState.events.forEach(event => {
@@ -2730,7 +3178,7 @@ function renderMatchAwards() {
           blockCount++;
         }
       });
-      
+
       if (blockCount > bestBlocks.blocks) {
         const rotNum = parseInt(rot.replace('R', ''));
         const rotationRally = appState.rallies.find(r => 
@@ -2738,7 +3186,7 @@ function renderMatchAwards() {
           r.rotationAtRally && 
           r.rotationAtRally.rotationIndex === (rotNum - 1)
         );
-        
+
         bestBlocks = {
           rotation: rot,
           set: setNum,
@@ -2748,7 +3196,7 @@ function renderMatchAwards() {
       }
     });
   });
-  
+
   if (bestBlocks.rotation && bestBlocks.blocks > 0) {
     awards.push({
       title: '🧱 The Brick Squad',
@@ -2761,20 +3209,20 @@ function renderMatchAwards() {
       lineup: bestBlocks.lineup
     });
   }
-  
+
   // 3. The Marathon Masters - Longest Point Run
   // Track runs per rotation per set
   let bestRun = { rotation: null, set: null, run: 0, lineup: null };
   const rotationRuns = {};
-  
+
   appState.rallies.forEach((rally, idx) => {
     if (!rally.rotationAtRally) return;
-    
+
     const rotNum = rally.rotationAtRally.rotationIndex + 1;
     const rotKey = `R${rotNum}`;
     const setKey = `Set${rally.set}`;
     const fullKey = `${setKey}-${rotKey}`;
-    
+
     if (!rotationRuns[fullKey]) {
       rotationRuns[fullKey] = { 
         currentRun: 0, 
@@ -2783,7 +3231,7 @@ function renderMatchAwards() {
         set: rally.set 
       };
     }
-    
+
     if (rally.pointTo === 'us') {
       rotationRuns[fullKey].currentRun++;
       if (rotationRuns[fullKey].currentRun > rotationRuns[fullKey].maxRun) {
@@ -2793,7 +3241,7 @@ function renderMatchAwards() {
       rotationRuns[fullKey].currentRun = 0;
     }
   });
-  
+
   Object.keys(rotationRuns).forEach(key => {
     const runData = rotationRuns[key];
     if (runData.maxRun > bestRun.run) {
@@ -2803,7 +3251,7 @@ function renderMatchAwards() {
         r.rotationAtRally && 
         r.rotationAtRally.rotationIndex === (rotNum - 1)
       );
-      
+
       bestRun = {
         rotation: runData.rotation,
         set: runData.set,
@@ -2812,7 +3260,7 @@ function renderMatchAwards() {
       };
     }
   });
-  
+
   if (bestRun.rotation && bestRun.run >= 3) {
     awards.push({
       title: '🏃 The Marathon Masters',
@@ -2825,29 +3273,29 @@ function renderMatchAwards() {
       lineup: bestRun.lineup
     });
   }
-  
+
   // Render awards
   if (awards.length === 0) {
-    awardsDiv.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">Not enough data to generate awards yet. Play more rallies to unlock awards!</p>';
+    awardsDiv.innerHTML = '<p class="empty-state">Not enough data to generate awards yet. Play more rallies to unlock awards!</p>';
     return;
   }
-  
+
   awardsDiv.innerHTML = awards.map(award => {
     let lineupHTML = '';
     if (award.lineup && award.lineup.length === 6) {
       const positions = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
       lineupHTML = `
-        <div style="background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 12px;">
-          <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px; font-weight: 600;">LINEUP:</div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+        <div class="award-lineup">
+          <div class="award-lineup-title">LINEUP:</div>
+          <div class="award-lineup-grid">
             ${award.lineup.map((playerId, idx) => {
               const player = appState.roster.find(p => p.id === playerId);
               if (!player) return '';
               return `
-                <div style="background: #1e293b; padding: 8px; border-radius: 6px; text-align: center;">
-                  <div style="font-size: 10px; color: #64748b; margin-bottom: 2px;">${positions[idx]}</div>
-                  <div style="font-size: 13px; font-weight: bold; color: #3b82f6;">#${player.number}</div>
-                  <div style="font-size: 11px; color: #e2e8f0;">${player.name.split(' ')[0]}</div>
+                <div class="award-lineup-slot">
+                  <div class="award-lineup-pos">${positions[idx]}</div>
+                  <div class="award-lineup-num">#${player.number}</div>
+                  <div class="award-lineup-name">${player.name.split(' ')[0]}</div>
                 </div>
               `;
             }).join('')}
@@ -2855,37 +3303,35 @@ function renderMatchAwards() {
         </div>
       `;
     }
-    
+
     return `
-      <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 20px; border-radius: 12px; margin-bottom: 16px; border-left: 4px solid #f59e0b;">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-          <div style="font-size: 32px;">${award.title.split(' ')[0]}</div>
-          <div style="flex: 1;">
-            <div style="font-size: 18px; font-weight: bold; color: #fff;">${award.title.substring(award.title.indexOf(' ') + 1)}</div>
-            <div style="font-size: 13px; color: #94a3b8; font-style: italic;">${award.subtitle}</div>
+      <div class="award-card">
+        <div class="award-head">
+          <div class="award-icon">${award.title.split(' ')[0]}</div>
+          <div class="award-title-wrap">
+            <div class="award-title">${award.title.substring(award.title.indexOf(' ') + 1)}</div>
+            <div class="award-subtitle">${award.subtitle}</div>
           </div>
         </div>
-        
-        <div style="background: rgba(59, 130, 246, 0.1); padding: 10px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid #3b82f6;">
-          <div style="font-size: 13px; color: #60a5fa; font-weight: 600;">RECOGNIZES: ${award.recognizes}</div>
-        </div>
-        
-        <div style="background: #0f172a; padding: 12px; border-radius: 8px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+
+        <div class="award-recognizes">RECOGNIZES: ${award.recognizes}</div>
+
+        <div class="award-body">
+          <div class="award-stats">
             <div>
-              <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Rotation</div>
-              <div style="font-size: 22px; font-weight: bold; color: #f59e0b;">${award.winner.replace('R', '')}</div>
+              <div class="award-stat-label">Rotation</div>
+              <div class="award-stat-value">${award.winner.replace('R', '')}</div>
             </div>
             <div>
-              <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Set</div>
-              <div style="font-size: 22px; font-weight: bold; color: #f59e0b;">${award.set}</div>
+              <div class="award-stat-label">Set</div>
+              <div class="award-stat-value">${award.set}</div>
             </div>
-            <div style="text-align: right;">
-              <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Stat</div>
-              <div style="font-size: 22px; font-weight: 600; color: #4ade80;">${award.stat}</div>
+            <div class="align-right">
+              <div class="award-stat-label">Stat</div>
+              <div class="award-stat-value highlight">${award.stat}</div>
             </div>
           </div>
-          <div style="font-size: 12px; color: #94a3b8; font-style: italic; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1e293b;">
+          <div class="award-detail">
             ${award.detail}
           </div>
         </div>
@@ -2897,18 +3343,18 @@ function renderMatchAwards() {
 
 function renderPlayerAwards() {
   const awardsDiv = document.getElementById('playerAwards');
-  
+
   if (appState.rallies.length === 0 || appState.roster.length === 0) {
-    awardsDiv.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">No player data available for awards yet.</p>';
+    awardsDiv.innerHTML = '<p class="empty-state">No player data available for awards yet.</p>';
     return;
   }
-  
+
   const agg = computeAggregates();
   const awards = [];
-  
+
   // 1. The Terminator - Highest Attack Efficiency
   let bestAttackEff = { players: [], eff: -999 };
-  
+
   appState.roster.forEach(player => {
     const stats = agg.perPlayer[player.id];
     if (stats && stats.attacks.a >= 5) { // Minimum 5 attacks to qualify
@@ -2933,7 +3379,7 @@ function renderPlayerAwards() {
       }
     }
   });
-  
+
   if (bestAttackEff.players.length > 0) {
     awards.push({
       title: '🤖 The Terminator',
@@ -2944,10 +3390,10 @@ function renderPlayerAwards() {
       getDetail: (w) => `${w.kills} Kills, ${w.errors} Errors on ${w.attempts} Attacks`
     });
   }
-  
+
   // 2. The Iron Wall - Most Blocks
   let bestBlocks = { players: [], blocks: 0 };
-  
+
   appState.roster.forEach(player => {
     const stats = agg.perPlayer[player.id];
     if (stats && stats.blocks.successful > 0) {
@@ -2961,7 +3407,7 @@ function renderPlayerAwards() {
       }
     }
   });
-  
+
   if (bestBlocks.players.length > 0) {
     awards.push({
       title: '🛡️ The Iron Wall',
@@ -2972,10 +3418,10 @@ function renderPlayerAwards() {
       getDetail: (w) => `Dominated at the net`
     });
   }
-  
+
   // 3. The Top Gun - Most Aces
   let bestAces = { players: [], aces: 0 };
-  
+
   appState.roster.forEach(player => {
     const stats = agg.perPlayer[player.id];
     if (stats && stats.serves.ace > 0) {
@@ -2995,7 +3441,7 @@ function renderPlayerAwards() {
       }
     }
   });
-  
+
   if (bestAces.players.length > 0) {
     awards.push({
       title: '✈️ The Top Gun',
@@ -3006,55 +3452,49 @@ function renderPlayerAwards() {
       getDetail: (w) => w.serves ? `${w.serves} Total Serves` : 'Elite serving performance'
     });
   }
-  
+
   // Render awards
   if (awards.length === 0) {
-    awardsDiv.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 20px;">Not enough data to generate player awards yet. Keep logging events!</p>';
+    awardsDiv.innerHTML = '<p class="empty-state">Not enough data to generate player awards yet. Keep logging events!</p>';
     return;
   }
-  
+
   awardsDiv.innerHTML = awards.map(award => {
     const winnersHTML = award.winners.map(w => `
-      <div style="background: #0f172a; padding: 16px; border-radius: 8px; ${award.winners.length > 1 ? 'margin-bottom: 12px;' : ''}">
-        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #fff; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);">
-            #${w.player.number}
+      <div class="award-body">
+        <div class="award-winner">
+          <div class="award-jersey">#${w.player.number}</div>
+          <div class="award-title-wrap">
+            <div class="award-stat-label">${award.winners.length > 1 ? 'Co-Winner' : 'Winner'}</div>
+            <div class="award-winner-name">${w.player.name}</div>
           </div>
-          <div style="flex: 1;">
-            <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">${award.winners.length > 1 ? 'Co-Winner' : 'Winner'}</div>
-            <div style="font-size: 20px; font-weight: bold; color: #fff;">${w.player.name}</div>
-          </div>
-          <div style="text-align: right;">
-            <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Stat</div>
-            <div style="font-size: 24px; font-weight: 600; color: #4ade80;">${award.stat}</div>
+          <div class="align-right">
+            <div class="award-stat-label">Stat</div>
+            <div class="award-stat-value highlight">${award.stat}</div>
           </div>
         </div>
-        <div style="font-size: 12px; color: #94a3b8; font-style: italic; padding-top: 12px; border-top: 1px solid #1e293b;">
+        <div class="award-detail">
           ${award.getDetail(w)}
         </div>
       </div>
     `).join('');
-    
+
     return `
-      <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; border-radius: 12px; margin-bottom: 16px; border-left: 4px solid #22c55e;">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-          <div style="font-size: 32px;">${award.title.split(' ')[0]}</div>
-          <div style="flex: 1;">
-            <div style="font-size: 18px; font-weight: bold; color: #fff;">${award.title.substring(award.title.indexOf(' ') + 1)}</div>
-            <div style="font-size: 13px; color: #94a3b8; font-style: italic;">${award.subtitle}</div>
+      <div class="award-card player-award">
+        <div class="award-head">
+          <div class="award-icon">${award.title.split(' ')[0]}</div>
+          <div class="award-title-wrap">
+            <div class="award-title">${award.title.substring(award.title.indexOf(' ') + 1)}</div>
+            <div class="award-subtitle">${award.subtitle}</div>
           </div>
         </div>
-        
-        <div style="background: rgba(34, 197, 94, 0.1); padding: 10px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid #22c55e;">
-          <div style="font-size: 13px; color: #4ade80; font-weight: 600;">RECOGNIZES: ${award.recognizes}</div>
-        </div>
-        
+
+        <div class="award-recognizes">RECOGNIZES: ${award.recognizes}</div>
+
         ${award.winners.length > 1 ? `
-          <div style="background: rgba(251, 191, 36, 0.1); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid #fbbf24;">
-            <div style="font-size: 12px; color: #fbbf24; font-weight: 600;">🏆 ${award.winners.length}-WAY TIE</div>
-          </div>
+          <div class="award-tie">🏆 ${award.winners.length}-WAY TIE</div>
         ` : ''}
-        
+
         ${winnersHTML}
       </div>
     `;
@@ -3064,12 +3504,12 @@ function renderPlayerAwards() {
 function renderMomentumChart() {
   const container = document.getElementById('momentumChartsContainer');
   container.innerHTML = '';
-  
+
   if (appState.rallies.length === 0) {
-    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 40px;">No rally data yet</p>';
+    container.innerHTML = '<p class="empty-state">No rally data yet</p>';
     return;
   }
-  
+
   const ralliesBySet = {};
   appState.rallies.forEach(rally => {
     if (!ralliesBySet[rally.set]) {
@@ -3077,59 +3517,77 @@ function renderMomentumChart() {
     }
     ralliesBySet[rally.set].push(rally);
   });
-  
+
   Object.keys(ralliesBySet).sort((a, b) => parseInt(a) - parseInt(b)).forEach(setNum => {
     const setRallies = ralliesBySet[setNum];
-    
+
     const setSection = document.createElement('div');
-    setSection.style.marginBottom = '30px';
-    
+    setSection.className = 'chart-section';
+
     const completedSet = appState.sets.find(s => s.set === parseInt(setNum));
     const setStatus = completedSet ? 
       ` - ${completedSet.winner === 'us' ? 'Won' : 'Lost'} (${completedSet.scoreUs}-${completedSet.scoreThem})` :
       ' - In Progress';
-    
+
     const header = document.createElement('h4');
-    header.style.cssText = 'margin: 20px 0 12px; color: #f59e0b; font-weight: bold;';
+    header.className = 'subsection-title';
     header.textContent = `Set ${setNum} Momentum${setStatus}`;
     setSection.appendChild(header);
-    
+
     const chartContainer = document.createElement('div');
     chartContainer.className = 'chart-container';
-    chartContainer.style.cssText = 'background: #0f172a; padding: 16px; border-radius: 8px; height: 300px; position: relative;';
-    
+
     const canvas = document.createElement('canvas');
     canvas.className = 'chart-canvas';
-    canvas.style.cssText = 'width: 100%; height: 100%;';
     canvas.id = `momentumChart-set${setNum}`;
-    
+
     chartContainer.appendChild(canvas);
     setSection.appendChild(chartContainer);
     container.appendChild(setSection);
-    
+
     drawMomentumChart(canvas, setRallies, setNum);
   });
 }
 
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 function drawMomentumChart(canvas, rallies, setNum) {
   const ctx = canvas.getContext('2d');
-  
+
+  // Draw in CSS pixels; scale the backing store for sharp lines on high-DPI screens
   const chartContainer = canvas.parentElement;
-  canvas.width = chartContainer.clientWidth - 32;
-  canvas.height = chartContainer.clientHeight - 32;
-  
+  const cssWidth = chartContainer.clientWidth - 32;
+  const cssHeight = chartContainer.clientHeight - 32;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const c = {
+    axis: cssVar('--border-strong'),
+    rotation: cssVar('--text-dim'),
+    rotationLabel: cssVar('--gold-deep'),
+    line: cssVar('--text-muted'),
+    us: cssVar('--us'),
+    them: cssVar('--them'),
+    label: cssVar('--text-muted'),
+    font: cssVar('--font-ui')
+  };
+
   if (rallies.length === 0) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '14px sans-serif';
+    ctx.fillStyle = c.label;
+    ctx.font = `14px ${c.font}`;
     ctx.textAlign = 'center';
-    ctx.fillText('No rally data for this set', canvas.width / 2, canvas.height / 2);
+    ctx.fillText('No rally data for this set', cssWidth / 2, cssHeight / 2);
     return;
   }
-  
+
   const data = [];
   let cumulative = 0;
   const rotationChanges = [];
-  
+
   if (rallies.length > 0) {
     rotationChanges.push({
       x: 0,
@@ -3137,14 +3595,14 @@ function drawMomentumChart(canvas, rallies, setNum) {
       isFirst: true
     });
   }
-  
+
   let lastRotation = rallies[0].rotationAtRally.rotationIndex;
-  
+
   rallies.forEach((rally, idx) => {
     if (rally.pointTo === 'us') cumulative++;
     else cumulative--;
     data.push({ x: idx, y: cumulative, rally });
-    
+
     if (rally.rotationAtRally.rotationIndex !== lastRotation) {
       rotationChanges.push({
         x: idx,
@@ -3154,101 +3612,102 @@ function drawMomentumChart(canvas, rallies, setNum) {
       lastRotation = rally.rotationAtRally.rotationIndex;
     }
   });
-  
+
   const padding = 40;
-  const graphWidth = canvas.width - padding * 2;
-  const graphHeight = canvas.height - padding * 2;
+  const graphWidth = cssWidth - padding * 2;
+  const graphHeight = cssHeight - padding * 2;
   const maxY = Math.max(...data.map(d => Math.abs(d.y))) || 5;
   const scaleX = graphWidth / (data.length - 1 || 1);
   const scaleY = graphHeight / (maxY * 2);
-  
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  
-  ctx.strokeStyle = '#334155';
+
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  ctx.strokeStyle = c.axis;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(padding, padding);
-  ctx.lineTo(padding, canvas.height - padding);
+  ctx.lineTo(padding, cssHeight - padding);
   ctx.stroke();
-  
+
   const zeroY = padding + graphHeight / 2;
   ctx.beginPath();
   ctx.moveTo(padding, zeroY);
-  ctx.lineTo(canvas.width - padding, zeroY);
+  ctx.lineTo(cssWidth - padding, zeroY);
   ctx.stroke();
-  
+
   rotationChanges.forEach(change => {
     const x = padding + change.x * scaleX;
-    
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([]);
+
+    ctx.strokeStyle = c.rotation;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(x, padding);
-    ctx.lineTo(x, canvas.height - padding);
+    ctx.lineTo(x, cssHeight - padding);
     ctx.stroke();
-    
-    ctx.fillStyle = '#ef4444';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = c.rotationLabel;
+    ctx.font = `bold 11px ${c.font}`;
     ctx.textAlign = 'center';
     ctx.fillText(`R${change.rotation + 1}`, x, padding - 5);
-    
-    ctx.fillStyle = '#ef4444';
+
+    ctx.fillStyle = c.rotationLabel;
     ctx.beginPath();
-    ctx.arc(x, canvas.height - padding + 5, 4, 0, Math.PI * 2);
+    ctx.arc(x, cssHeight - padding + 5, 4, 0, Math.PI * 2);
     ctx.fill();
   });
-  
-  ctx.strokeStyle = '#3b82f6';
+
+  ctx.strokeStyle = c.line;
   ctx.lineWidth = 2;
   ctx.setLineDash([]);
   ctx.beginPath();
-  
+
   data.forEach((point, idx) => {
     const x = padding + point.x * scaleX;
     const y = zeroY - (point.y * scaleY);
-    
+
     if (idx === 0) {
       ctx.moveTo(x, y);
     } else {
       ctx.lineTo(x, y);
     }
   });
-  
+
   ctx.stroke();
-  
+
   data.forEach(point => {
     const x = padding + point.x * scaleX;
     const y = zeroY - (point.y * scaleY);
-    
-    ctx.fillStyle = point.rally.pointTo === 'us' ? '#4ade80' : '#f87171';
+
+    ctx.fillStyle = point.rally.pointTo === 'us' ? c.us : c.them;
     ctx.beginPath();
     ctx.arc(x, y, 3, 0, Math.PI * 2);
     ctx.fill();
   });
-  
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '12px sans-serif';
+
+  ctx.fillStyle = c.label;
+  ctx.font = `12px ${c.font}`;
   ctx.textAlign = 'right';
   ctx.fillText('0', padding - 5, zeroY + 4);
   ctx.fillText(`+${maxY}`, padding - 5, padding + 4);
-  ctx.fillText(`-${maxY}`, padding - 5, canvas.height - padding + 4);
+  ctx.fillText(`-${maxY}`, padding - 5, cssHeight - padding + 4);
   ctx.textAlign = 'center';
-  ctx.fillText('Rally Progress', canvas.width / 2, canvas.height - 10);
+  ctx.fillText('Rally Progress', cssWidth / 2, cssHeight - 10);
 }
 
 function openRallyHistory() {
   const list = document.getElementById('rallyHistoryList');
   list.innerHTML = '';
-  
+
   if (appState.rallies.length === 0) {
-    list.innerHTML = '<p style="color: #64748b; text-align: center; padding: 20px;">No rallies yet</p>';
+    list.innerHTML = '<p class="empty-state">No rallies yet</p>';
   } else {
     [...appState.rallies].reverse().forEach((rally, idx) => {
       const actualIdx = appState.rallies.length - 1 - idx;
       const item = document.createElement('div');
       item.className = 'rally-item';
-      
+
       const tags = Object.keys(rally.tags).map(t => {
         const tag = rally.tags[t];
         let label = t.toUpperCase();
@@ -3259,17 +3718,17 @@ function openRallyHistory() {
         if (tag.result) label += ` - ${tag.result}`;
         return label;
       }).join(', ');
-      
+
       item.innerHTML = `
         <div class="rally-details">
           <div><strong>Rally ${actualIdx + 1}</strong> - Set ${rally.set}</div>
-          <div style="color: ${rally.pointTo === 'us' ? '#4ade80' : '#f87171'}; font-size: 12px;">
+          <div class="rally-result ${rally.pointTo === 'us' ? 'us' : 'them'}">
             ${rally.pointTo === 'us' ? 'Us' : 'Them'} scored (${rally.scoreAfter.us}-${rally.scoreAfter.them})
           </div>
-          ${tags ? `<div style="font-size: 11px; color: #94a3b8;">${tags}</div>` : ''}
+          ${tags ? `<div class="rally-tags">${tags}</div>` : ''}
         </div>
       `;
-      
+
       const actionsDiv = document.createElement('div');
       actionsDiv.className = 'rally-actions';
       const deleteBtn = document.createElement('button');
@@ -3278,23 +3737,23 @@ function openRallyHistory() {
       deleteBtn.addEventListener('click', () => deleteRally(actualIdx));
       actionsDiv.appendChild(deleteBtn);
       item.appendChild(actionsDiv);
-      
+
       list.appendChild(item);
     });
   }
-  
+
   document.getElementById('historyModal').classList.add('active');
 }
 
 function deleteRally(index) {
   const rally = appState.rallies[index];
   if (!rally) return;
-  
+
   rallyToDelete = index;
   const rallyNum = index + 1;
   const scoreText = `${rally.scoreAfter.us}-${rally.scoreAfter.them}`;
   const teamText = rally.pointTo === 'us' ? 'Us' : 'Them';
-  
+
   document.getElementById('deleteRallyMessage').textContent = 
     `Delete Rally ${rallyNum}? (${teamText} scored, Score: ${scoreText})`;
   document.getElementById('deleteRallyModal').classList.add('active');
@@ -3302,7 +3761,7 @@ function deleteRally(index) {
 
 function confirmDeleteRally() {
   if (rallyToDelete === null) return;
-  
+
   appState.rallies.splice(rallyToDelete, 1);
   saveState();
   renderAll();
@@ -3327,26 +3786,26 @@ function customConfirm(title, message) {
     const messageEl = document.getElementById('confirmActionMessage');
     const yesBtn = document.getElementById('confirmActionYesBtn');
     const noBtn = document.getElementById('confirmActionNoBtn');
-    
+
     titleEl.textContent = title;
     messageEl.innerHTML = message.replace(/\n/g, '<br>');
-    
+
     // Remove old event listeners by cloning and replacing
     const newYesBtn = yesBtn.cloneNode(true);
     const newNoBtn = noBtn.cloneNode(true);
     yesBtn.parentNode.replaceChild(newYesBtn, yesBtn);
     noBtn.parentNode.replaceChild(newNoBtn, noBtn);
-    
+
     newYesBtn.addEventListener('click', () => {
       closeModal('confirmActionModal');
       resolve(true);
     });
-    
+
     newNoBtn.addEventListener('click', () => {
       closeModal('confirmActionModal');
       resolve(false);
     });
-    
+
     openModal('confirmActionModal');
   });
 }
@@ -3354,7 +3813,7 @@ function customConfirm(title, message) {
 function openMatchSettings(showRosterLoadedMessage = false) {
   document.getElementById('teamName').value = appState.meta.teamName;
   document.getElementById('opponentName').value = appState.meta.opponent;
-  
+
   const infoMsg = document.getElementById('matchModalInfo');
   if (showRosterLoadedMessage) {
     infoMsg.style.display = 'block';
@@ -3365,7 +3824,7 @@ function openMatchSettings(showRosterLoadedMessage = false) {
   } else {
     infoMsg.style.display = 'none';
   }
-  
+
   document.getElementById('matchModal').classList.add('active');
 }
 
@@ -3382,10 +3841,10 @@ function switchTab(tabName) {
   document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.tab === tabName) t.classList.add('active');
   });
-  
+
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.getElementById(tabName + 'Tab').classList.add('active');
-  
+
   if (tabName === 'team') renderMomentumChart();
   if (tabName === 'settings') renderSavedRostersList();
 }
@@ -3399,14 +3858,14 @@ function exportCSV() {
   csv += `Match ID: ${appState.meta.matchId}\n`;
   csv += `Match Date: ${new Date(appState.meta.createdAt).toLocaleString()}\n`;
   csv += `Total Players in Roster: ${appState.roster.length}\n\n`;
-  
+
   csv += '=== CURRENT ROSTER ===\n';
   csv += 'Number,Name\n';
   appState.roster.forEach(player => {
     csv += `${player.number},${player.name}\n`;
   });
   csv += '\n';
-  
+
   csv += '=== SET SUMMARY ===\n';
   csv += 'Set,Us,Them\n';
   const currentSet = getCurrentSet();
@@ -3418,36 +3877,36 @@ function exportCSV() {
     }
   }
   csv += '\n';
-  
+
   csv += '=== STARTING LINEUPS (R1) BY SET ===\n';
   csv += 'Set,P1,P2,P3,P4,P5,P6,Libero\n';
   for (let i = 1; i <= currentSet; i++) {
     const setRallies = appState.rallies.filter(r => r.set === i);
     // Find first rally with R1 (rotationIndex = 0)
     const r1Rally = setRallies.find(r => r.rotationAtRally && r.rotationAtRally.rotationIndex === 0);
-    
+
     if (r1Rally && r1Rally.rotationAtRally) {
       const lineup = r1Rally.rotationAtRally.onCourt;
       const libero = r1Rally.rotationAtRally.libero;
-      
+
       const playerNames = lineup.map(pid => {
         if (!pid) return 'Empty';
         const player = appState.roster.find(p => p.id === pid);
         return player ? `#${player.number} ${player.name}` : 'Unknown';
       });
-      
+
       const liberoName = libero ? (() => {
         const player = appState.roster.find(p => p.id === libero);
         return player ? `#${player.number} ${player.name}` : 'Unknown';
       })() : 'None';
-      
+
       csv += `${i},${playerNames[0]},${playerNames[1]},${playerNames[2]},${playerNames[3]},${playerNames[4]},${playerNames[5]},${liberoName}\n`;
     } else {
       csv += `${i},No R1 data,,,,,\n`;
     }
   }
   csv += '\n';
-  
+
   csv += '=== TEAM STATISTICS ===\n';
   const teamTotals = {
     serves: { att: 0, ace: 0, err: 0 },
@@ -3455,7 +3914,7 @@ function exportCSV() {
     digs: 0, 
     blocks: { successful: 0, attempts: 0 }
   };
-  
+
   Object.keys(agg.perPlayer).forEach(pid => {
     const p = agg.perPlayer[pid];
     teamTotals.serves.att += p.serves.att;
@@ -3468,7 +3927,7 @@ function exportCSV() {
     teamTotals.blocks.successful += p.blocks.successful;
     teamTotals.blocks.attempts += p.blocks.attempts;
   });
-  
+
   const attackEff = teamTotals.attacks.a > 0 ? 
     (((teamTotals.attacks.k - teamTotals.attacks.e) / teamTotals.attacks.a) * 100).toFixed(1) : '0.0';
   const serveEff = teamTotals.serves.att > 0 ?
@@ -3476,7 +3935,7 @@ function exportCSV() {
   const blockEff = teamTotals.blocks.attempts > 0 ?
     ((teamTotals.blocks.successful / teamTotals.blocks.attempts) * 100).toFixed(1) : '0.0';
   const totalTeamErrors = agg.teamErrors.receiveError + agg.teamErrors.dtError + agg.teamErrors.netTouch + agg.teamErrors.netError;
-  
+
   csv += 'Statistic,Value\n';
   csv += `Kills,${teamTotals.attacks.k}\n`;
   csv += `Attack Efficiency,${attackEff}%\n`;
@@ -3491,12 +3950,12 @@ function exportCSV() {
   csv += `Net Touch,${agg.teamErrors.netTouch}\n`;
   csv += `Over/Under Net,${agg.teamErrors.netError}\n`;
   csv += '\n';
-  
+
   csv += '=== MOMENTUM DATA (Rally by Rally) ===\n';
   csv += 'Rally #,Set,Point To,Score After (Us-Them),Run Length,Run Team\n';
   let currentRun = 0;
   let currentRunTeam = null;
-  
+
   appState.rallies.forEach((rally, idx) => {
     if (currentRunTeam === rally.pointTo) {
       currentRun++;
@@ -3504,12 +3963,12 @@ function exportCSV() {
       currentRun = 1;
       currentRunTeam = rally.pointTo;
     }
-    
+
     csv += `${idx + 1},${rally.set},${rally.pointTo === 'us' ? 'Us' : 'Them'},`;
     csv += `${rally.scoreAfter.us}-${rally.scoreAfter.them},${currentRun},${currentRunTeam === 'us' ? 'Us' : 'Them'}\n`;
   });
   csv += '\n';
-  
+
   csv += '=== ROTATION ANALYSIS ===\n';
   csv += 'Rotation,+/-,Rallies,Sideout%,UE Rate,Attack Eff\n';
   Object.keys(agg.perRotation).forEach(rot => {
@@ -3517,7 +3976,7 @@ function exportCSV() {
     csv += `${rot},${r.plusMinus},${r.rallies},${r.sideoutPct},${r.ueRate},${r.attackEff}\n`;
   });
   csv += '\n';
-  
+
   csv += '=== PLAYER STATISTICS ===\n';
   csv += 'Number,Name,Serves,Aces,S-Errors,Attacks,Kills,A-Errors,Attack Eff,Digs,Blocks\n';
   appState.roster.forEach(player => {
@@ -3529,9 +3988,9 @@ function exportCSV() {
     }
   });
   csv += '\n';
-  
+
   csv += '=== STAT DEFINITIONS ===\n\n';
-  
+
   csv += 'TEAM STATISTICS DEFINITIONS\n';
   csv += 'Kills,Successful attacks that result in an immediate point\n';
   csv += 'Attack Efficiency,"((Kills - Errors) / Total Attempts) × 100; shown as percentage measuring attacking effectiveness"\n';
@@ -3546,7 +4005,7 @@ function exportCSV() {
   csv += 'Net Touch,Touching the net during play\n';
   csv += 'Over/Under Net,Crossing over or under the net during play\n';
   csv += '\n';
-  
+
   csv += 'ROTATION ANALYSIS DEFINITIONS\n';
   csv += 'Rotation,The position configuration (R1-R6) based on where the setter is located\n';
   csv += '+/- (Plus/Minus),Point differential when in this rotation (positive is better)\n';
@@ -3555,7 +4014,7 @@ function exportCSV() {
   csv += 'UE Rate,Percentage of rallies in this rotation that resulted in an unforced error\n';
   csv += 'Attack Efficiency,"((Kills - Errors) / Total Attempts) × 100; shown as percentage for this rotation"\n';
   csv += '\n';
-  
+
   csv += 'PLAYER STATISTICS DEFINITIONS\n';
   csv += 'Serves,Total number of serve attempts\n';
   csv += 'Aces,Serves that land untouched for an immediate point\n';
@@ -3567,7 +4026,7 @@ function exportCSV() {
   csv += 'Digs,Successful defensive plays that keep the ball in play\n';
   csv += 'Blocks,"Successful defensive plays at the net (Stuff or Hands on/In Play). Block misses are tracked but do not count toward block totals."\n';
   csv += '\n';
-  
+
   csv += 'MOMENTUM DATA DEFINITIONS\n';
   csv += 'Rally #,Sequential number of each rally in the match\n';
   csv += 'Set,Which set the rally occurred in\n';
@@ -3576,7 +4035,7 @@ function exportCSV() {
   csv += 'Run Length,Number of consecutive points scored by the same team\n';
   csv += 'Run Team,Which team currently has the scoring run\n';
   csv += '\n';
-  
+
   csv += 'LINEUP POSITION DEFINITIONS\n';
   csv += 'P1,Position 1 - Right Back (serves from this position)\n';
   csv += 'P2,Position 2 - Right Front\n';
@@ -3585,18 +4044,18 @@ function exportCSV() {
   csv += 'P5,Position 5 - Left Back\n';
   csv += 'P6,Position 6 - Middle Back\n';
   csv += 'Libero,Defensive specialist who can substitute freely for back row players\n';
-  
+
   const blob = new Blob([csv], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  
+
   // Create a clean filename with team name and date
   const teamName = appState.meta.teamName.replace(/[^a-z0-9]/gi, '-').toLowerCase();
   const opponent = appState.meta.opponent ? appState.meta.opponent.replace(/[^a-z0-9]/gi, '-').toLowerCase() : 'opponent';
   const date = new Date(appState.meta.createdAt).toISOString().split('T')[0];
   a.download = `${teamName}-vs-${opponent}-${date}.csv`;
-  
+
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -3631,25 +4090,25 @@ function saveSavedRosters(rosters) {
 function renderSavedRostersList() {
   const rosters = getSavedRosters();
   const container = document.getElementById('savedRostersList');
-  
+
   if (rosters.length === 0) {
-    container.innerHTML = '<div style="color: #94a3b8; font-size: 13px; text-align: center; padding: 12px;">No saved rosters yet</div>';
+    container.innerHTML = '<p class="empty-state">No saved rosters yet</p>';
     return;
   }
-  
+
   container.innerHTML = rosters.map((roster, idx) => `
-    <div style="background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="saved-roster-item">
       <div>
-        <div style="font-weight: 600; color: #fff; margin-bottom: 4px;">${roster.name}</div>
-        <div style="font-size: 12px; color: #94a3b8;">${roster.roster.length} players • Saved ${new Date(roster.savedAt).toLocaleDateString()}</div>
+        <div class="player-name">${roster.name}</div>
+        <div class="saved-roster-meta">${roster.roster.length} players • Saved ${new Date(roster.savedAt).toLocaleDateString()}</div>
       </div>
-      <div style="display: flex; gap: 6px;">
-        <button class="btn btn-sm btn-primary roster-load-btn" data-index="${idx}" style="font-size: 12px; padding: 6px 12px;">Load</button>
-        <button class="btn btn-sm btn-danger roster-delete-btn" data-index="${idx}" style="font-size: 12px; padding: 6px 12px;">Delete</button>
+      <div class="saved-roster-actions">
+        <button class="btn btn-sm btn-primary roster-load-btn" data-index="${idx}">Load</button>
+        <button class="btn btn-sm btn-danger roster-delete-btn" data-index="${idx}">Delete</button>
       </div>
     </div>
   `).join('');
-  
+
   // Add event listeners after HTML is rendered
   document.querySelectorAll('.roster-load-btn').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -3658,7 +4117,7 @@ function renderSavedRostersList() {
       loadSavedRoster(index);
     });
   });
-  
+
   document.querySelectorAll('.roster-delete-btn').forEach(btn => {
     btn.addEventListener('click', function() {
       const index = parseInt(this.getAttribute('data-index'));
@@ -3671,60 +4130,56 @@ function renderSavedRostersList() {
 function openSaveRosterModal() {
   const rosters = getSavedRosters();
   const slotInfo = document.getElementById('saveRosterSlotInfo');
-  
+
   if (rosters.length >= MAX_SAVED_ROSTERS) {
     slotInfo.innerHTML = `
-      <div style="background: #7f1d1d; padding: 12px; border-radius: 6px; border-left: 3px solid #dc2626;">
-        <div style="font-size: 13px; color: #fca5a5;">
-          <strong>⚠️ Maximum rosters saved (${MAX_SAVED_ROSTERS}/${MAX_SAVED_ROSTERS})</strong><br>
-          Delete a roster before saving a new one.
-        </div>
+      <div class="callout callout-bad">
+        <strong>⚠️ Maximum rosters saved (${MAX_SAVED_ROSTERS}/${MAX_SAVED_ROSTERS})</strong><br>
+        Delete a roster before saving a new one.
       </div>
     `;
     document.getElementById('confirmSaveRosterBtn').disabled = true;
   } else {
     slotInfo.innerHTML = `
-      <div style="background: #064e3b; padding: 12px; border-radius: 6px; border-left: 3px solid #22c55e;">
-        <div style="font-size: 13px; color: #86efac;">
-          <strong>✓ Slot available (${rosters.length}/${MAX_SAVED_ROSTERS} used)</strong>
-        </div>
+      <div class="callout callout-good">
+        <strong>✓ Slot available (${rosters.length}/${MAX_SAVED_ROSTERS} used)</strong>
       </div>
     `;
     document.getElementById('confirmSaveRosterBtn').disabled = false;
   }
-  
+
   document.getElementById('rosterNameInput').value = '';
   openModal('saveRosterModal');
 }
 
 function confirmSaveRoster() {
   const name = document.getElementById('rosterNameInput').value.trim();
-  
+
   if (!name) {
     alert('Please enter a roster name');
     return;
   }
-  
+
   const rosters = getSavedRosters();
-  
+
   if (rosters.length >= MAX_SAVED_ROSTERS) {
     alert('Maximum rosters reached. Delete one first.');
     return;
   }
-  
+
   const savedRoster = {
     name: name,
     roster: JSON.parse(JSON.stringify(appState.roster)),
     lineup: JSON.parse(JSON.stringify(appState.lineup)),
     savedAt: new Date().toISOString()
   };
-  
+
   rosters.push(savedRoster);
   saveSavedRosters(rosters);
-  
+
   closeModal('saveRosterModal');
   renderSavedRostersList();
-  
+
   alert(`✓ Roster "${name}" saved successfully!`);
 }
 
@@ -3733,31 +4188,31 @@ async function loadSavedRoster(index) {
   const rosters = getSavedRosters();
   console.log('Available rosters count:', rosters.length);
   console.log('Available rosters:', JSON.stringify(rosters, null, 2));
-  
+
   if (index < 0 || index >= rosters.length) {
     alert('Invalid roster');
     return;
   }
-  
+
   const roster = rosters[index];
   console.log('Loading roster:', JSON.stringify(roster, null, 2));
   console.log('Roster has', roster.roster.length, 'players');
-  
+
   const confirmResult = await customConfirm(
     'Load Roster?',
     `Load roster "${roster.name}"?\n\nThis will:\n• Replace current roster and lineup\n• Clear match data (scores, stats, events)\n• Keep saved rosters`
   );
-  
+
   console.log('Confirm dialog result:', confirmResult);
-  
+
   if (!confirmResult) {
     console.log('User cancelled load');
     return;
   }
-  
+
   console.log('User confirmed - proceeding with load');
   console.log('BEFORE LOAD - appState.roster:', JSON.stringify(appState.roster, null, 2));
-  
+
   // Clear match data but load saved roster
   appState.roster = JSON.parse(JSON.stringify(roster.roster));
   appState.lineup = JSON.parse(JSON.stringify(roster.lineup));
@@ -3771,16 +4226,16 @@ async function loadSavedRoster(index) {
   appState.meta.createdAt = new Date().toISOString();
   appState.currentTags = {};
   appState.lastSelectedPlayer = null;
-  
+
   console.log('AFTER LOAD - appState.roster:', JSON.stringify(appState.roster, null, 2));
   console.log('AFTER LOAD - appState.lineup:', JSON.stringify(appState.lineup, null, 2));
-  
+
   saveState();
   console.log('State saved to localStorage');
-  
+
   renderAll();
   console.log('renderAll() completed');
-  
+
   // Force update player selects in case they're visible
   const tagPlayer = document.getElementById('tagPlayer');
   if (tagPlayer) {
@@ -3793,9 +4248,9 @@ async function loadSavedRoster(index) {
       tagPlayer.appendChild(opt);
     });
   }
-  
+
   console.log('Load complete!');
-  
+
   // Prompt user to set match info (team name is already set from roster name)
   // Open match settings modal to set opponent
   setTimeout(() => {
@@ -3807,37 +4262,37 @@ async function deleteSavedRoster(index) {
   console.log('deleteSavedRoster called with index:', index);
   const rosters = getSavedRosters();
   console.log('Current rosters:', JSON.stringify(rosters, null, 2));
-  
+
   if (index < 0 || index >= rosters.length) {
     console.log('Invalid index:', index, 'rosters.length:', rosters.length);
     alert('Invalid roster');
     return;
   }
-  
+
   const roster = rosters[index];
   console.log('Deleting roster:', JSON.stringify(roster, null, 2));
-  
+
   const confirmed = await customConfirm(
     'Delete Roster?',
     `Delete roster "${roster.name}"?\n\nThis cannot be undone.`
   );
-  
+
   console.log('User confirmation result:', confirmed);
-  
+
   if (!confirmed) {
     console.log('User cancelled delete');
     return;
   }
-  
+
   rosters.splice(index, 1);
   console.log('After splice, rosters:', JSON.stringify(rosters, null, 2));
-  
+
   saveSavedRosters(rosters);
   console.log('Saved rosters to localStorage');
-  
+
   renderSavedRostersList();
   console.log('Rendered saved rosters list');
-  
+
   alert(`✓ Roster "${roster.name}" deleted.`);
 }
 
@@ -3845,24 +4300,24 @@ function newMatch() {
   const message = appState.matchWinner ? 
     'This will reset all scores and stats but keep your roster.' :
     'This will clear all current match data but keep your roster.';
-  
+
   document.getElementById('newMatchMessage').textContent = message;
-  
+
   // Pre-populate with current values
   document.getElementById('newMatchTeamName').value = appState.meta.teamName || '';
   document.getElementById('newMatchOpponent').value = appState.meta.opponent || '';
-  
+
   document.getElementById('newMatchModal').classList.add('active');
 }
 
 function confirmNewMatch() {
   const roster = appState.roster;
   const thresholds = appState.thresholds;
-  
+
   // Get team name and opponent from inputs
   const teamName = document.getElementById('newMatchTeamName').value.trim() || 'Our Team';
   const opponent = document.getElementById('newMatchOpponent').value.trim() || '';
-  
+
   appState = {
     meta: {
       teamName: teamName,
@@ -3883,7 +4338,7 @@ function confirmNewMatch() {
     lastSelectedPlayer: null,
     currentTags: {}
   };
-  
+
   saveState();
   renderAll();
   closeModal('newMatchModal');
@@ -3904,7 +4359,7 @@ function loadSampleData() {
     { id: 'p11', number: '6', name: 'Avery Thompson' },
     { id: 'p12', number: '11', name: 'Dakota Wilson' }
   ];
-  
+
   appState.lineup.onCourt = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
   appState.lineup.libero = 'p7';
   appState.rallies = [];
@@ -3913,10 +4368,10 @@ function loadSampleData() {
   appState.matchWinner = null;
   appState.meta.teamName = 'Sample Team';
   appState.meta.opponent = 'Demo Opponents';
-  
+
   let set1Lineup = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
   let currentRotationIndex = 0;
-  
+
   // Generate sample player events for Set 1
   const sampleEvents = [
     // Sarah Johnson (#10) - Strong hitter
@@ -3927,7 +4382,7 @@ function loadSampleData() {
     { type: 'attack', playerId: 'p1', result: 'attempt', set: 1, rotationIndex: 3 },
     { type: 'dig', playerId: 'p1', result: 'success', set: 1, rotationIndex: 4 },
     { type: 'block', playerId: 'p1', result: 'stuff', set: 1, rotationIndex: 0 },
-    
+
     // Emily Chen (#7) - Good all-around
     { type: 'serve', playerId: 'p2', result: 'ace', set: 1, rotationIndex: 1 },
     { type: 'serve', playerId: 'p2', result: 'in', set: 1, rotationIndex: 1 },
@@ -3936,14 +4391,14 @@ function loadSampleData() {
     { type: 'attack', playerId: 'p2', result: 'attempt', set: 1, rotationIndex: 3 },
     { type: 'dig', playerId: 'p2', result: 'success', set: 1, rotationIndex: 0 },
     { type: 'dig', playerId: 'p2', result: 'success', set: 1, rotationIndex: 2 },
-    
+
     // Maya Rodriguez (#15) - Setter with some attacks
     { type: 'serve', playerId: 'p3', result: 'in', set: 1, rotationIndex: 2 },
     { type: 'serve', playerId: 'p3', result: 'in', set: 1, rotationIndex: 2 },
     { type: 'attack', playerId: 'p3', result: 'kill', set: 1, rotationIndex: 3 },
     { type: 'attack', playerId: 'p3', result: 'attempt', set: 1, rotationIndex: 4 },
     { type: 'dig', playerId: 'p3', result: 'success', set: 1, rotationIndex: 1 },
-    
+
     // Alex Kim (#3) - Solid middle
     { type: 'serve', playerId: 'p4', result: 'in', set: 1, rotationIndex: 3 },
     { type: 'attack', playerId: 'p4', result: 'kill', set: 1, rotationIndex: 0 },
@@ -3951,28 +4406,28 @@ function loadSampleData() {
     { type: 'attack', playerId: 'p4', result: 'error', set: 1, rotationIndex: 2 },
     { type: 'block', playerId: 'p4', result: 'stuff', set: 1, rotationIndex: 3 },
     { type: 'block', playerId: 'p4', result: 'touch', set: 1, rotationIndex: 4 },
-    
+
     // Jordan Lee (#12)
     { type: 'serve', playerId: 'p5', result: 'ace', set: 1, rotationIndex: 4 },
     { type: 'serve', playerId: 'p5', result: 'in', set: 1, rotationIndex: 4 },
     { type: 'attack', playerId: 'p5', result: 'kill', set: 1, rotationIndex: 0 },
     { type: 'attack', playerId: 'p5', result: 'attempt', set: 1, rotationIndex: 1 },
     { type: 'dig', playerId: 'p5', result: 'success', set: 1, rotationIndex: 2 },
-    
+
     // Taylor Brown (#8)
     { type: 'serve', playerId: 'p6', result: 'in', set: 1, rotationIndex: 5 },
     { type: 'serve', playerId: 'p6', result: 'error', set: 1, rotationIndex: 5 },
     { type: 'attack', playerId: 'p6', result: 'kill', set: 1, rotationIndex: 3 },
     { type: 'dig', playerId: 'p6', result: 'success', set: 1, rotationIndex: 4 },
     { type: 'dig', playerId: 'p6', result: 'success', set: 1, rotationIndex: 5 },
-    
+
     // Sam Patel (Libero #21)
     { type: 'dig', playerId: 'p7', result: 'success', set: 1, rotationIndex: 0 },
     { type: 'dig', playerId: 'p7', result: 'success', set: 1, rotationIndex: 1 },
     { type: 'dig', playerId: 'p7', result: 'success', set: 1, rotationIndex: 2 },
     { type: 'dig', playerId: 'p7', result: 'success', set: 1, rotationIndex: 3 }
   ];
-  
+
   // Add sample team errors (more comprehensive)
   const sampleTeamErrors = [
     { type: 'receive-error', set: 1, rotationIndex: 1 },
@@ -3985,7 +4440,7 @@ function loadSampleData() {
     { type: 'net-error', set: 1, rotationIndex: 0 },
     { type: 'net-error', set: 1, rotationIndex: 3 }
   ];
-  
+
   // Add events to appState
   sampleEvents.forEach((evt, idx) => {
     appState.events.push({
@@ -4002,7 +4457,7 @@ function loadSampleData() {
       timestamp: new Date(Date.now() + idx * 1000).toISOString()
     });
   });
-  
+
   // Add team errors to events
   sampleTeamErrors.forEach((err, idx) => {
     appState.events.push({
@@ -4018,13 +4473,13 @@ function loadSampleData() {
       timestamp: new Date(Date.now() + idx * 2000).toISOString()
     });
   });
-  
+
   for (let i = 0; i < 48; i++) {
     const currentUs = appState.rallies.filter(r => r.set === 1 && r.pointTo === 'us').length;
     const currentThem = appState.rallies.filter(r => r.set === 1 && r.pointTo === 'them').length;
-    
+
     if (currentUs === 25 && currentThem === 23) break;
-    
+
     let pointTo;
     if (currentUs < 25 && currentThem < 23) {
       pointTo = Math.random() > 0.5 ? 'us' : 'them';
@@ -4033,10 +4488,10 @@ function loadSampleData() {
     } else {
       pointTo = 'us';
     }
-    
+
     const newUs = currentUs + (pointTo === 'us' ? 1 : 0);
     const newThem = currentThem + (pointTo === 'them' ? 1 : 0);
-    
+
     appState.rallies.push({
       id: `rally_${Date.now()}_${i}`,
       set: 1,
@@ -4050,32 +4505,32 @@ function loadSampleData() {
       scoreAfter: { us: newUs, them: newThem },
       timestamp: new Date().toISOString()
     });
-    
+
     if (i % 4 === 3 && pointTo === 'us') {
       currentRotationIndex = (currentRotationIndex + 1) % 6;
       const temp = set1Lineup[0];
       set1Lineup = [set1Lineup[1], set1Lineup[2], set1Lineup[3], set1Lineup[4], set1Lineup[5], temp];
     }
   }
-  
+
   appState.sets.push({
     set: 1,
     winner: 'us',
     scoreUs: 25,
     scoreThem: 23
   });
-  
+
   let set2Lineup = ['p6', 'p1', 'p2', 'p3', 'p4', 'p5'];
   currentRotationIndex = 0;
-  
+
   for (let i = 0; i < 8; i++) {
     const currentUs = appState.rallies.filter(r => r.set === 2 && r.pointTo === 'us').length;
     const currentThem = appState.rallies.filter(r => r.set === 2 && r.pointTo === 'them').length;
-    
+
     const pointTo = (currentUs < 5 && Math.random() > 0.4) ? 'us' : 'them';
     const newUs = currentUs + (pointTo === 'us' ? 1 : 0);
     const newThem = currentThem + (pointTo === 'them' ? 1 : 0);
-    
+
     appState.rallies.push({
       id: `rally_${Date.now()}_set2_${i}`,
       set: 2,
@@ -4089,22 +4544,28 @@ function loadSampleData() {
       scoreAfter: { us: newUs, them: newThem },
       timestamp: new Date().toISOString()
     });
-    
+
     if (i % 2 === 1 && pointTo === 'us') {
       currentRotationIndex = (currentRotationIndex + 1) % 6;
       const temp = set2Lineup[0];
       set2Lineup = [set2Lineup[1], set2Lineup[2], set2Lineup[3], set2Lineup[4], set2Lineup[5], temp];
     }
   }
-  
+
   appState.lineup.onCourt = [...set2Lineup];
   appState.lineup.rotationIndex = currentRotationIndex;
-  
+
   saveState();
   renderAll();
 }
 
-function clearAllData() {
+async function clearAllData() {
+  const confirmed = await customConfirm(
+    'Clear All Data?',
+    'This permanently erases the roster, lineup, all scores, rallies and player stats on this device.\n\nSaved rosters are kept. This cannot be undone.'
+  );
+  if (!confirmed) return;
+
   appState = {
     meta: {
       teamName: 'Our Team',
@@ -4125,7 +4586,7 @@ function clearAllData() {
     lastSelectedPlayer: null,
     currentTags: {}
   };
-  
+
   saveState();
   renderAll();
 }
