@@ -35,11 +35,11 @@ exactly, look for the closest one.
    safe: it won't duplicate anything.
 
 This creates the **2027** season (January 1 to December 31) and one
-scorekeeper called **Organizer**: that's you. You rename it in the app.
+sign-in called **Organizer**: that's you. You rename it in the app.
 
 ## 3. Turn on anonymous sign-in
-The app signs each phone in quietly, with no email or phone number, and then
-asks scorekeepers for their name + PIN.
+The app signs your phone in quietly, with no email or phone number, and then
+asks for your PIN (Settings → Organizer sign-in). Nobody else needs to sign in.
 1. Open **Authentication** → **Sign In / Providers** (sometimes just
    **Providers**).
 2. Turn on **Allow anonymous sign-ins** and save.
@@ -54,30 +54,40 @@ what protect the data. **Do not** copy the `service_role` / **secret** key.
 That one must never leave the Supabase dashboard.
 
 ## 5. When the sign-in phase goes live
-Open the app → tap **Organizer** → choose your 4-digit PIN. Do this right
-away, before sending any invites, so nobody else can claim the organizer
-name. Then rename yourself, add the JCVC roster, add each scorekeeper and
-tap **Invite** to send them the app.
+Open the app → **Settings** → **Organizer sign-in** → choose your 4-digit
+PIN. Do this right away, before you share the app, so nobody else can claim
+it. Then rename yourself, add the JCVC roster, and tap **Share app** to send
+parents the link (they don't need a PIN: they can only view).
+
+**Forgot your PIN?** In Supabase open **SQL Editor** and run:
+
+```sql
+update public.scorers set pin_hash = null, failed_attempts = 0, locked_until = null where is_organizer;
+delete from public.scorer_devices;
+```
+
+Then choose a new PIN in the app. Your matches and roster are untouched.
 
 ## How the protection works (plain language)
 - **Anyone with the app** can see the roster, every match and the season
   stats, without signing in. The app is a public web page, so treat
   everything in it as public: use first names and last initials for players.
-- **Scorekeepers** (name + PIN) can send matches to the season. They can
-  change only the matches they recorded. If a scorekeeper's phone dies
-  mid-match, another scorekeeper can take over that live match.
-- **Only the organizer** can add, remove or rename scorekeepers, reset PINs,
-  edit the roster, start a new season and delete matches.
+- **Only you, the organizer** (signed in with your PIN), can send matches
+  to the cloud, edit the roster, start a new season and delete matches.
+  With one uploader there's never a question of whose copy wins.
+- Anyone else can still score a match on their own phone; it just stays on
+  that phone.
 - The app can't write to the tables directly: every change goes through
   checked functions in the database, and the database enforces these rules,
   not just the app.
 - PINs are stored scrambled (bcrypt hash) and can't be read back by anyone.
-  5 wrong PINs lock a name for 15 minutes.
+  5 wrong PINs lock sign-in for 15 minutes. A phone that's already signed
+  in stays signed in, so sign in once before the season starts.
 - A match arriving late from a phone that was offline never overwrites a
   newer copy: each copy carries a version number that only goes up.
-- Accepted limits for a trusted group: someone could claim a scorekeeper
-  name before its owner does (you can reset it), and a very patient person
-  who knows a name could keep guessing PINs at 5 tries per 15 minutes.
+- Accepted limits: someone could choose the organizer PIN before you do if
+  you wait (reset it with the SQL above), and a very patient person could
+  keep guessing PINs at 5 tries per 15 minutes.
 
 ## Free plan notes
 - Free projects pause after about a week without use. A keep-awake job
@@ -85,8 +95,7 @@ tap **Invite** to send them the app.
   project pauses, open the Supabase dashboard and click **Restore**. Data
   is kept.
 - At tournaments many phones share the same gym Wi-Fi. Anonymous sign-ins
-  are limited per hour per internet address; if scorekeepers can't sign in
-  there, check **Authentication** → **Rate Limits**.
+  are limited per hour per internet address; if the app can't connect there, check **Authentication** → **Rate Limits**.
 
 ## Re-running the security tests (for developers)
 The tests in `supabase/tests/` run against a local PostgreSQL database,

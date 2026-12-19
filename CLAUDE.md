@@ -21,29 +21,28 @@ starts in January.
 ## Cloud backend (Supabase, approved plan, built in phases)
 1. Database: `supabase/schema.sql`, tests in `supabase/tests/`, owner's
    guide `supabase/SETUP.md`.
-2. Scorekeeper sign-in (name + 4-digit PIN, Supabase anonymous sign-in),
-   invites (share sheet with `?invite=<scorer id>` link, like SK Bite
-   Advisor), organizer tools, JCVC roster in the cloud and cached on the phone.
+2. Organizer sign-in (4-digit PIN hidden in Settings, Supabase anonymous
+   sign-in), "Share app" link with Add to Home Screen steps (viewers need no
+   PIN), organizer tools, JCVC roster in the cloud and cached on the phone.
 3. Guided match setup (opponent/event → who's here → lineup → first serve and
    setter), matches saved on the phone first then uploaded with `save_match`
    (version numbers only go up), live read-only viewing, "Counts toward
-   season" switch, "Send to season" for matches scored while signed out.
+   season" switch.
 4. Season stats tab and past matches; season CSV.
 5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
    cron-job.org) like SK Bite Advisor.
 
 Access model: **anyone with the app can read** seasons, players and
-matches (signed out). Only signed-in scorekeepers write, and only through the
-database functions; the tables have no direct write grants. Only the
-organizer manages scorekeepers, the roster, seasons and match deletion.
+matches (signed out). **Only the organizer writes** (matches, roster,
+seasons, deletes), and only through the database functions; the tables have
+no direct write grants. Other phones can score locally but never upload.
 
 ## Security rules
 - **Never commit secret or admin keys** (the Supabase secret / service_role
   key, database password). The Project URL and publishable key are public by
   design and may be committed.
 - Supabase anonymous sign-ins get the `authenticated` role. Never grant a
-  write just for being `authenticated`: always require `my_scorer_id()` or
-  `i_am_organizer()`.
+  write just for being `authenticated`: always require `i_am_organizer()`.
 - After any change to `supabase/schema.sql`, run the local tests (see
   `supabase/SETUP.md`): every line must say PASS. The schema must stay safe
   to run twice.
