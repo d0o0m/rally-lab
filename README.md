@@ -7,17 +7,17 @@ Key Features
 Live Match Tracking
 
 Real-time Scoring: Track scores for both teams with large, easy-to-read displays
-Two-Tap Stats: Tap a player on the court, then the outcome. Kills, aces, stuffs and errors score the point automatically
+Two-Tap Stats: Tap a player on the court, then the outcome. Kills, aces, blocks, errors and 0 passes score the point automatically
 Set Management: Automatically tracks set winners and manages best-of-5 match formats
 Momentum Tracking: Visual indicators show scoring runs and momentum shifts
 Timeout Alerts: Automatic notifications when teams reach timeout thresholds
 
 Player Statistics
 
-Individual Metrics: Track serves (aces, errors, in), attacks (kills, errors, attempts), blocks (stuffs, touches), and digs
+Individual Metrics: Box-score stats: points, kills/errors/attempts and hitting %, assists, aces and serve errors, serve-receive passing (3-point scale), digs, solo and assisted blocks, and errors charged to each player
 Rotation Tracking: Monitor player positions throughout rotations
 Libero Management: Dedicated tracking for libero substitutions
-Performance Analysis: Calculates hitting percentages, serve efficiency, and other key metrics
+Performance Analysis: Hitting percentage (.250 style), passing average, points and error totals by player and rotation
 
 Team Analytics
 
