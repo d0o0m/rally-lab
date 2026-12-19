@@ -1,0 +1,102 @@
+# Supabase setup for Rally Lab (JCVC)
+
+This is a one-time setup, about 15 minutes. It creates the free online
+database that will hold the JCVC roster, every match and the season stats.
+Nothing in the app uses it yet; the app starts using it in the next phases.
+
+Supabase's menus get renamed now and then. If a label below doesn't match
+exactly, look for the closest one.
+
+## 1. Create the project
+1. Go to supabase.com and sign in (the same account as SK Bite Advisor is
+   fine).
+2. Click **New project**.
+   - **Name:** `rally-lab`
+   - **Database password:** let it generate one and save it in your password
+     manager. You won't need it for the app. **Never** share it or paste it
+     into chat or the repo.
+   - **Region:** Canada (Central) if it's offered, otherwise the closest US
+     region.
+   - **Plan:** Free. The free plan allows two active projects, so Bite Advisor
+     and Rally Lab together use both.
+   - **Data access:** keep **Enable Data API** on, leave **Grant API access to
+     new tables automatically** off, and turn **Enable RLS on new tables
+     automatically** on.
+   - Skip **Connect GitHub**.
+3. Wait a minute or two while it sets up.
+
+## 2. Create the tables and security rules
+1. In Supabase, open **SQL Editor** → **New query**.
+2. Paste the **entire** contents of `supabase/schema.sql` and click **Run**.
+3. Supabase may warn about "destructive operations". That's expected: the
+   script removes old copies of its own security rules before recreating
+   them, and never deletes tables or data. Click **Run query**.
+4. You should see "Success. No rows returned". Running it again later is
+   safe: it won't duplicate anything.
+
+This creates the **2027** season (January 1 to December 31) and one
+scorekeeper called **Organizer**: that's you. You rename it in the app.
+
+## 3. Turn on anonymous sign-in
+The app signs each phone in quietly, with no email or phone number, and then
+asks scorekeepers for their name + PIN.
+1. Open **Authentication** → **Sign In / Providers** (sometimes just
+   **Providers**).
+2. Turn on **Allow anonymous sign-ins** and save.
+
+## 4. Send me the two public values
+Open **Project Settings** → **API** (or **API Keys**) and copy:
+- the **Project URL** (looks like `https://abcdefgh.supabase.co`)
+- the **publishable** key (older projects call it the **anon public** key)
+
+These two are designed to be public. The security rules from step 2 are
+what protect the data. **Do not** copy the `service_role` / **secret** key.
+That one must never leave the Supabase dashboard.
+
+## 5. When the sign-in phase goes live
+Open the app → tap **Organizer** → choose your 4-digit PIN. Do this right
+away, before sending any invites, so nobody else can claim the organizer
+name. Then rename yourself, add the JCVC roster, add each scorekeeper and
+tap **Invite** to send them the app.
+
+## How the protection works (plain language)
+- **Anyone with the app** can see the roster, every match and the season
+  stats, without signing in. The app is a public web page, so treat
+  everything in it as public: use first names and last initials for players.
+- **Scorekeepers** (name + PIN) can send matches to the season. They can
+  change only the matches they recorded. If a scorekeeper's phone dies
+  mid-match, another scorekeeper can take over that live match.
+- **Only the organizer** can add, remove or rename scorekeepers, reset PINs,
+  edit the roster, start a new season and delete matches.
+- The app can't write to the tables directly: every change goes through
+  checked functions in the database, and the database enforces these rules,
+  not just the app.
+- PINs are stored scrambled (bcrypt hash) and can't be read back by anyone.
+  5 wrong PINs lock a name for 15 minutes.
+- A match arriving late from a phone that was offline never overwrites a
+  newer copy: each copy carries a version number that only goes up.
+- Accepted limits for a trusted group: someone could claim a scorekeeper
+  name before its owner does (you can reset it), and a very patient person
+  who knows a name could keep guessing PINs at 5 tries per 15 minutes.
+
+## Free plan notes
+- Free projects pause after about a week without use. A keep-awake job
+  (like Bite Advisor's) is added in a later phase. Until then, if the
+  project pauses, open the Supabase dashboard and click **Restore**. Data
+  is kept.
+- At tournaments many phones share the same gym Wi-Fi. Anonymous sign-ins
+  are limited per hour per internet address; if scorekeepers can't sign in
+  there, check **Authentication** → **Rate Limits**.
+
+## Re-running the security tests (for developers)
+The tests in `supabase/tests/` run against a local PostgreSQL database,
+never against Supabase:
+
+```bash
+createdb vbtest
+psql -d vbtest -f supabase/tests/local-supabase-stub.sql -f supabase/schema.sql
+psql -d vbtest -f supabase/tests/security-tests.sql
+```
+
+Each check prints PASS or FAIL, and the last line counts them. Every check
+must pass.
