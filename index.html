@@ -980,6 +980,145 @@ svg.icon { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; fill
 .court-mini .slot .pos { top: 4px; left: 7px; font-size: 10px; }
 .court-mini .slot .serve-badge { width: 14px; height: 14px; top: 4px; right: 4px; }
 
+/* ---------- Lineup builder ---------- */
+.lineup-court-card .court { margin-top: 2px; }
+.lineup-court-card .slot { aspect-ratio: 1.15 / 1; }
+.slot, .libero-card, .bench-chip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[data-drag] { touch-action: none; cursor: grab; }
+.slot.target, .libero-card.target {
+  border-color: var(--us) !important;
+  border-style: solid !important;
+  box-shadow: 0 0 0 3px var(--us-soft), 0 0 22px -4px rgba(255,138,43,.6);
+  animation: target-pulse 1.2s ease-in-out infinite;
+}
+@keyframes target-pulse { 50% { box-shadow: 0 0 0 5px var(--us-soft), 0 0 26px -2px rgba(255,138,43,.7); } }
+.drop-over { border-color: var(--good) !important; border-style: solid !important; background: var(--good-soft) !important; transform: scale(1.04); }
+.dragging-src { opacity: 0.35; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+.drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 18px;
+  background: var(--us-grad);
+  color: #1d0c03;
+  box-shadow: 0 18px 40px -10px rgba(0,0,0,.8), 0 0 0 3px rgba(255,255,255,.25);
+  transform: translate(-50%, -60%) scale(1.06);
+}
+.drag-ghost .num { font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; }
+.drag-ghost .nm { font-size: 11px; font-weight: 700; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bench-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+}
+.bench-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px 7px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  transition: transform .1s, border-color .15s, background .15s;
+  min-width: 0;
+}
+.bench-chip .num { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1; }
+.bench-chip .nm { font-size: 11px; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.bench-chip:active { transform: scale(0.95); }
+.bench-chip.selected { background: var(--us-soft); border-color: var(--us); box-shadow: 0 0 0 3px var(--us-soft); }
+.bench-chip.selected .num { color: var(--us); }
+.bench-card.drop-over { transform: none; }
+.bench-drop-hint { display: none; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px dashed var(--border-strong); text-align: center; font-size: 12px; color: var(--text-dim); }
+body.is-dragging .bench-drop-hint { display: block; }
+.bench-card.drop-over .bench-drop-hint { color: var(--good); border-color: var(--good); }
+
+.lineup-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.lineup-hint b { color: var(--us); }
+.lineup-hint .link-btn { margin-left: auto; }
+.lineup-actions { margin-top: 10px; }
+.lineup-actions .btn { flex: 1; }
+
+.serve-first {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.serve-first .mini-seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.serve-first button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.serve-first button svg.icon { width: 14px; height: 14px; }
+.serve-first button.on.us { background: var(--us-soft); color: var(--us); }
+.serve-first button.on.them { background: var(--them-soft); color: var(--them); }
+.lineup-court-card .serve-first { justify-content: flex-start; margin: 0 0 12px; }
+
+@media (max-width: 599px) {
+  /* Court and bench must fit on one phone screen while players walk out */
+  #view-lineup { padding-top: 10px; }
+  #view-lineup .view-head { display: none; }
+  #view-lineup .lineup-grid { display: grid; gap: 10px; }
+  .lineup-court-card, .bench-card { padding: 12px; }
+  .lineup-court-card .card-head { margin-bottom: 8px; }
+  .lineup-court-card .serve-first { margin-bottom: 8px; }
+  .lineup-court-card .court { padding: 14px 10px 10px; }
+  .lineup-court-card .court-label { margin-bottom: 6px; }
+  .lineup-court-card .court-grid { gap: 16px 8px; }
+  .lineup-court-card .court-grid::after { left: -10px; right: -10px; }
+  .lineup-court-card .slot { aspect-ratio: 1.45 / 1; border-radius: 12px; }
+  .lineup-court-card .slot .jersey { font-size: 30px; }
+  .lineup-court-card .slot.empty .jersey { font-size: 20px; }
+  .lineup-court-card .slot .nm { font-size: 11px; }
+  .lineup-court-card .libero-card { margin-top: 8px; padding: 6px 10px; gap: 10px; }
+  .lineup-court-card .libero-badge { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+  .lineup-court-card .libero-name { font-size: 14px; }
+  .lineup-court-card .lineup-hint { margin-top: 8px; min-height: 36px; font-size: 12px; }
+  .bench-card .card-head { margin-bottom: 8px; }
+}
+
 /* ---------- Segmented tabs (Stats) ---------- */
 .tabs {
   display: flex;
@@ -1438,13 +1577,14 @@ th:first-child { background: var(--surface-2); z-index: 2; }
   gap: 10px;
   max-width: calc(100% - 32px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 18px;
   background: rgba(32, 39, 52, 0.96);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow);
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
+  width: max-content;
+  text-align: center;
   transform: translate(-50%, 20px);
   opacity: 0;
   pointer-events: none;
@@ -1601,6 +1741,7 @@ th:first-child { background: var(--surface-2); z-index: 2; }
                 <div class="sb-pips" id="themPips"></div>
               </div>
             </div>
+            <div class="serve-first hidden" data-serve-first></div>
             <div class="set-strip" id="setTracker"></div>
             <div class="momentum">
               <div class="momentum-track"><div class="momentum-us" id="momentumUs" style="width:0%"></div><div class="momentum-them" id="momentumThem" style="width:0%"></div></div>
@@ -1681,27 +1822,34 @@ th:first-child { background: var(--surface-2); z-index: 2; }
     <!-- ================= LINEUP ================= -->
     <section class="view" id="view-lineup" aria-label="Lineup">
       <div class="view-head">
-        <div><h1 class="view-title">Lineup</h1><div class="view-sub">Tap a position to sub a player in or out.</div></div>
+        <div><h1 class="view-title">Lineup</h1><div class="view-sub">Drag players onto the court, or tap a spot then tap a player.</div></div>
       </div>
       <div class="lineup-grid">
-        <div class="card">
+        <div class="card lineup-court-card">
           <div class="card-head">
             <div class="card-title" id="rotationLabel">Rotation 1 of 6</div>
             <div class="rot-dots" id="rotDots"></div>
           </div>
+          <div class="serve-first hidden" data-serve-first></div>
           <div class="court" data-court="full" id="rotationRing"></div>
-          <button class="libero-card" id="liberoSlot">
+          <button class="libero-card" id="liberoSlot" data-drop="libero">
             <div class="libero-badge" id="liberoBadge">L</div>
-            <div><div class="libero-label">LIBERO</div><div class="libero-name" id="liberoInfo">Tap to assign</div></div>
+            <div><div class="libero-label">LIBERO</div><div class="libero-name" id="liberoInfo">Drop or tap to assign</div></div>
           </button>
-          <div class="action-row" style="margin-top:14px">
-            <button class="btn btn-primary" id="rotateBtn"><svg class="icon"><use href="#i-rotate"/></svg>Rotate</button>
-            <button class="btn" id="rosterBtn"><svg class="icon"><use href="#i-users"/></svg>Manage roster</button>
-          </div>
+          <div class="lineup-hint" id="lineupHint"></div>
         </div>
-        <div class="card">
-          <div class="card-head"><div class="card-title" id="rosterCount">Roster</div><button class="link-btn" id="rosterBtn2">Add players</button></div>
-          <div class="roster-chips" id="rosterChips"></div>
+        <div class="card bench-card" data-drop="bench" id="benchTray">
+          <div class="card-head">
+            <div class="card-title" id="rosterCount">Bench</div>
+            <button class="link-btn" id="rosterBtn"><svg class="icon" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-users"/></svg> Manage roster</button>
+          </div>
+          <div class="bench-chips" id="benchChips"></div>
+          <div class="bench-drop-hint">Drop here to take a player off the court</div>
+          <div class="action-row lineup-actions">
+            <button class="btn btn-sm" id="rotateBtn"><svg class="icon"><use href="#i-rotate"/></svg>Rotate</button>
+            <button class="btn btn-sm" id="lastLineupBtn"><svg class="icon"><use href="#i-history"/></svg>Last set</button>
+            <button class="btn btn-sm btn-ghost" id="clearLineupBtn"><svg class="icon"><use href="#i-trash"/></svg>Clear</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1836,7 +1984,7 @@ th:first-child { background: var(--surface-2); z-index: 2; }
   </nav>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span><span id="toastText" style="overflow:hidden;text-overflow:ellipsis"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span><span id="toastText"></span></div>
 
 <!-- ================= MODALS ================= -->
 <div class="modal" id="instructionsModal">
@@ -1848,13 +1996,14 @@ th:first-child { background: var(--surface-2); z-index: 2; }
     <h3>Quick start</h3>
     <ol>
       <li><strong>Add your roster:</strong> Lineup → Manage roster. Add jersey numbers and names.</li>
-      <li><strong>Set the lineup:</strong> tap each court position (P1–P6) and the libero slot.</li>
+      <li><strong>Set the lineup:</strong> on Lineup, drag players from the bench onto the court. Or tap a spot, then tap players as they walk out. It jumps to the next open spot each time.</li>
       <li><strong>Save it (optional):</strong> Settings → Save current roster keeps up to 3 teams.</li>
       <li><strong>Track the match:</strong> on the Live screen, tap <b>+1</b> for whoever wins each rally.</li>
     </ol>
     <h3>Scoring and rotation</h3>
     <ul>
-      <li>The lineup rotates automatically when you win a point after the opponent scored (sideout).</li>
+      <li>Pick who serves first at the start of each set. The lineup then rotates automatically on every sideout.</li>
+      <li>When a set ends, that set's starters are put back on court for the next set. Drag to adjust.</li>
       <li>The ball icon on the scoreboard shows who is serving; the highlighted court spot is your server.</li>
       <li>Use <b>Rotate</b> to adjust manually, <b>Undo</b> to remove the last point.</li>
       <li>Keyboard: <b>U</b> = us, <b>T</b> = them, <b>Z</b> = undo.</li>
@@ -2096,8 +2245,10 @@ function setupEventListeners() {
   // Lineup
   on('rotateBtn', rotateLineup);
   on('rosterBtn', openRosterManager);
-  on('rosterBtn2', openRosterManager);
-  on('liberoSlot', () => openSubstitution('libero'));
+  on('liberoSlot', () => onLineupTargetTap('libero'));
+  on('clearLineupBtn', clearLineup);
+  on('lastLineupBtn', restoreLastStarters);
+  initLineupDrag();
   on('addPlayerBtn', addPlayer);
   document.getElementById('playerName').addEventListener('keydown', e => { if (e.key === 'Enter') addPlayer(); });
 
@@ -2215,7 +2366,8 @@ function scorePoint(team) {
   }
 
   const currentSet = getCurrentSet();
-  const previousRally = appState.rallies[appState.rallies.length - 1];
+  // Who served this rally: winner of the previous rally in this set, or the first-serve pick
+  const servedBy = getServingTeam();
 
   const rally = {
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
@@ -2240,7 +2392,7 @@ function scorePoint(team) {
   appState.currentTags = {};
   clearTagSelection();
 
-  if (team === 'us' && previousRally && previousRally.pointTo === 'them') {
+  if (team === 'us' && servedBy === 'them') {
     rotateLineup();
   }
 
@@ -2253,7 +2405,7 @@ function scorePoint(team) {
     showToast(`Match over · ${appState.matchWinner === 'us' ? teamName() : opponentName()} wins`);
   } else if (appState.sets.length > setsBefore) {
     const s = appState.sets[appState.sets.length - 1];
-    showToast(`Set ${s.set} to ${s.winner === 'us' ? teamName() : opponentName()} (${s.scoreUs}–${s.scoreThem}). Set the lineup for set ${getCurrentSet()}.`);
+    showToast(`Set ${s.set} to ${s.winner === 'us' ? teamName() : opponentName()} (${s.scoreUs}–${s.scoreThem}). Set ${s.set} starters are back on court.`);
   }
 }
 
@@ -2279,11 +2431,12 @@ function checkSetComplete(scores, setNumber) {
     } else if (themSetWins === 2) {
       appState.matchWinner = 'them';
     } else {
+      // Start the next set from this set's starting lineup; adjust on the Lineup screen
+      const starters = getSetStarters(setNumber);
       appState.lineup.rotationIndex = 0;
-      appState.lineup.onCourt = [null, null, null, null, null, null];
-      appState.lineup.libero = null;
+      appState.lineup.onCourt = starters ? [...starters.onCourt] : [null, null, null, null, null, null];
+      appState.lineup.libero = starters ? starters.libero || null : null;
       saveState();
-      setTimeout(() => renderRotationRing(), 100);
     }
   }
 }
@@ -2438,8 +2591,10 @@ function renderRotationRing() {
   const libero = appState.roster.find(p => p.id === appState.lineup.libero);
   const liberoCard = document.getElementById('liberoSlot');
   liberoCard.classList.toggle('empty', !libero);
+  liberoCard.classList.toggle('target', lineupSel.target === 'libero');
+  if (libero) liberoCard.setAttribute('data-drag', libero.id); else liberoCard.removeAttribute('data-drag');
   document.getElementById('liberoBadge').textContent = libero ? libero.number : 'L';
-  document.getElementById('liberoInfo').textContent = libero ? libero.name : 'Tap to assign';
+  document.getElementById('liberoInfo').textContent = libero ? libero.name : 'Drop or tap to assign';
 
   // Rotation pill on Live
   const server = appState.roster.find(p => p.id === appState.lineup.onCourt[0]);
@@ -2448,16 +2603,9 @@ function renderRotationRing() {
   pill.innerHTML = `Rotation <b>R${idx + 1}</b>` +
     (server && serving !== 'them' ? ` · <b>#${esc(server.number)}</b> ${serving === 'us' ? 'serving' : 'in P1'}` : '');
 
-  // Roster chips
-  const onCourt = appState.lineup.onCourt;
-  const chips = [...appState.roster].sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
-  document.getElementById('rosterCount').textContent = `Roster · ${appState.roster.length} player${appState.roster.length === 1 ? '' : 's'}`;
-  document.getElementById('rosterChips').innerHTML = chips.length
-    ? chips.map(p => {
-        const cls = p.id === appState.lineup.libero ? 'libero' : onCourt.includes(p.id) ? 'on-court' : '';
-        return `<span class="roster-chip ${cls}"><span class="n">${esc(p.number)}</span>${esc(p.name)}</span>`;
-      }).join('')
-    : '<p class="empty-state">No players yet. Add your roster to get started.</p>';
+  renderBench();
+  renderServeFirst();
+  renderLineupHint();
 }
 
 function openRosterManager() {
@@ -4596,13 +4744,14 @@ function hexToRgba(hex, alpha) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-// The winner of the last rally in the current set serves next
+// The winner of the last rally in the current set serves next;
+// before the first rally, use the "who serves first" pick (if any)
 function getServingTeam() {
   const currentSet = getCurrentSet();
   for (let i = appState.rallies.length - 1; i >= 0; i--) {
     if (appState.rallies[i].set === currentSet) return appState.rallies[i].pointTo;
   }
-  return null;
+  return (appState.firstServe || {})[currentSet] || null;
 }
 
 function setScore(id, value) {
@@ -4637,6 +4786,10 @@ function showView(name) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (name === 'stats') renderMomentumChart();
   if (name === 'settings') renderSavedRostersList();
+  // Empty court: arm P1 so tapping bench players fills the court in order
+  lineupSel.player = null;
+  lineupSel.target = name === 'lineup' && appState.roster.length && !appState.lineup.onCourt.some(Boolean) ? 0 : null;
+  if (name === 'lineup') renderRotationRing();
 }
 
 function syncSettingsFields() {
@@ -4655,10 +4808,12 @@ function renderCourt(el, serving) {
     const player = appState.roster.find(p => p.id === appState.lineup.onCourt[i]);
     const isServer = i === 0 && serving !== 'them';
     const badge = isServer && player ? '<svg class="icon serve-badge"><use href="#i-ball"/></svg>' : '';
+    const target = !mini && lineupSel.target === i ? ' target' : '';
+    const dnd = mini ? '' : ` data-drop="${i}"`;
     if (!player) {
-      return `<button class="slot empty" data-pos="${i}" aria-label="Set position ${i + 1}"><span class="pos">P${i + 1}</span><span class="jersey">+</span>${mini ? '' : '<span class="nm">Add</span>'}</button>`;
+      return `<button class="slot empty${target}" data-pos="${i}"${dnd} aria-label="Set position ${i + 1}"><span class="pos">P${i + 1}</span><span class="jersey">+</span>${mini ? '' : '<span class="nm">Empty</span>'}</button>`;
     }
-    return `<button class="slot${isServer ? ' server' : ''}" data-pos="${i}" aria-label="Position ${i + 1}: ${esc(player.name)}">
+    return `<button class="slot${isServer ? ' server' : ''}${target}" data-pos="${i}"${dnd}${mini ? '' : ` data-drag="${esc(player.id)}"`} aria-label="Position ${i + 1}: ${esc(player.name)}">
       <span class="pos">P${i + 1}</span>${badge}
       <span class="jersey">${esc(player.number)}</span>
       <span class="nm">${esc(firstName(player.name))}</span>
@@ -4666,7 +4821,8 @@ function renderCourt(el, serving) {
   }).join('');
 
   el.innerHTML = `<div class="court-net"></div><div class="court-label">NET</div><div class="court-grid">${slots}</div>`;
-  el.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => openSubstitution(parseInt(s.dataset.pos))));
+  el.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () =>
+    mini ? openSubstitution(parseInt(s.dataset.pos)) : onLineupTargetTap(parseInt(s.dataset.pos))));
 }
 
 function updateTag() {
@@ -4761,6 +4917,261 @@ function renderRecentFeed() {
       <div class="feed-main">${capitalize(e.type)}${res ? ` · ${res}` : ''}<div class="sub">${player ? esc(player.name) : 'Unassigned'} · Set ${e.set}</div></div>
     </li>`;
   }).join('');
+}
+
+// ---------- Lineup builder ----------
+// target: a court spot (0-5) or 'libero' waiting for a player; player: a bench player waiting for a spot
+const lineupSel = { target: null, player: null };
+const LINEUP_FILL_ORDER = [0, 1, 2, 3, 4, 5, 'libero'];
+
+function playerAt(target) {
+  return target === 'libero' ? appState.lineup.libero : appState.lineup.onCourt[target];
+}
+
+function placePlayer(playerId, target) {
+  const L = appState.lineup;
+  const from = L.libero === playerId ? 'libero' : L.onCourt.indexOf(playerId);
+  const fromSpot = from === -1 ? 'bench' : from;
+  if (fromSpot === target) return;
+
+  const displaced = target === 'bench' ? null : playerAt(target);
+
+  // Take the player out of wherever they were
+  if (fromSpot === 'libero') L.libero = null;
+  else if (fromSpot !== 'bench') L.onCourt[fromSpot] = null;
+
+  // Put them in the new spot; whoever was there swaps into the old spot (or goes to the bench)
+  if (target === 'libero') L.libero = playerId;
+  else if (target !== 'bench') L.onCourt[target] = playerId;
+
+  if (displaced && displaced !== playerId) {
+    if (fromSpot === 'libero') L.libero = displaced;
+    else if (fromSpot !== 'bench') L.onCourt[fromSpot] = displaced;
+  }
+
+  if (navigator.vibrate) navigator.vibrate(25);
+  saveState();
+}
+
+function nextEmptyTarget(after) {
+  const start = LINEUP_FILL_ORDER.indexOf(after) + 1;
+  for (let k = 0; k < LINEUP_FILL_ORDER.length; k++) {
+    const t = LINEUP_FILL_ORDER[(start + k) % LINEUP_FILL_ORDER.length];
+    if (!playerAt(t)) return t;
+  }
+  return null;
+}
+
+function targetLabel(t) {
+  return t === 'libero' ? 'libero' : `P${t + 1}`;
+}
+
+function onLineupTargetTap(target) {
+  if (suppressNextClick) return;
+  if (lineupSel.player) {
+    placePlayer(lineupSel.player, target);
+    lineupSel.player = null;
+    lineupSel.target = null;
+  } else if (lineupSel.target === target) {
+    lineupSel.target = null;
+  } else {
+    lineupSel.target = target;
+  }
+  renderAll();
+}
+
+function onBenchChipTap(playerId) {
+  if (suppressNextClick) return;
+  if (lineupSel.target !== null) {
+    const placed = lineupSel.target;
+    placePlayer(playerId, placed);
+    // Keep going: jump to the next empty spot so you can tap kids in as they walk out
+    lineupSel.target = nextEmptyTarget(placed);
+    lineupSel.player = null;
+  } else {
+    lineupSel.player = lineupSel.player === playerId ? null : playerId;
+  }
+  renderAll();
+}
+
+function removeFromTarget(target) {
+  const id = playerAt(target);
+  if (id) placePlayer(id, 'bench');
+  lineupSel.target = target;
+  renderAll();
+}
+
+function renderBench() {
+  const L = appState.lineup;
+  const onCourt = new Set([...L.onCourt.filter(Boolean), L.libero].filter(Boolean));
+  const bench = appState.roster
+    .filter(p => !onCourt.has(p.id))
+    .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+
+  document.getElementById('rosterCount').textContent = `Bench · ${bench.length}`;
+  const el = document.getElementById('benchChips');
+  if (!appState.roster.length) {
+    el.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No players yet. Tap Manage roster to add your team.</p>';
+    return;
+  }
+  if (!bench.length) {
+    el.innerHTML = '<p class="empty-state" style="grid-column:1/-1">Everyone is on the court.</p>';
+    return;
+  }
+  el.innerHTML = bench.map(p => `
+    <button class="bench-chip${lineupSel.player === p.id ? ' selected' : ''}" data-drag="${esc(p.id)}" data-id="${esc(p.id)}">
+      <span class="num">${esc(p.number)}</span><span class="nm">${esc(firstName(p.name))}</span>
+    </button>`).join('');
+  el.querySelectorAll('.bench-chip').forEach(b => b.addEventListener('click', () => onBenchChipTap(b.dataset.id)));
+}
+
+function renderLineupHint() {
+  const hint = document.getElementById('lineupHint');
+  const t = lineupSel.target;
+  if (lineupSel.player) {
+    const p = appState.roster.find(x => x.id === lineupSel.player);
+    hint.innerHTML = `Now tap a spot for <b>#${esc(p ? p.number : '')} ${esc(p ? firstName(p.name) : '')}</b><button class="link-btn" data-hint="cancel">Cancel</button>`;
+  } else if (t !== null) {
+    const filled = playerAt(t);
+    hint.innerHTML = `Tap a bench player for <b>${targetLabel(t)}</b>` +
+      (filled ? `<button class="link-btn" data-hint="remove">Take off court</button>` : `<button class="link-btn" data-hint="cancel">Done</button>`);
+  } else {
+    const empty = LINEUP_FILL_ORDER.filter(x => x !== 'libero' && !playerAt(x)).length;
+    hint.innerHTML = empty
+      ? `<span>${empty} spot${empty === 1 ? '' : 's'} open. Drag a player in, or tap a spot.</span><button class="link-btn" data-hint="fill">Fill in order</button>`
+      : '<span>Court is set. Drag to swap players, or drag one to the bench.</span>';
+  }
+  hint.querySelectorAll('[data-hint]').forEach(b => b.addEventListener('click', () => {
+    const action = b.dataset.hint;
+    if (action === 'remove') return removeFromTarget(t);
+    if (action === 'fill') lineupSel.target = nextEmptyTarget(LINEUP_FILL_ORDER[LINEUP_FILL_ORDER.length - 1]);
+    else { lineupSel.target = null; lineupSel.player = null; }
+    renderAll();
+  }));
+}
+
+function renderServeFirst() {
+  const currentSet = getCurrentSet();
+  const show = !appState.matchWinner && !appState.rallies.some(r => r.set === currentSet);
+  const pick = (appState.firstServe || {})[currentSet];
+  document.querySelectorAll('[data-serve-first]').forEach(el => {
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    el.innerHTML = `<span>First serve</span><div class="mini-seg">
+      <button class="us${pick === 'us' ? ' on' : ''}" data-serve="us">${pick === 'us' ? '<svg class="icon"><use href="#i-ball"/></svg>' : ''}${esc(teamName())}</button>
+      <button class="them${pick === 'them' ? ' on' : ''}" data-serve="them">${pick === 'them' ? '<svg class="icon"><use href="#i-ball"/></svg>' : ''}${esc(opponentName())}</button>
+    </div>`;
+    el.querySelectorAll('[data-serve]').forEach(b => b.addEventListener('click', () => {
+      appState.firstServe = appState.firstServe || {};
+      appState.firstServe[currentSet] = appState.firstServe[currentSet] === b.dataset.serve ? undefined : b.dataset.serve;
+      saveState();
+      renderAll();
+    }));
+  });
+}
+
+// Starting lineup of a set = lineup snapshot taken on its first rally
+function getSetStarters(setNumber) {
+  const first = appState.rallies.find(r => r.set === setNumber);
+  return first && first.rotationAtRally ? first.rotationAtRally : null;
+}
+
+function restoreLastStarters() {
+  const lastSet = Math.max(0, ...appState.rallies.map(r => r.set));
+  const starters = lastSet ? getSetStarters(lastSet) : null;
+  if (!starters) {
+    showToast('No earlier lineup in this match yet', 'bad');
+    return;
+  }
+  appState.lineup.onCourt = [...starters.onCourt];
+  appState.lineup.libero = starters.libero || null;
+  appState.lineup.rotationIndex = 0;
+  lineupSel.target = null;
+  lineupSel.player = null;
+  saveState();
+  renderAll();
+  showToast(`Set ${lastSet} starters restored`);
+}
+
+async function clearLineup() {
+  if (!appState.lineup.onCourt.some(Boolean) && !appState.lineup.libero) return;
+  const ok = await customConfirm('Clear the court?', 'Moves all six players and the libero back to the bench.', { confirmText: 'Clear court', danger: true });
+  if (!ok) return;
+  appState.lineup.onCourt = [null, null, null, null, null, null];
+  appState.lineup.libero = null;
+  lineupSel.target = 0;
+  lineupSel.player = null;
+  saveState();
+  renderAll();
+}
+
+// Drag & drop with pointer events (works with touch, pen and mouse; HTML5 drag-and-drop does not work on iPhone)
+let suppressNextClick = false;
+
+function initLineupDrag() {
+  const view = document.getElementById('view-lineup');
+  let drag = null;
+
+  const dropTargetAt = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    return el ? el.closest('#view-lineup [data-drop]') : null;
+  };
+
+  view.addEventListener('pointerdown', (e) => {
+    const src = e.target.closest('[data-drag]');
+    if (!src || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = { src, id: src.dataset.drag, x0: e.clientX, y0: e.clientY, active: false, ghost: null, over: null, pointerId: e.pointerId };
+  });
+
+  view.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      drag.active = true;
+      try { drag.src.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = appState.roster.find(x => x.id === drag.id);
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'drag-ghost';
+      drag.ghost.innerHTML = `<span class="num">${esc(p ? p.number : '?')}</span><span class="nm">${esc(p ? firstName(p.name) : '')}</span>`;
+      document.body.appendChild(drag.ghost);
+      drag.src.classList.add('dragging-src');
+      document.body.classList.add('is-dragging');
+      lineupSel.target = null;
+      lineupSel.player = null;
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+    e.preventDefault();
+    drag.ghost.style.left = `${e.clientX}px`;
+    drag.ghost.style.top = `${e.clientY}px`;
+    const over = dropTargetAt(e.clientX, e.clientY);
+    if (over !== drag.over) {
+      if (drag.over) drag.over.classList.remove('drop-over');
+      if (over) over.classList.add('drop-over');
+      drag.over = over;
+    }
+  });
+
+  const finish = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+    if (!d.active) return;
+    d.ghost.remove();
+    d.src.classList.remove('dragging-src');
+    document.body.classList.remove('is-dragging');
+    if (d.over) d.over.classList.remove('drop-over');
+    // The browser fires a click after pointerup; ignore it so a drop isn't also a tap
+    suppressNextClick = true;
+    setTimeout(() => { suppressNextClick = false; }, 50);
+    if (e.type === 'pointerup' && d.over) {
+      const raw = d.over.dataset.drop;
+      const target = raw === 'libero' || raw === 'bench' ? raw : parseInt(raw);
+      placePlayer(d.id, target);
+    }
+    renderAll();
+  };
+  view.addEventListener('pointerup', finish);
+  view.addEventListener('pointercancel', finish);
 }
 
 window.addEventListener('DOMContentLoaded', init);
