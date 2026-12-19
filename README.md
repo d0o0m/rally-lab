@@ -1,6 +1,5 @@
-# CHARGERS-VOLLEYBALL-DASHBOARD
-This repository holds the .html for my Volleyball Statistics Dashboard.  This html is being offered free of charge to the Centennial Collegiate Chargers Volleyball coaching staff and players.
-Volleyball Stats Dashboard
+# Rally Lab
+Rally Lab is a single-file volleyball statistics app for live match scoring and stat tracking.
 A comprehensive, real-time volleyball statistics tracking application designed for live match analysis and performance tracking. Built as a single-page Progressive Web App (PWA) optimized for mobile devices and tablets.
 Overview
 This dashboard provides coaches, players, and statisticians with an intuitive interface to track detailed volleyball match statistics in real-time. The application captures rally-by-rally data, individual player performance metrics, and team dynamics throughout a match.
@@ -37,7 +36,7 @@ Sample Data: Load demo data to explore features
 Visual Design
 
 Mobile-First: Optimized touch interface for courtside use
-Dark Theme: Reduced eye strain for extended use
+Dark Theme: Reduced eye strain for extended use, with bold orange (us) and blue (opponent) team colors
 Responsive Layout: Adapts seamlessly to phones, tablets, and desktop screens
 Visual Feedback: Color-coded buttons with haptic-style animations for instant feedback
 PWA Ready: Installable on mobile devices with offline capability
@@ -48,7 +47,7 @@ The entire application is contained in a single HTML file, making it:
 
 Easy to deploy (no build process required)
 Portable (can run from any web server or local file system)
-Self-contained (no external dependencies beyond web fonts)
+Self-contained (no external dependencies beyond web fonts and the img/ icons)
 
 Technology Stack
 
@@ -56,7 +55,7 @@ Vanilla JavaScript: No frameworks, pure ES6+ JavaScript for performance
 CSS3: Modern styling with gradients, animations, and responsive design
 LocalStorage API: Persistent data storage
 Canvas API: Chart rendering for momentum visualization
-Web Fonts: Google Fonts (Orbitron) for score displays
+Web Fonts: Google Fonts (Inter for the interface, Barlow Condensed for scores)
 
 Data Structure
 The application maintains a comprehensive state object including:
@@ -100,10 +99,10 @@ Installation & Usage
 Quick Start
 
 Open index.html in any modern web browser
-Click "New Match" to start tracking
-Enter roster information
-Set starting lineup
-Begin tracking rallies and player actions
+Go to Lineup → Manage roster and add your players
+Tap each court position to set the starting lineup
+Use the Live screen to score points and log player stats
+Check Stats and Awards during or after the match
 
 Mobile Installation (PWA)
 
