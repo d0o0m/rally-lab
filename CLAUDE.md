@@ -13,7 +13,9 @@ starts in January.
   Recording must never wait on the network.
 - **Data on the phone (until the cloud phases ship):** localStorage keys
   `vb-dashboard-data` (current match, roster, lineup, settings) and
-  `vb-saved-rosters`. Keep old data loading: earlier event types (`stuff`,
+  `vb-saved-rosters`, plus `vb-match-history` (finished matches, kept when a
+  new match starts; feeds the Season view on the Players screen until the
+  cloud season stats replace it). Keep old data loading: earlier event types (`stuff`,
   `hands-on`, `success`, `receive-error`, `dt-error`, `net-touch`,
   `net-error`) still count in the stats.
 - Best of 3: sets 1–2 to 25, set 3 to 15, win by 2.

@@ -102,7 +102,7 @@ Open index.html in any modern web browser
 Go to Lineup → Manage roster and add your players
 Tap each court position to set the starting lineup
 Use the Live screen to score points and log player stats
-Check Stats and Awards during or after the match
+Check Stats and Players during or after the match
 
 Mobile Installation (PWA)
 
