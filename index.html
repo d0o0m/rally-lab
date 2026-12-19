@@ -1119,6 +1119,185 @@ body.is-dragging .bench-drop-hint { display: block; }
   .bench-card .card-head { margin-bottom: 8px; }
 }
 
+/* ---------- Fast Live screen ---------- */
+.score-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.ss-team { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ss-team.them { justify-content: flex-end; }
+.ss-name { font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ss-team.us .ss-name { color: var(--us); }
+.ss-team.them .ss-name { color: var(--them); }
+.ss-team .sb-pips { flex-shrink: 0; height: 8px; gap: 4px; }
+.ss-team .pip { width: 8px; height: 8px; }
+.ss-mid { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ss-sets { display: flex; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.ss-sets .won { color: var(--us); }
+.ss-sets .lost { color: var(--them); }
+.ss-momentum { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; display: flex; }
+.ss-momentum span { height: 100%; transition: width .4s ease; }
+#momentumUs { background: var(--us-grad); }
+#momentumThem { background: var(--them-grad); margin-left: auto; }
+
+.point-btn { height: clamp(118px, 17vh, 150px); gap: 0; }
+.pb-score {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 18vw, 92px);
+  font-weight: 800;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+}
+.pb-score.bump { animation: bump .35s ease-out; }
+.point-btn .point-label { font-size: 13px; opacity: .92; }
+.point-btn .point-label b { font-family: var(--font-display); font-size: 16px; }
+.pb-run {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.22);
+  font-size: 11px;
+  font-weight: 800;
+}
+.pb-run:empty { display: none; }
+
+.live-court-card { padding: 12px; }
+.live-court-card .card-head { margin-bottom: 8px; }
+.court-live .slot { aspect-ratio: auto; max-height: none; height: clamp(62px, 8.5vh, 84px); width: 100%; }
+#view-live .serve-first { margin: 0; }
+@media (max-width: 599px) {
+  #view-live { padding-top: 10px; }
+  #view-live .live-main { gap: 10px; }
+  #view-live .action-row .pill-btn { padding: 8px; }
+}
+.court-live .slot .jersey { font-size: 26px; }
+.court-live .slot:active { transform: scale(0.94); background: var(--us-soft); }
+.live-extras { display: grid; gap: 8px; margin-top: 8px; }
+.live-extras:empty { display: none; }
+
+.libero-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--libero-soft);
+  border: 1px solid rgba(183,148,255,0.3);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.libero-pill .lb { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--libero); color: #1a0f33; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+.libero-pill .tag { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .1em; color: var(--libero); }
+
+.serve-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--warn-soft);
+  border: 1px solid rgba(251,191,36,0.25);
+}
+.serve-row .who { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; color: #fde68a; white-space: nowrap; }
+.serve-row .who svg.icon { width: 16px; height: 16px; color: var(--warn); }
+
+.out-btn {
+  position: relative;
+  padding: 12px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform .1s, background .15s;
+}
+.out-btn:active { transform: scale(0.95); }
+.out-btn.good { color: var(--good); border-color: rgba(52,211,153,.35); }
+.out-btn.bad { color: var(--bad); border-color: rgba(251,113,133,.35); }
+.out-btn .pt {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.out-btn .pt.us { background: var(--us); color: #1d0c03; }
+.out-btn .pt.them { background: var(--them); color: #fff; }
+.serve-row .out-btn { padding: 9px 4px; font-size: 13px; }
+
+.live-errors { gap: 6px; }
+.live-errors .err-btn { padding: 10px 8px; font-size: 12px; justify-content: center; }
+
+.player-sheet { padding-top: 22px; }
+.ps-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ps-num { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--us-grad); color: #1d0c03; font-family: var(--font-display); font-size: 28px; font-weight: 800; flex-shrink: 0; }
+.ps-num.libero { background: var(--libero); color: #1a0f33; }
+.ps-who { flex: 1; min-width: 0; }
+.ps-name { font-size: 18px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-pos { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+.ps-section { margin-bottom: 12px; }
+.ps-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.ps-label svg.icon { width: 14px; height: 14px; }
+.ps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ps-row .out-btn { padding: 15px 6px; font-size: 15px; }
+.ps-sub { margin-top: 4px; color: var(--text-muted); font-size: 14px; }
+
+.timeout-banner {
+  position: fixed;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: rgba(58, 44, 8, 0.96);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  animation: alert-in .3s ease-out;
+}
+.timeout-banner svg.icon { color: var(--warn); }
+.timeout-banner b { color: var(--warn); }
+.tb-text { flex: 1; min-width: 0; }
+.tb-close { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0,0,0,.25); color: #fde68a; font-size: 20px; line-height: 1; flex-shrink: 0; }
+
+.feed-x { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-dim); font-size: 18px; line-height: 1; flex-shrink: 0; }
+.feed-x:hover { background: var(--bad-soft); color: var(--bad); }
+
+.toast-action { margin-left: 4px; padding: 4px 10px; border-radius: 999px; border: none; background: rgba(255,255,255,.12); color: var(--us); font-weight: 800; font-size: 13px; }
+.toast.has-action { pointer-events: auto; }
+
+.switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; flex-shrink: 0; cursor: pointer; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch:checked { background: var(--us); border-color: var(--us); }
+.switch:checked::after { transform: translateX(20px); }
+
+@media (min-width: 600px) {
+  .live-errors { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 960px) {
+  .timeout-banner { left: calc(248px + 16px); right: 16px; top: 72px; }
+}
+
 /* ---------- Segmented tabs (Stats) ---------- */
 .tabs {
   display: flex;
@@ -1724,100 +1903,83 @@ th:first-child { background: var(--surface-2); z-index: 2; }
       <div class="live-grid">
         <div class="live-main">
 
-          <div class="card scoreboard">
-            <div class="sb-row">
-              <div class="sb-team">
-                <div class="sb-name"><svg class="icon serve-ball" id="serveUs"><use href="#i-ball"/></svg><span id="sbUsName">Us</span></div>
-                <div class="sb-score us" id="usScore">0</div>
-                <div class="sb-pips" id="usPips"></div>
-              </div>
-              <div class="sb-mid">
-                <div class="set-chip" id="setInfo">Set 1</div>
-                <div class="sb-vs">vs</div>
-              </div>
-              <div class="sb-team">
-                <div class="sb-name"><span id="sbThemName">Them</span><svg class="icon serve-ball" id="serveThem"><use href="#i-ball"/></svg></div>
-                <div class="sb-score them" id="themScore">0</div>
-                <div class="sb-pips" id="themPips"></div>
-              </div>
+          <div class="score-strip">
+            <div class="ss-team us">
+              <svg class="icon serve-ball" id="serveUs"><use href="#i-ball"/></svg>
+              <span class="ss-name" id="sbUsName">Us</span>
+              <span class="sb-pips" id="usPips"></span>
             </div>
-            <div class="serve-first hidden" data-serve-first></div>
-            <div class="set-strip" id="setTracker"></div>
-            <div class="momentum">
-              <div class="momentum-track"><div class="momentum-us" id="momentumUs" style="width:0%"></div><div class="momentum-them" id="momentumThem" style="width:0%"></div></div>
-              <div class="momentum-meta"><span>Momentum</span><span class="run" id="runInfo">No run</span></div>
+            <div class="ss-mid">
+              <span class="set-chip" id="setInfo">Set 1</span>
+              <span class="ss-sets" id="setTracker"></span>
             </div>
-            <div id="matchWinner" class="match-winner hidden"></div>
+            <div class="ss-team them">
+              <span class="sb-pips" id="themPips"></span>
+              <span class="ss-name" id="sbThemName">Them</span>
+              <svg class="icon serve-ball" id="serveThem"><use href="#i-ball"/></svg>
+            </div>
+            <div class="ss-momentum"><span id="momentumUs"></span><span id="momentumThem"></span></div>
           </div>
 
-          <div id="timeoutAlert" class="alert hidden" role="status">
-            <svg class="icon"><use href="#i-bell"/></svg>
-            <div><div class="alert-title">Consider a timeout</div><div class="alert-body" id="timeoutReasons"></div></div>
-          </div>
+          <div class="serve-first hidden" data-serve-first></div>
+          <div id="matchWinner" class="match-winner hidden"></div>
 
           <div class="point-grid">
-            <button class="point-btn us" id="usScoreBtn"><span class="kbd">U</span><span class="point-plus">+1</span><span class="point-label" id="usBtnLabel">Us</span></button>
-            <button class="point-btn them" id="themScoreBtn"><span class="kbd">T</span><span class="point-plus">+1</span><span class="point-label" id="themBtnLabel">Them</span></button>
+            <button class="point-btn us" id="usScoreBtn">
+              <span class="kbd">U</span>
+              <span class="pb-score" id="usScore">0</span>
+              <span class="point-label"><b>+1</b> <span id="usBtnLabel">Us</span></span>
+              <span class="pb-run" id="usRun"></span>
+            </button>
+            <button class="point-btn them" id="themScoreBtn">
+              <span class="kbd">T</span>
+              <span class="pb-score" id="themScore">0</span>
+              <span class="point-label"><b>+1</b> <span id="themBtnLabel">Them</span></span>
+              <span class="pb-run" id="themRun"></span>
+            </button>
           </div>
 
           <div class="action-row">
             <button class="pill-btn" id="undoBtn"><svg class="icon"><use href="#i-undo"/></svg>Undo</button>
             <button class="pill-btn" id="historyBtn"><svg class="icon"><use href="#i-history"/></svg>History</button>
             <button class="pill-btn" id="rotateBtnLive"><svg class="icon"><use href="#i-rotate"/></svg>Rotate <span class="rot-badge" id="rotBadge">R1</span></button>
-            <div class="rotation-pill" id="rotationPill"></div>
           </div>
 
-          <div class="card">
+          <div class="card live-court-card">
             <div class="card-head">
-              <div class="card-title">Log a player stat</div>
-              <div class="card-hint">Action → player → result</div>
+              <div class="card-title">Tap a player to log a stat</div>
+              <button class="link-btn" data-goto="lineup">Lineup</button>
             </div>
-            <div class="seg" role="tablist">
-              <button class="seg-btn tag-btn" data-tag="serve"><svg class="icon"><use href="#i-serve"/></svg>Serve</button>
-              <button class="seg-btn tag-btn" data-tag="attack"><svg class="icon"><use href="#i-attack"/></svg>Attack</button>
-              <button class="seg-btn tag-btn" data-tag="dig"><svg class="icon"><use href="#i-dig"/></svg>Dig</button>
-              <button class="seg-btn tag-btn" data-tag="block"><svg class="icon"><use href="#i-block"/></svg>Block</button>
-            </div>
-            <div class="logger-body">
-              <div class="logger-hint" id="loggerHint"><svg class="icon"><use href="#i-sparkle"/></svg>Pick an action above. The stat logs as soon as you choose a player and a result.</div>
-              <div id="tagDetails" class="hidden">
-                <div class="picker-label"><span>Player</span><button class="link-btn" id="benchToggle">Show bench</button></div>
-                <div class="player-grid" id="playerPicker"></div>
-                <div class="picker-label"><span>Result</span></div>
-                <div class="result-row" id="resultPicker"></div>
-              </div>
+            <div class="court court-mini court-live" data-court="live"></div>
+            <div class="live-extras">
+              <div id="liveLibero"></div>
+              <div id="serveRow" class="serve-row hidden"></div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">Team errors</div>
-              <div class="card-hint">One tap logs it</div>
-            </div>
-            <div class="err-grid">
-              <button class="err-btn tag-btn" data-tag="receive-error">Receive error</button>
-              <button class="err-btn tag-btn" data-tag="dt-error">Double / carry</button>
-              <button class="err-btn tag-btn" data-tag="net-touch">Net touch</button>
-              <button class="err-btn tag-btn" data-tag="net-error">Over / under net</button>
-            </div>
+          <div class="err-grid live-errors">
+            <button class="err-btn tag-btn" data-tag="receive-error">Rcv error</button>
+            <button class="err-btn tag-btn" data-tag="dt-error">Dbl / carry</button>
+            <button class="err-btn tag-btn" data-tag="net-touch">Net touch</button>
+            <button class="err-btn tag-btn" data-tag="net-error">Over / under</button>
           </div>
+
         </div>
 
         <div class="live-side">
           <div class="card">
-            <div class="card-head">
-              <div class="card-title">On court</div>
-              <button class="link-btn" data-goto="lineup">Edit lineup</button>
-            </div>
-            <div class="court court-mini" data-court="mini"></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><div class="card-title">Recent</div></div>
+            <div class="card-head"><div class="card-title">Recent</div><div class="card-hint">× removes an entry</div></div>
             <ul class="feed" id="recentFeed"></ul>
           </div>
         </div>
       </div>
     </section>
+
+    <div class="timeout-banner hidden" id="timeoutAlert" role="status">
+      <svg class="icon"><use href="#i-bell"/></svg>
+      <div class="tb-text"><b>Timeout?</b> <span id="timeoutReasons"></span></div>
+      <button class="tb-close" id="dismissTimeout" aria-label="Dismiss">&times;</button>
+    </div>
 
     <!-- ================= LINEUP ================= -->
     <section class="view" id="view-lineup" aria-label="Lineup">
@@ -1964,6 +2126,11 @@ th:first-child { background: var(--surface-2); z-index: 2; }
             <div class="field-row"><label for="ueThreshold">Unforced errors<span class="row-sub">In the last 6 rallies</span></label><input type="number" min="1" class="form-input" id="ueThreshold" value="5"></div>
           </div>
           <div class="group">
+            <div class="group-title">Live scoring</div>
+            <div class="field-row"><label for="autoScoreToggle">Score points from stats<span class="row-sub">Kill, ace and stuff add your point. Attack/serve errors and team errors add theirs.</span></label><input type="checkbox" class="switch" id="autoScoreToggle"></div>
+            <div class="field-row"><label for="wakeLockToggle">Keep screen awake<span class="row-sub">During a match, so the phone doesn't dim or lock</span></label><input type="checkbox" class="switch" id="wakeLockToggle"></div>
+          </div>
+          <div class="group">
             <div class="group-title">Data</div>
             <button class="row-btn" id="exportCSVBtn"><span class="row-icon"><svg class="icon"><use href="#i-download"/></svg></span><span class="row-text">Export CSV<span class="row-sub">Opens in Excel or Google Sheets</span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
             <button class="row-btn" id="sampleDataBtn"><span class="row-icon"><svg class="icon"><use href="#i-sparkle"/></svg></span><span class="row-text">Load sample data<span class="row-sub">Replaces the current match</span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
@@ -2008,11 +2175,13 @@ th:first-child { background: var(--surface-2); z-index: 2; }
       <li>Use <b>Rotate</b> to adjust manually, <b>Undo</b> to remove the last point.</li>
       <li>Keyboard: <b>U</b> = us, <b>T</b> = them, <b>Z</b> = undo.</li>
     </ul>
-    <h3>Player stats</h3>
+    <h3>Player stats (2 taps)</h3>
     <ul>
-      <li>Pick <b>Serve, Attack, Dig or Block</b>, tap the player, then the result. It logs instantly.</li>
-      <li>Serve: Ace / Error / In · Attack: Kill / Error / Attempt · Dig: Success / No success · Block: Stuff / Hands on / Miss.</li>
-      <li>Team errors (receive, double/carry, net touch, over/under) log with one tap, no player needed.</li>
+      <li>Tap a player on the Live court, then the outcome. Front-row players get Block; the player in P1 gets Serve.</li>
+      <li>When you're serving, the server's Ace / In / Error buttons sit right under the court: one tap.</li>
+      <li>Outcomes marked <b>+1</b> also score the point: kill, ace and stuff for you; attack and serve errors for them. Turn this off in Settings.</li>
+      <li>Team errors (receive, double/carry, net touch, over/under) are one tap and give the opponent the point.</li>
+      <li><b>Undo</b> removes whatever you did last, point or stat. The confirmation toast has its own Undo button too.</li>
     </ul>
     <h3>Screens</h3>
     <ul>
@@ -2023,6 +2192,18 @@ th:first-child { background: var(--surface-2); z-index: 2; }
     <h3>Timeout alerts</h3>
     <p>You'll get a timeout suggestion when the opponent goes on a run or unforced errors pile up. Adjust the thresholds in Settings.</p>
     <div class="modal-actions"><button class="btn btn-primary" id="closeInstructionsBtn2">Got it</button></div>
+  </div>
+</div>
+
+<div id="playerSheet" class="modal">
+  <div class="modal-content player-sheet">
+    <div class="ps-head">
+      <div class="ps-num" id="psNum">#</div>
+      <div class="ps-who"><div class="ps-name" id="psName"></div><div class="ps-pos" id="psPos"></div></div>
+      <button class="close-btn" id="closePlayerSheet" aria-label="Close">&times;</button>
+    </div>
+    <div id="psBody"></div>
+    <button class="btn btn-ghost btn-block ps-sub" id="psSub"><svg class="icon"><use href="#i-users"/></svg>Substitute this player</button>
   </div>
 </div>
 
@@ -2229,10 +2410,15 @@ function setupEventListeners() {
   // Live
   on('usScoreBtn', () => scorePoint('us'));
   on('themScoreBtn', () => scorePoint('them'));
-  on('undoBtn', undoLastRally);
+  on('undoBtn', undoLastAction);
   on('historyBtn', openRallyHistory);
   on('rotateBtnLive', rotateLineup);
-  on('benchToggle', () => { loggerState.showBench = !loggerState.showBench; renderLogger(); });
+  on('closePlayerSheet', () => closeModal('playerSheet'));
+  on('psSub', () => { const pos = sheetState.pos; closeModal('playerSheet'); openSubstitution(pos); });
+  on('dismissTimeout', () => { timeoutDismissedFor = document.getElementById('timeoutReasons').textContent.replace(/\d+/g, '#'); renderMomentum(); });
+  document.getElementById('autoScoreToggle').addEventListener('change', e => { appState.autoScore = e.target.checked; saveState(); });
+  document.getElementById('wakeLockToggle').addEventListener('change', e => { appState.keepAwake = e.target.checked; saveState(); updateWakeLock(); });
+  document.addEventListener('visibilitychange', updateWakeLock);
   document.querySelectorAll('.tag-btn').forEach(btn => btn.addEventListener('click', () => toggleTag(btn.dataset.tag)));
 
   // Top bar
@@ -2288,7 +2474,7 @@ function setupEventListeners() {
     const key = e.key.toLowerCase();
     if (key === 'u') scorePoint('us');
     else if (key === 't') scorePoint('them');
-    else if (key === 'z') undoLastRally();
+    else if (key === 'z') undoLastAction();
   });
 
   window.addEventListener('click', (e) => {
@@ -2321,7 +2507,7 @@ function saveState() {
 
 function logEvent(tagType, playerId, result) {
   const isTeamError = TEAM_ERROR_TAGS.includes(tagType);
-  if (!playerId && !isTeamError) return;
+  if (!playerId && !isTeamError) return null;
 
   const event = {
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
@@ -2338,22 +2524,42 @@ function logEvent(tagType, playerId, result) {
   };
 
   appState.events.push(event);
-  clearTagSelection();
-  saveState();
-  renderAll();
-
-  if (isTeamError) {
-    showToast(`Team error · ${TEAM_ERROR_LABELS[tagType]}`, 'bad');
-  } else {
-    const player = appState.roster.find(p => p.id === playerId);
-    const resultLabel = (STAT_RESULTS[tagType].find(r => r.value === result) || {}).label || result;
-    showToast(`${player ? `#${player.number} ${firstName(player.name)}` : 'Player'} · ${capitalize(tagType)}: ${resultLabel}`);
-  }
+  return event;
 }
 
-function scorePoint(team) {
+// One tap on an outcome: log the stat and, if it ends the rally, score the point
+function recordStat(tagType, playerId, result) {
+  if (navigator.vibrate) navigator.vibrate(30);
+  const isTeamError = TEAM_ERROR_TAGS.includes(tagType);
+  if (!isTeamError) {
+    appState.currentTags[tagType] = { team: 'us', playerId: playerId || undefined, result: result || undefined };
+    if (playerId) appState.lastSelectedPlayer = playerId;
+  }
+  const event = logEvent(tagType, playerId, result);
+  if (!event) return;
+
+  const label = statLabel(event);
+  const winner = autoScoreOn() && !appState.matchWinner ? pointWinnerFor(tagType, result) : null;
+  if (winner) {
+    const setsBefore = appState.sets.length;
+    const rally = scorePoint(winner, { quiet: true });
+    if (rally) event.rallyId = rally.id;
+    saveState();
+    renderAll();
+    if (appState.sets.length === setsBefore) {
+      showToast(`${label} → +1 ${winner === 'us' ? teamName() : opponentName()}`, winner === 'us' ? 'good' : 'bad', { label: 'Undo', fn: undoLastAction });
+    }
+  } else {
+    saveState();
+    renderAll();
+    showToast(label, isTeamError ? 'bad' : 'good', { label: 'Undo', fn: undoLastAction });
+  }
+  updateWakeLock();
+}
+
+function scorePoint(team, opts = {}) {
   if (appState.matchWinner) {
-    return;
+    return null;
   }
 
   const button = document.getElementById(team === 'us' ? 'usScoreBtn' : 'themScoreBtn');
@@ -2399,7 +2605,8 @@ function scorePoint(team) {
   const setsBefore = appState.sets.length;
   checkSetComplete(rally.scoreAfter, currentSet);
   saveState();
-  renderAll();
+  if (!opts.quiet) renderAll();
+  updateWakeLock();
 
   if (appState.matchWinner) {
     showToast(`Match over · ${appState.matchWinner === 'us' ? teamName() : opponentName()} wins`);
@@ -2407,6 +2614,7 @@ function scorePoint(team) {
     const s = appState.sets[appState.sets.length - 1];
     showToast(`Set ${s.set} to ${s.winner === 'us' ? teamName() : opponentName()} (${s.scoreUs}–${s.scoreThem}). Set ${s.set} starters are back on court.`);
   }
+  return rally;
 }
 
 function checkSetComplete(scores, setNumber) {
@@ -2442,34 +2650,33 @@ function checkSetComplete(scores, setNumber) {
 }
 
 function toggleTag(tagType) {
-  if (TEAM_ERROR_TAGS.includes(tagType)) {
-    const btn = document.querySelector(`.tag-btn[data-tag="${tagType}"]`);
-    btn.classList.add('flash');
-    setTimeout(() => btn.classList.remove('flash'), 250);
-    if (navigator.vibrate) navigator.vibrate(40);
-    logEvent(tagType);
-    return;
-  }
-
-  if (loggerState.tag === tagType) {
-    delete appState.currentTags[tagType];
-    clearTagSelection();
-    return;
-  }
-
-  const remembered = appState.roster.some(p => p.id === appState.lastSelectedPlayer) ? appState.lastSelectedPlayer : null;
-  loggerState.tag = tagType;
-  loggerState.playerId = remembered;
-  loggerState.result = null;
-  if (remembered) updateTag();
-  renderLogger();
+  if (!TEAM_ERROR_TAGS.includes(tagType)) return;
+  const btn = document.querySelector(`.tag-btn[data-tag="${tagType}"]`);
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 250);
+  recordStat(tagType);
 }
 
 function clearTagSelection() {
-  loggerState.tag = null;
-  loggerState.playerId = null;
-  loggerState.result = null;
-  renderLogger();
+  // Stat entry is one tap now; nothing stays selected between rallies
+}
+
+function undoLastAction() {
+  const lastRally = appState.rallies[appState.rallies.length - 1];
+  const lastEvent = appState.events[appState.events.length - 1];
+  if (!lastRally && !lastEvent) {
+    showToast('Nothing to undo', 'bad');
+    return;
+  }
+  // A stat logged after the last point (and not linked to it) is the most recent action
+  if (lastEvent && !lastEvent.rallyId && (!lastRally || lastEvent.timestamp >= lastRally.timestamp)) {
+    appState.events.pop();
+    saveState();
+    renderAll();
+    showToast(`Removed · ${statLabel(lastEvent)}`);
+    return;
+  }
+  undoLastRally();
 }
 
 function undoLastRally() {
@@ -2478,6 +2685,9 @@ function undoLastRally() {
     return;
   }
   const rally = appState.rallies.pop();
+  // Remove the stat that scored this point, if any
+  const linked = appState.events.filter(e => e.rallyId === rally.id);
+  appState.events = appState.events.filter(e => e.rallyId !== rally.id);
 
   // If that point ended a set (or the match), reopen it
   const lastSet = appState.sets[appState.sets.length - 1];
@@ -2495,7 +2705,7 @@ function undoLastRally() {
 
   saveState();
   renderAll();
-  showToast(`Point removed · ${rally.pointTo === 'us' ? teamName() : opponentName()}`);
+  showToast(`Point removed · ${rally.pointTo === 'us' ? teamName() : opponentName()}${linked.length ? ` (${statLabel(linked[0])})` : ''}`);
 }
 
 function getCurrentSet() {
@@ -2596,12 +2806,8 @@ function renderRotationRing() {
   document.getElementById('liberoBadge').textContent = libero ? libero.number : 'L';
   document.getElementById('liberoInfo').textContent = libero ? libero.name : 'Drop or tap to assign';
 
-  // Rotation pill on Live
-  const server = appState.roster.find(p => p.id === appState.lineup.onCourt[0]);
   document.getElementById('rotBadge').textContent = `R${idx + 1}`;
-  const pill = document.getElementById('rotationPill');
-  pill.innerHTML = `Rotation <b>R${idx + 1}</b>` +
-    (server && serving !== 'them' ? ` · <b>#${esc(server.number)}</b> ${serving === 'us' ? 'serving' : 'in P1'}` : '');
+  renderLiveExtras(serving);
 
   renderBench();
   renderServeFirst();
@@ -3070,7 +3276,6 @@ function renderAll() {
   renderScore();
   renderMomentum();
   renderRotationRing();
-  renderLogger();
   renderRecentFeed();
   renderTeamStats();
   renderRotationTable();
@@ -3107,18 +3312,8 @@ function renderScore() {
   document.getElementById('serveUs').classList.toggle('on', serving === 'us');
   document.getElementById('serveThem').classList.toggle('on', serving === 'them');
 
-  const tags = [];
-  for (let i = 1; i <= MAX_SETS; i++) {
-    const done = appState.sets.find(s => s.set === i);
-    if (done) {
-      tags.push(`<span class="set-tag ${done.winner === 'us' ? 'won' : 'lost'}">S${i} <b>${done.scoreUs}–${done.scoreThem}</b></span>`);
-    } else if (i === currentSet && !appState.matchWinner) {
-      tags.push(`<span class="set-tag live">S${i} <b>${scores.us}–${scores.them}</b></span>`);
-    } else if (!appState.matchWinner) {
-      tags.push(`<span class="set-tag">S${i}</span>`);
-    }
-  }
-  document.getElementById('setTracker').innerHTML = tags.join('');
+  document.getElementById('setTracker').innerHTML = appState.sets
+    .map(s => `<span class="${s.winner === 'us' ? 'won' : 'lost'}">${s.scoreUs}–${s.scoreThem}</span>`).join('<span>·</span>');
 
   const winnerDiv = document.getElementById('matchWinner');
   if (appState.matchWinner) {
@@ -3137,29 +3332,21 @@ function renderScore() {
 
 function renderMomentum() {
   const momentum = getMomentumData();
-  const runInfo = document.getElementById('runInfo');
   const width = momentum.run > 1 ? Math.min(momentum.run, 10) * 5 : 0;
-
   document.getElementById('momentumUs').style.width = (momentum.runTeam === 'us' ? width : 0) + '%';
   document.getElementById('momentumThem').style.width = (momentum.runTeam === 'them' ? width : 0) + '%';
 
-  if (momentum.run > 1) {
-    const name = momentum.runTeam === 'us' ? teamName() : opponentName();
-    runInfo.textContent = `${name} · ${momentum.run} in a row`;
-    runInfo.style.color = momentum.runTeam === 'us' ? 'var(--us)' : 'var(--them)';
-  } else {
-    runInfo.textContent = 'No run';
-    runInfo.style.color = '';
-  }
+  const runText = momentum.run > 1 && !appState.matchWinner ? `${momentum.run} in a row` : '';
+  document.getElementById('usRun').textContent = momentum.runTeam === 'us' ? runText : '';
+  document.getElementById('themRun').textContent = momentum.runTeam === 'them' ? runText : '';
 
-  const timeoutReasons = checkTimeoutRecommendation();
-  const alertDiv = document.getElementById('timeoutAlert');
-  if (timeoutReasons && !appState.matchWinner) {
-    document.getElementById('timeoutReasons').textContent = timeoutReasons.join(' · ');
-    alertDiv.classList.remove('hidden');
-  } else {
-    alertDiv.classList.add('hidden');
-  }
+  // Floating banner: never pushes the score buttons around
+  const reasons = checkTimeoutRecommendation();
+  const text = reasons ? reasons.join(' · ') : '';
+  const onLive = document.getElementById('view-live').classList.contains('active');
+  document.getElementById('timeoutReasons').textContent = text;
+  document.getElementById('timeoutAlert').classList.toggle('hidden',
+    !text || !!appState.matchWinner || !onLive || text.replace(/\d+/g, '#') === timeoutDismissedFor);
 }
 
 function renderTeamStats() {
@@ -4710,7 +4897,17 @@ const STAT_RESULTS = {
   block: [{ value: 'stuff', label: 'Stuff', tone: 'good' }, { value: 'hands-on', label: 'Hands on', tone: 'neutral' }, { value: 'miss', label: 'Miss', tone: 'bad' }]
 };
 
-const loggerState = { tag: null, playerId: null, result: null, showBench: false };
+const sheetState = { pos: null };
+let timeoutDismissedFor = '';
+let wakeLock = null;
+
+// Outcomes that end the rally, and who gets the point
+const POINT_FOR = {
+  'serve:ace': 'us', 'serve:error': 'them',
+  'attack:kill': 'us', 'attack:error': 'them',
+  'block:stuff': 'us',
+  'receive-error': 'them', 'dt-error': 'them', 'net-touch': 'them', 'net-error': 'them'
+};
 const lastShownScore = { usScore: null, themScore: null };
 let toastTimer = null;
 
@@ -4771,13 +4968,22 @@ function setStatusPill(setNum) {
   return `<span class="chart-status ${done.winner === 'us' ? 'won' : 'lost'}">${done.winner === 'us' ? 'Won' : 'Lost'} ${done.scoreUs}–${done.scoreThem}</span>`;
 }
 
-function showToast(message, type = 'good') {
+function showToast(message, type = 'good', action = null) {
   const toast = document.getElementById('toast');
   document.getElementById('toastText').textContent = message;
+  toast.querySelectorAll('.toast-action').forEach(b => b.remove());
+  toast.classList.toggle('has-action', !!action);
+  if (action) {
+    const btn = document.createElement('button');
+    btn.className = 'toast-action';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => { toast.classList.remove('show'); action.fn(); });
+    toast.appendChild(btn);
+  }
   toast.classList.toggle('bad', type === 'bad');
   toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), action ? 3500 : 2400);
 }
 
 function showView(name) {
@@ -4786,6 +4992,7 @@ function showView(name) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (name === 'stats') renderMomentumChart();
   if (name === 'settings') renderSavedRostersList();
+  renderMomentum();
   // Empty court: arm P1 so tapping bench players fills the court in order
   lineupSel.player = null;
   lineupSel.target = name === 'lineup' && appState.roster.length && !appState.lineup.onCourt.some(Boolean) ? 0 : null;
@@ -4798,10 +5005,12 @@ function syncSettingsFields() {
   if (document.activeElement !== run) run.value = appState.thresholds.run;
   if (document.activeElement !== ue) ue.value = appState.thresholds.ue;
   document.getElementById('settingsMatchSub').textContent = `${teamName()} vs ${opponentName()}`;
+  document.getElementById('autoScoreToggle').checked = autoScoreOn();
+  document.getElementById('wakeLockToggle').checked = appState.keepAwake !== false;
 }
 
 function renderCourt(el, serving) {
-  const mini = el.dataset.court === 'mini';
+  const mini = el.dataset.court !== 'full';
   // Front row P4 P3 P2, back row P5 P6 P1 (onCourt index = position - 1)
   const order = [3, 2, 1, 4, 5, 0];
   const slots = order.map(i => {
@@ -4822,74 +5031,18 @@ function renderCourt(el, serving) {
 
   el.innerHTML = `<div class="court-net"></div><div class="court-label">NET</div><div class="court-grid">${slots}</div>`;
   el.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () =>
-    mini ? openSubstitution(parseInt(s.dataset.pos)) : onLineupTargetTap(parseInt(s.dataset.pos))));
+    mini ? openPlayerSheet(parseInt(s.dataset.pos)) : onLineupTargetTap(parseInt(s.dataset.pos))));
 }
 
-function updateTag() {
-  const { tag, playerId, result } = loggerState;
-  if (!tag) return;
-  if (playerId) appState.lastSelectedPlayer = playerId;
-  appState.currentTags[tag] = { team: 'us', playerId: playerId || undefined, result: result || undefined };
 
-  if (playerId && result) {
-    if (navigator.vibrate) navigator.vibrate(40);
-    setTimeout(() => logEvent(tag, playerId, result), 160);
-  }
-}
-
-function renderLogger() {
-  document.querySelectorAll('.seg-btn.tag-btn').forEach(b => b.classList.toggle('active', b.dataset.tag === loggerState.tag));
-  const details = document.getElementById('tagDetails');
-  const hint = document.getElementById('loggerHint');
-
-  if (!loggerState.tag) {
-    details.classList.add('hidden');
-    hint.classList.remove('hidden');
-    return;
-  }
-  details.classList.remove('hidden');
-  hint.classList.add('hidden');
-
-  const byNumber = (a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0);
-  const courtIds = [...appState.lineup.onCourt.filter(Boolean), appState.lineup.libero].filter(Boolean);
-  const court = courtIds.map(id => appState.roster.find(p => p.id === id)).filter(Boolean);
-  const bench = appState.roster.filter(p => !courtIds.includes(p.id)).sort(byNumber);
-  const showAll = loggerState.showBench || court.length === 0;
-  const players = showAll ? [...court, ...bench] : court;
-
-  const toggle = document.getElementById('benchToggle');
-  toggle.classList.toggle('hidden', court.length === 0 || bench.length === 0);
-  toggle.textContent = loggerState.showBench ? 'Hide bench' : `Show bench (${bench.length})`;
-
-  const picker = document.getElementById('playerPicker');
-  picker.innerHTML = players.length
-    ? players.map(p => `
-        <button class="player-chip${p.id === loggerState.playerId ? ' selected' : ''}" data-id="${esc(p.id)}">
-          ${p.id === appState.lineup.libero ? '<span class="tag">L</span>' : ''}
-          <span class="num">${esc(p.number)}</span><span class="nm">${esc(firstName(p.name))}</span>
-        </button>`).join('')
-    : '<p class="empty-state" style="grid-column:1/-1">Add players in Lineup → Manage roster.</p>';
-  picker.querySelectorAll('.player-chip').forEach(btn => btn.addEventListener('click', () => {
-    loggerState.playerId = btn.dataset.id;
-    updateTag();
-    renderLogger();
-  }));
-
-  const results = document.getElementById('resultPicker');
-  results.innerHTML = STAT_RESULTS[loggerState.tag].map(r =>
-    `<button class="result-btn ${r.tone}${r.value === loggerState.result ? ' selected' : ''}" data-result="${r.value}">${r.label}</button>`).join('');
-  results.querySelectorAll('.result-btn').forEach(btn => btn.addEventListener('click', () => {
-    loggerState.result = btn.dataset.result;
-    renderLogger();
-    updateTag();
-  }));
-}
 
 function renderRecentFeed() {
+  const linkedTo = {};
+  appState.events.forEach(e => { if (e.rallyId) linkedTo[e.rallyId] = e; });
   const items = [
     ...appState.rallies.map(r => ({ kind: 'rally', t: r.timestamp, r })),
-    ...appState.events.map(e => ({ kind: 'event', t: e.timestamp, e }))
-  ].sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0)).slice(0, 6);
+    ...appState.events.filter(e => !e.rallyId).map(e => ({ kind: 'event', t: e.timestamp, e }))
+  ].sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0)).slice(0, 8);
 
   const feed = document.getElementById('recentFeed');
   if (!items.length) {
@@ -4900,23 +5053,26 @@ function renderRecentFeed() {
   feed.innerHTML = items.map(item => {
     if (item.kind === 'rally') {
       const r = item.r;
+      const stat = linkedTo[r.id];
       return `<li>
         <span class="feed-dot ${r.pointTo}">+1</span>
-        <div class="feed-main">${esc(r.pointTo === 'us' ? teamName() : opponentName())}<div class="sub">Point · Set ${r.set} · R${r.rotationAtRally.rotationIndex + 1}</div></div>
+        <div class="feed-main">${esc(r.pointTo === 'us' ? teamName() : opponentName())}<div class="sub">${stat ? esc(statLabel(stat)) + ' · ' : ''}Set ${r.set} · R${r.rotationAtRally.rotationIndex + 1}</div></div>
         <span class="feed-score">${r.scoreAfter.us}–${r.scoreAfter.them}</span>
+        <button class="feed-x" data-rally="${esc(r.id)}" aria-label="Remove point">&times;</button>
       </li>`;
     }
     const e = item.e;
-    if (TEAM_ERROR_TAGS.includes(e.type)) {
-      return `<li><span class="feed-dot err">!</span><div class="feed-main">${TEAM_ERROR_LABELS[e.type]}<div class="sub">Team error · Set ${e.set}</div></div></li>`;
-    }
+    const isErr = TEAM_ERROR_TAGS.includes(e.type);
     const player = appState.roster.find(p => p.id === e.playerId);
-    const res = ((STAT_RESULTS[e.type] || []).find(x => x.value === e.result) || {}).label || e.result || '';
     return `<li>
-      <span class="feed-dot stat">${player ? esc(player.number) : '?'}</span>
-      <div class="feed-main">${capitalize(e.type)}${res ? ` · ${res}` : ''}<div class="sub">${player ? esc(player.name) : 'Unassigned'} · Set ${e.set}</div></div>
+      <span class="feed-dot ${isErr ? 'err' : 'stat'}">${isErr ? '!' : player ? esc(player.number) : '?'}</span>
+      <div class="feed-main">${esc(statLabel(e, false))}<div class="sub">${isErr ? 'Team error' : player ? esc(player.name) : 'Unassigned'} · Set ${e.set}</div></div>
+      <button class="feed-x" data-event="${esc(e.id)}" aria-label="Remove stat">&times;</button>
     </li>`;
   }).join('');
+
+  feed.querySelectorAll('[data-rally]').forEach(b => b.addEventListener('click', () => removeRallyById(b.dataset.rally)));
+  feed.querySelectorAll('[data-event]').forEach(b => b.addEventListener('click', () => removeEventById(b.dataset.event)));
 }
 
 // ---------- Lineup builder ----------
@@ -5172,6 +5328,138 @@ function initLineupDrag() {
   };
   view.addEventListener('pointerup', finish);
   view.addEventListener('pointercancel', finish);
+}
+
+// ---------- Fast Live helpers ----------
+function autoScoreOn() {
+  return appState.autoScore !== false;
+}
+
+function pointWinnerFor(tagType, result) {
+  return POINT_FOR[`${tagType}:${result}`] || POINT_FOR[tagType] || null;
+}
+
+function statLabel(e, withPlayer = true) {
+  if (TEAM_ERROR_TAGS.includes(e.type)) return TEAM_ERROR_LABELS[e.type];
+  const res = ((STAT_RESULTS[e.type] || []).find(x => x.value === e.result) || {}).label || e.result || '';
+  const player = appState.roster.find(p => p.id === e.playerId);
+  const who = withPlayer && player ? ` #${player.number} ${firstName(player.name)}` : '';
+  return `${capitalize(e.type)} ${res}${who}`.trim();
+}
+
+function outcomeButton(tag, r, playerId) {
+  const winner = autoScoreOn() ? pointWinnerFor(tag, r.value) : null;
+  const pt = winner ? `<span class="pt ${winner}">+1</span>` : '';
+  return `<button class="out-btn ${r.tone}" data-tag="${tag}" data-result="${r.value}" data-player="${esc(playerId)}">${r.label}${pt}</button>`;
+}
+
+function bindOutcomeButtons(root, after) {
+  root.querySelectorAll('.out-btn').forEach(b => b.addEventListener('click', () => {
+    if (after) after();
+    recordStat(b.dataset.tag, b.dataset.player, b.dataset.result);
+  }));
+}
+
+function openPlayerSheet(pos) {
+  const isLibero = pos === 'libero';
+  const id = isLibero ? appState.lineup.libero : appState.lineup.onCourt[pos];
+  const player = appState.roster.find(p => p.id === id);
+  if (!player) {
+    openSubstitution(pos);
+    return;
+  }
+  sheetState.pos = pos;
+  document.getElementById('toast').classList.remove('show');
+  const front = [1, 2, 3].includes(pos);
+  const serving = getServingTeam();
+  const canServe = pos === 0 && serving !== 'them';
+
+  const num = document.getElementById('psNum');
+  num.textContent = player.number;
+  num.classList.toggle('libero', isLibero);
+  document.getElementById('psName').textContent = player.name;
+  document.getElementById('psPos').textContent = isLibero ? 'Libero' : `P${pos + 1} · ${front ? 'front row' : 'back row'}${pos === 0 ? (serving === 'us' ? ' · serving' : ' · server spot') : ''}`;
+
+  const sections = [];
+  const section = (tag, icon, title) => sections.push(`
+    <div class="ps-section">
+      <div class="ps-label"><svg class="icon"><use href="#i-${icon}"/></svg>${title}</div>
+      <div class="ps-row">${STAT_RESULTS[tag].map(r => outcomeButton(tag, r, player.id)).join('')}</div>
+    </div>`);
+  if (canServe) section('serve', 'serve', 'Serve');
+  if (!isLibero) section('attack', 'attack', 'Attack');
+  if (front) section('block', 'block', 'Block');
+  section('dig', 'dig', 'Dig');
+
+  const body = document.getElementById('psBody');
+  body.innerHTML = sections.join('');
+  bindOutcomeButtons(body, () => closeModal('playerSheet'));
+  openModal('playerSheet');
+}
+
+function renderLiveExtras(serving) {
+  const libero = appState.roster.find(p => p.id === appState.lineup.libero);
+  const liberoEl = document.getElementById('liveLibero');
+  liberoEl.innerHTML = libero
+    ? `<button class="libero-pill" id="liveLiberoBtn"><span class="lb">${esc(libero.number)}</span>${esc(libero.name)}<span class="tag">LIBERO</span></button>`
+    : '';
+  if (libero) document.getElementById('liveLiberoBtn').addEventListener('click', () => openPlayerSheet('libero'));
+
+  const server = appState.roster.find(p => p.id === appState.lineup.onCourt[0]);
+  const row = document.getElementById('serveRow');
+  const show = server && serving !== 'them' && !appState.matchWinner;
+  row.classList.toggle('hidden', !show);
+  if (!show) { row.innerHTML = ''; return; }
+  row.innerHTML = `<span class="who"><svg class="icon"><use href="#i-ball"/></svg>#${esc(server.number)} serve</span>` +
+    STAT_RESULTS.serve.map(r => outcomeButton('serve', r, server.id)).join('');
+  bindOutcomeButtons(row);
+}
+
+async function removeRallyById(id) {
+  const idx = appState.rallies.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  const r = appState.rallies[idx];
+  const ok = await customConfirm('Remove this point?',
+    `${r.pointTo === 'us' ? teamName() : opponentName()} point (${r.scoreAfter.us}–${r.scoreAfter.them}) in set ${r.set}.`,
+    { confirmText: 'Remove point', danger: true });
+  if (!ok) return;
+  if (idx === appState.rallies.length - 1) {
+    undoLastRally();
+    return;
+  }
+  appState.rallies.splice(idx, 1);
+  appState.events = appState.events.filter(e => e.rallyId !== id);
+  saveState();
+  renderAll();
+  showToast('Point removed');
+}
+
+async function removeEventById(id) {
+  const e = appState.events.find(x => x.id === id);
+  if (!e) return;
+  const ok = await customConfirm('Remove this stat?', statLabel(e), { confirmText: 'Remove stat', danger: true });
+  if (!ok) return;
+  appState.events = appState.events.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('Stat removed');
+}
+
+// Keep the screen on while a match is in progress
+async function updateWakeLock() {
+  const want = appState.keepAwake !== false && !appState.matchWinner &&
+    appState.rallies.length > 0 && document.visibilityState === 'visible';
+  try {
+    if (want && !wakeLock && 'wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!want && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch (_) {
+    wakeLock = null;
+  }
 }
 
 window.addEventListener('DOMContentLoaded', init);

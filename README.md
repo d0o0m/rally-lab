@@ -7,7 +7,7 @@ Key Features
 Live Match Tracking
 
 Real-time Scoring: Track scores for both teams with large, easy-to-read displays
-Rally-by-Rally Logging: Record every point with customizable tags and notes
+Two-Tap Stats: Tap a player on the court, then the outcome. Kills, aces, stuffs and errors score the point automatically
 Set Management: Automatically tracks set winners and manages best-of-5 match formats
 Momentum Tracking: Visual indicators show scoring runs and momentum shifts
 Timeout Alerts: Automatic notifications when teams reach timeout thresholds
