@@ -1210,6 +1210,7 @@ body.is-dragging .bench-drop-hint { display: block; }
   border-radius: 12px;
   background: var(--warn-soft);
   border: 1px solid rgba(251,191,36,0.25);
+  border-left: 5px solid rgb(251,191,36);
 }
 .serve-row .who { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; color: #fde68a; white-space: nowrap; }
 .serve-row .who svg.icon { width: 16px; height: 16px; color: var(--warn); }
@@ -1242,9 +1243,9 @@ body.is-dragging .bench-drop-hint { display: block; }
 
 .live-errors { gap: 6px; grid-template-columns: 1fr !important; }
 .live-errors .muted { font-weight: 500; }
-.pass-row { display: block; background: rgba(74,168,255,0.1); border-color: rgba(74,168,255,0.3); }
-.pr-head { display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; font-size: 13px; color: #bfe0ff; }
-.pr-head svg.icon { width: 16px; height: 16px; color: var(--them); flex-shrink: 0; }
+.pass-row { display: block; background: rgba(34,211,238,0.08); border-color: rgba(34,211,238,0.35); border-left: 5px solid rgb(34,211,238); }
+.pr-head { display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; font-size: 13px; color: #a5f3fc; }
+.pr-head svg.icon { width: 16px; height: 16px; color: rgb(34,211,238); flex-shrink: 0; }
 .pr-head span { flex: 1; min-width: 0; }
 .pr-head .link-btn { font-size: 12px; white-space: nowrap; }
 .pr-head.armed { color: var(--us); }
@@ -1284,11 +1285,33 @@ body.is-dragging .bench-drop-hint { display: block; }
 .ps-who { flex: 1; min-width: 0; }
 .ps-name { font-size: 18px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ps-pos { font-size: 12px; color: var(--text-dim); font-weight: 600; }
-.ps-section { margin-bottom: 12px; }
-.ps-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
-.ps-label svg.icon { width: 14px; height: 14px; }
+.ps-section {
+  --sec: 148, 163, 184;
+  margin-bottom: 10px;
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+  background: rgba(var(--sec), 0.08);
+  border: 1px solid rgba(var(--sec), 0.3);
+  border-left: 5px solid rgb(var(--sec));
+}
+.sec-serve  { --sec: 251, 191, 36; }   /* amber */
+.sec-pass   { --sec: 34, 211, 238; }   /* cyan */
+.sec-attack { --sec: 244, 114, 182; }  /* pink */
+.sec-block  { --sec: 167, 139, 250; }  /* violet */
+.sec-dig    { --sec: 45, 212, 191; }   /* teal */
+.sec-err    { --sec: 251, 113, 133; }  /* red */
+.ps-label { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--sec, 148, 163, 184)); }
+.ps-label svg.icon { width: 18px; height: 18px; }
+.ps-split { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.ps-split .ps-section { margin-bottom: 10px; }
+.ps-row.one { grid-template-columns: 1fr; }
+.ps-row.two { grid-template-columns: 1fr 1fr; }
+.ps-row.one .out-btn, .ps-row.two .out-btn { height: 100%; }
+.out-btn.has-sub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.15; }
+.out-btn .ob-sub { font-size: 11px; font-weight: 600; color: var(--text-dim); }
 .ps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ps-row .out-btn { padding: 15px 6px; font-size: 15px; }
+.ps-row .out-btn { padding: 13px 6px; font-size: 15px; background: rgba(10, 14, 22, 0.55); }
+.ps-split .out-btn { padding: 11px 4px; font-size: 14px; }
 .ps-sub { margin-top: 4px; color: var(--text-muted); font-size: 14px; }
 
 .timeout-banner {
@@ -1318,7 +1341,7 @@ body.is-dragging .bench-drop-hint { display: block; }
 .feed-x:hover { background: var(--bad-soft); color: var(--bad); }
 
 .toast-action { margin-left: 4px; padding: 4px 10px; border-radius: 999px; border: none; background: rgba(255,255,255,.12); color: var(--us); font-weight: 800; font-size: 13px; }
-.toast.has-action { pointer-events: auto; }
+.toast.has-action.show { pointer-events: auto; }
 
 .switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; flex-shrink: 0; cursor: pointer; transition: background .2s; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
@@ -2112,7 +2135,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
             <p><strong>K-E-TA / Hit:</strong> Kills, attack errors, total attempts. Hitting percentage = (K − E) ÷ TA, shown like .250.</p>
             <p><strong>A-SE:</strong> Service aces and service errors.</p>
             <p><strong>Pass:</strong> Serve-receive average on the 3-point scale (3 perfect, 2 good, 1 poor, 0 error/aced), with the number of passes.</p>
-            <p><strong>Blk:</strong> Total blocks: solo blocks + ½ per block assist.</p>
+            <p><strong>Blk:</strong> Stuff blocks that win the point: solo blocks + ½ per block assist. A block touch that keeps the ball in play isn't counted as a block.</p>
             <p><strong>Ast:</strong> Assists: the set before a kill. Credited automatically to the setter you choose.</p>
             <p><strong>Err:</strong> All errors charged to the player: serve, attack, block, 0 passes, ball handling and net/line.</p>
             <p><strong>Unassigned:</strong> Events recorded without a player (still count toward team totals).</p>
@@ -2225,7 +2248,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
       <li><span class="pg-num bad">0</span><div><b>Error.</b> The serve is an ace or the pass is shanked: it hits the floor, goes out, or can't be kept in play. The other team gets the point.</div></li>
     </ul>
     <ul>
-      <li>Block assist asks who blocked with them; both players get an assist.</li>
+      <li><b>Block:</b> <b>Stuff</b> wins the point; it asks whether anyone blocked with them (two blockers = a block assist each). <b>Touch</b> means they got a hand on it and the ball stayed in play: no point. <b>Error</b> is a net or blocking fault.</li>
       <li>Open your setter's card and tap <b>Make setter</b>: every kill then credits them with an assist.</li>
       <li>Outcomes marked <b>+1</b> also score the point. Turn this off in Settings.</li>
       <li>Errors go to the player who made them. Use <b>Team error</b> only when you didn't see who.</li>
@@ -2994,7 +3017,7 @@ function newPlayerStats() {
     attacks: { k: 0, a: 0, e: 0, eff: 0 },
     pass: { att: 0, sum: 0, zero: 0, avg: null },
     digs: 0,
-    blocks: { solo: 0, assist: 0, err: 0, total: 0 },
+    blocks: { solo: 0, assist: 0, touch: 0, err: 0, total: 0 },
     assists: 0, bhe: 0, viol: 0, otherErr: 0,
     errors: 0, points: 0
   };
@@ -3115,7 +3138,8 @@ function computeAggregates() {
         break;
       case 'block':
         if (!res || res === 'solo' || res === 'stuff') { p.blocks.solo++; bump(r => { r.blocks += 1; }); }
-        else if (res === 'assist' || res === 'hands-on' || res === 'touch') { p.blocks.assist++; bump(r => { r.blocks += 0.5; }); }
+        else if (res === 'assist') { p.blocks.assist++; bump(r => { r.blocks += 0.5; }); }
+        else if (res === 'touch' || res === 'hands-on') p.blocks.touch++;   // hand on the ball, still in play: not a block
         else if (res === 'error') p.blocks.err++;
         break;
       case 'set':
@@ -3383,7 +3407,7 @@ function renderTeamStats() {
     tile('Aces', t.serves.ace, `${t.serves.att} serves · ${t.serves.err} errors`),
     tile('Pass avg', passAvg === null ? '—' : passAvg.toFixed(2), `${passAtt} passes · ${t.pass.zero + te.receiveError} aced`, passAvg === null ? null : passAvg / 3 * 100),
     tile('Digs', t.digs),
-    tile('Blocks', fmtHalf(t.blocks.total), `${t.blocks.solo} solo · ${t.blocks.assist} assists`),
+    tile('Blocks', fmtHalf(t.blocks.total), `${t.blocks.solo} solo · ${t.blocks.assist} assists · ${t.blocks.touch} touches`),
     tile('Assists', t.assists, appState.setterId ? `setter ${playerTag(appState.setterId)}` : 'pick a setter on Live')
   ].join('');
 
@@ -4161,6 +4185,7 @@ function closeModal(modalId) {
 }
 
 function openModal(modalId) {
+  document.getElementById('toast').classList.remove('show');
   document.getElementById(modalId).classList.add('active');
 }
 
@@ -4298,6 +4323,7 @@ function exportCSV() {
   csv += `Reception Errors,${tt.pass.zero + te.receiveError}\n`;
   csv += `Digs,${tt.digs}\n`;
   csv += `Block Solos,${tt.blocks.solo}\n`;
+  csv += `Block Touches (still in play),${tt.blocks.touch}\n`;
   csv += `Block Assists,${tt.blocks.assist}\n`;
   csv += `Total Blocks,${fmtHalf(tt.blocks.total)}\n`;
   csv += `Block Errors,${tt.blocks.err}\n`;
@@ -4357,7 +4383,7 @@ function exportCSV() {
   csv += 'SA / SE,"Service aces and service errors"\n';
   csv += 'Pass Avg,"Serve-receive average on a 3-point scale: 3 perfect, 2 good, 1 poor, 0 reception error"\n';
   csv += 'RE,"Reception errors (0 passes)"\n';
-  csv += 'BS / BA / Blk,"Block solos, block assists, total blocks (BS + 0.5 x BA)"\n';
+  csv += 'BS / BA / Blk,"Stuff blocks that win the point: solos, assists (two blockers), total blocks (BS + 0.5 x BA). Touches that keep the ball in play are not blocks."\n';
   csv += 'BE,"Block errors (net or blocking violations while blocking)"\n';
   csv += 'BHE,"Ball-handling errors: double contact, lift or carry"\n';
   csv += 'Net/Line,"Net touches, centre-line and over-the-net violations"\n';
@@ -4917,17 +4943,16 @@ const TEAM_ERROR_LABELS = {
 const STAT_RESULTS = {
   serve: [{ value: 'ace', label: 'Ace', tone: 'good' }, { value: 'in', label: 'In', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
   pass: [{ value: '3', label: '3', word: 'Perfect', tone: 'good' }, { value: '2', label: '2', word: 'Good', tone: 'neutral' }, { value: '1', label: '1', word: 'Poor', tone: 'neutral' }, { value: '0', label: '0', word: 'Error', tone: 'bad' }],
-  attack: [{ value: 'kill', label: 'Kill', tone: 'good' }, { value: 'attempt', label: 'Attempt', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
-  block: [{ value: 'solo', label: 'Solo', tone: 'good' }, { value: 'assist', label: 'Assist', tone: 'good' }, { value: 'error', label: 'Error', tone: 'bad' }],
+  attack: [{ value: 'kill', label: 'Kill', tone: 'good' }, { value: 'attempt', label: 'Attempt', sub: 'still in play', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
+  block: [{ value: 'stuff', label: 'Stuff', tone: 'good' }, { value: 'touch', label: 'Touch', sub: 'still in play', tone: 'neutral' }, { value: 'error', label: 'Error', tone: 'bad' }],
   dig: [{ value: 'dig', label: 'Dig', tone: 'good' }]
 };
-const DEFENSE_BUTTONS = [
-  { tag: 'dig', value: 'dig', label: 'Dig', tone: 'good' },
-  { tag: 'bhe', value: '', label: 'Ball handling', tone: 'bad' },
-  { tag: 'violation', value: '', label: 'Net / line', tone: 'bad' }
+const ERROR_BUTTONS = [
+  { tag: 'bhe', value: '', label: 'Handling', sub: 'double / lift', tone: 'bad' },
+  { tag: 'violation', value: '', label: 'Net / line', sub: 'touch / cross', tone: 'bad' }
 ];
 const SIMPLE_LABELS = { bhe: 'Ball-handling error', violation: 'Net/line violation', set: 'Assist', ue: 'Error' };
-const LEGACY_RESULT_LABELS = { stuff: 'Solo', 'hands-on': 'Assist', touch: 'Assist', miss: 'Miss', success: '', 'no-success': '(missed)' };
+const LEGACY_RESULT_LABELS = { solo: 'Stuff (solo)', assist: 'Stuff (assist)', 'hands-on': 'Touch', miss: 'Miss', success: '', 'no-success': '(missed)' };
 
 const sheetState = { pos: null, playerId: null };
 let passArm = null;   // pass grade waiting for a passer tap
@@ -5437,8 +5462,9 @@ function toggleSetter() {
 function outcomeButton(tag, r, playerId) {
   const winner = autoScoreOn() ? pointWinnerFor(tag, r.value) : null;
   const pt = winner ? `<span class="pt ${winner}">+1</span>` : '';
-  const text = r.word ? `<span class="ob-num">${r.label}${pt}</span><span class="ob-word">${r.word}</span>` : `${r.label}${pt}`;
-  return `<button class="out-btn ${r.tone}${r.word ? ' stacked' : ''}" data-tag="${tag}" data-result="${r.value}" data-player="${esc(playerId)}">${text}</button>`;
+  const text = r.word ? `<span class="ob-num">${r.label}${pt}</span><span class="ob-word">${r.word}</span>`
+    : r.sub ? `<span>${r.label}${pt}</span><span class="ob-sub">${r.sub}</span>` : `${r.label}${pt}`;
+  return `<button class="out-btn ${r.tone}${r.word ? ' stacked' : ''}${r.sub ? ' has-sub' : ''}" data-tag="${tag}" data-result="${r.value}" data-player="${esc(playerId)}">${text}</button>`;
 }
 
 function bindOutcomeButtons(root, after) {
@@ -5479,26 +5505,27 @@ function openPlayerSheet(pos) {
   document.querySelector('.ps-actions').classList.remove('hidden');
 
   const sections = [];
-  const section = (icon, title, buttons, hint = '') => sections.push(`
-    <div class="ps-section">
+  const sectionHtml = (kind, icon, title, buttons, hint = '') => `
+    <div class="ps-section sec-${kind}">
       <div class="ps-label"><svg class="icon"><use href="#i-${icon}"/></svg>${title}${hint ? `<span class="ps-hint">${hint}</span>` : ''}</div>
-      <div class="ps-row${buttons.length === 4 ? ' four' : ''}">${buttons.join('')}</div>
-    </div>`);
+      <div class="ps-row${buttons.length === 4 ? ' four' : buttons.length === 2 ? ' two' : buttons.length === 1 ? ' one' : ''}">${buttons.join('')}</div>
+    </div>`;
+  const section = (...args) => sections.push(sectionHtml(...args));
   const std = tag => STAT_RESULTS[tag].map(r => outcomeButton(tag, r, player.id));
-  const passSection = () => section('dig', 'Pass', std('pass'), '<button class="link-btn pg-open" type="button">What do these mean?</button>');
+  const passSection = () => section('pass', 'dig', 'Pass', std('pass'), '<button class="link-btn pg-open" type="button">What do these mean?</button>');
 
   if (serving === 'them') passSection();
-  if (canServe) section('serve', 'Serve', std('serve'));
-  if (!isLibero) section('attack', 'Attack', std('attack'));
-  if (front) section('block', 'Block', std('block'));
+  if (canServe) section('serve', 'serve', 'Serve', std('serve'));
+  if (!isLibero) section('attack', 'attack', 'Attack', std('attack'));
+  if (front) section('block', 'block', 'Block', std('block'));
   if (serving !== 'them') passSection();
-  section('flag', 'Defense &amp; errors', DEFENSE_BUTTONS.map(b => outcomeButton(b.tag, b, player.id)));
+  sections.push(`<div class="ps-split">${sectionHtml('dig', 'dig', 'Dig', std('dig'))}${sectionHtml('err', 'flag', 'Errors', ERROR_BUTTONS.map(b => outcomeButton(b.tag, b, player.id)))}</div>`);
 
   const body = document.getElementById('psBody');
   body.innerHTML = sections.join('');
   body.querySelectorAll('.pg-open').forEach(b => b.addEventListener('click', () => openModal('passGuideModal')));
   body.querySelectorAll('.out-btn').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.tag === 'block' && b.dataset.result === 'assist') {
+    if (b.dataset.tag === 'block' && b.dataset.result === 'stuff') {
       showBlockPartner(player, pos);
       return;
     }
@@ -5514,12 +5541,17 @@ function showBlockPartner(player, pos) {
     .filter(Boolean);
   document.querySelector('.ps-actions').classList.add('hidden');
   const body = document.getElementById('psBody');
+  if (!partners.length) {
+    closeModal('playerSheet');
+    recordStat('block', player.id, 'solo');
+    return;
+  }
   body.innerHTML = `
-    <div class="ps-section">
-      <div class="ps-label"><svg class="icon"><use href="#i-block"/></svg>Who blocked with ${esc(firstName(player.name))}?</div>
+    <div class="ps-section sec-block">
+      <div class="ps-label"><svg class="icon"><use href="#i-block"/></svg>Stuff block: did anyone block with ${esc(firstName(player.name))}?</div>
       <div class="ps-row partners">
-        ${partners.map(p => `<button class="out-btn good" data-partner="${esc(p.id)}">#${esc(p.number)} ${esc(p.name)}<span class="pt us">+1</span></button>`).join('')}
-        <button class="out-btn" data-partner="">Nobody: count it as a solo block</button>
+        <button class="out-btn good" data-partner="">No, ${esc(firstName(player.name))} alone (solo block)<span class="pt us">+1</span></button>
+        ${partners.map(p => `<button class="out-btn good" data-partner="${esc(p.id)}">With #${esc(p.number)} ${esc(firstName(p.name))} (block assist each)<span class="pt us">+1</span></button>`).join('')}
       </div>
     </div>`;
   body.querySelectorAll('[data-partner]').forEach(b => b.addEventListener('click', () => {
