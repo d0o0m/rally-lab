@@ -8,7 +8,7 @@ Live Match Tracking
 
 Real-time Scoring: Track scores for both teams with large, easy-to-read displays
 Two-Tap Stats: Tap a player on the court, then the outcome. Kills, aces, blocks, errors and 0 passes score the point automatically
-Set Management: Automatically tracks set winners and manages best-of-5 match formats
+Set Management: Best-of-3 matches (sets 1–2 to 25, deciding set to 15, win by 2); set winners tracked automatically
 Momentum Tracking: Visual indicators show scoring runs and momentum shifts
 Timeout Alerts: Automatic notifications when teams reach timeout thresholds
 
