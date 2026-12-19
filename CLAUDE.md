@@ -17,6 +17,10 @@ starts in January.
   `hands-on`, `success`, `receive-error`, `dt-error`, `net-touch`,
   `net-error`) still count in the stats.
 - Best of 3: sets 1–2 to 25, set 3 to 15, win by 2.
+- **Player names: first name + last initial** (e.g. "Maya R."), because
+  anyone with the app can see the roster and stats. The roster editor
+  shortens full names automatically ("Maya Rodriguez" → "Maya R."), and
+  moving the existing phone roster to the cloud does the same.
 
 ## Cloud backend (Supabase, approved plan, built in phases)
 1. Database: `supabase/schema.sql`, tests in `supabase/tests/`, owner's
