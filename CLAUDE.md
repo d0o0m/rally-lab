@@ -40,6 +40,15 @@ starts in January.
    setter), matches saved on the phone first then uploaded with `save_match`
    (version numbers only go up), live read-only viewing, "Counts toward
    season" switch.
+   **3a shipped:** `+ New match` opens the setup (`newMatch` → `renderSetup`
+   → `setupNext` → `startNewMatch`); `meta` holds `eventName`, `matchDate`,
+   `countsForSeason`, `present`. `saveState()` bumps `meta.version` for any
+   match with play (never sample data); `meta.cloudId` belongs to
+   `meta.matchId` (`ensureCloudIdentity`). The organizer's phone uploads the
+   current match and pending Saved matches with `flushUploads()` (2 s after a
+   change, on `online`, after sign-in, retry every 30 s); `uploadedVersion`
+   marks what the cloud has. Status in the top bar (`#syncPill`).
+   3b (to do): live read-only viewing for parents.
 4. Season stats tab and past matches; season CSV.
 5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
    cron-job.org) like SK Bite Advisor.
