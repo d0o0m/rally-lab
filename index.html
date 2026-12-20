@@ -1575,6 +1575,14 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .sh-calc b { color: var(--us); }
 .pc-tip { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 10px; }
 
+/* ---------- Match report ---------- */
+.report-preview { display: grid; place-items: center; min-height: 200px; margin-bottom: 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.report-preview img { display: block; width: 100%; height: auto; }
+.report-preview .empty-state { padding: 40px 0; }
+.report-actions { display: grid; gap: 8px; }
+.report-note { font-size: 12px; color: var(--text-dim); text-align: center; margin: 10px 0 0; }
+.view-head .btn { flex: none; }
+
 /* ---------- Match setup ---------- */
 .setup-dots { display: flex; gap: 6px; margin: -4px 0 14px; }
 .setup-dots span { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-3); }
@@ -2089,6 +2097,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
     <section class="view" id="view-stats" aria-label="Stats">
       <div class="view-head">
         <div><h1 class="view-title">Stats</h1><div class="view-sub" id="statsSub">Live numbers for this match.</div></div>
+        <button class="btn btn-sm" id="statsReportBtn"><svg class="icon"><use href="#i-share"/></svg>Share report</button>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="team">Team</button>
@@ -2494,6 +2503,21 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<div id="reportModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Match report</h2>
+      <button class="close-btn" id="closeReport" aria-label="Close">&times;</button>
+    </div>
+    <div class="report-preview" id="reportPreview"><p class="empty-state">Preparing…</p></div>
+    <div class="report-actions">
+      <button class="btn btn-primary btn-block" id="shareImageBtn" disabled><svg class="icon"><use href="#i-share"/></svg>Share summary image</button>
+      <button class="btn btn-block" id="reportCsvBtn"><svg class="icon"><use href="#i-download"/></svg>Spreadsheet (CSV)</button>
+    </div>
+    <p class="report-note">Opens your phone's share sheet: Mail, Messages, WhatsApp, Photos and more.</p>
+  </div>
+</div>
+
 <div id="statHelpModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -2604,6 +2628,10 @@ function setupEventListeners() {
   on('psSetter', toggleSetter);
   on('closePassGuide', () => closeModal('passGuideModal'));
   on('closeStatHelp', () => closeModal('statHelpModal'));
+  on('statsReportBtn', () => openReport(null));
+  on('closeReport', () => closeModal('reportModal'));
+  on('shareImageBtn', () => report.file && shareFile(report.file, report.title));
+  on('reportCsvBtn', () => { closeModal('reportModal'); exportCSV(); });
   on('closeStatHelp2', () => closeModal('statHelpModal'));
   document.getElementById('playerCards').addEventListener('click', e => {
     const el = e.target.closest('[data-stat]');
@@ -3885,9 +3913,15 @@ function renderSavedMatches() {
     const score = setScoreLine(m);
     return `<div class="saved-match">
       <div class="sm-text"><b>${esc(l.opponent)}</b><div class="sm-sub">${esc(l.date)}${score ? ' · ' + score : ''} · ${(m.rallies || []).length} rallies</div></div>
+      <button class="btn btn-sm" data-report-match="${esc(m.matchId)}">Report</button>
       <button class="btn btn-sm" data-remove-match="${esc(m.matchId)}">Remove</button>
     </div>`;
   }).join('') : '<p class="empty-state">No saved matches yet. Finished matches appear here when you start a new one.</p>';
+  el.querySelectorAll('[data-report-match]').forEach(b => b.addEventListener('click', () => {
+    const m = list.find(x => x.matchId === b.dataset.reportMatch);
+    closeModal('savedMatchesModal');
+    openReport(m);
+  }));
   el.querySelectorAll('[data-remove-match]').forEach(b => b.addEventListener('click', async () => {
     const m = list.find(x => x.matchId === b.dataset.removeMatch);
     closeModal('savedMatchesModal');
@@ -3953,8 +3987,8 @@ function drawMomentumChart(canvas, rallies, setNum) {
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const c = {
+  ctx.clearRect(0, 0, W, H);
+  paintMomentum(ctx, rallies, { x: 0, y: 0, w: W, h: H }, {
     grid: 'rgba(255,255,255,0.07)',
     zero: 'rgba(255,255,255,0.22)',
     rot: 'rgba(255,255,255,0.12)',
@@ -3962,7 +3996,17 @@ function drawMomentumChart(canvas, rallies, setNum) {
     us: cssVar('--us'),
     them: cssVar('--them'),
     font: cssVar('--font-ui')
-  };
+  });
+}
+
+// Draws one set's running point difference into a box of any canvas
+// (the Stats screen, the summary image and the PDF pages all use it).
+function paintMomentum(ctx, rallies, box, c, opt = {}) {
+  if (!rallies.length) return;
+  const fs = opt.fontPx || 11;
+  const W = box.w, H = box.h;
+  ctx.save();
+  ctx.translate(box.x, box.y);
 
   // Running point differential (+ = us ahead)
   const data = [{ x: 0, y: 0 }];
@@ -3978,7 +4022,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
     }
   });
 
-  const pad = { l: 34, r: 12, t: 22, b: 22 };
+  const pad = { l: fs * 3.1, r: 12, t: opt.rotLabels === false ? fs : fs * 2, b: opt.xLabel === false ? fs * 0.8 : fs * 2 };
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   const maxY = Math.max(3, ...data.map(d => Math.abs(d.y)));
@@ -3987,8 +4031,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
   const Y = (y) => pad.t + gh / 2 - (y / maxY) * (gh / 2);
   const zeroY = Y(0);
 
-  ctx.clearRect(0, 0, W, H);
-  ctx.font = `600 11px ${c.font}`;
+  ctx.font = `600 ${fs}px ${c.font}`;
 
   // Grid + axis labels
   ctx.textAlign = 'right';
@@ -4017,6 +4060,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
     ctx.lineTo(x, H - pad.b);
     ctx.stroke();
     ctx.setLineDash([]);
+    if (opt.rotLabels === false) return;
     ctx.fillStyle = c.label;
     ctx.fillText(`R${ch.rotation + 1}`, x, pad.t - 8);
   });
@@ -4043,7 +4087,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
   lineGrad.addColorStop(Math.min(1, z + 0.001), c.them);
   lineGrad.addColorStop(1, c.them);
   ctx.strokeStyle = lineGrad;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = opt.lineWidth || 2.5;
   ctx.lineJoin = 'round';
   ctx.beginPath();
   data.forEach((d, i) => (i ? ctx.lineTo(X(d.x), Y(d.y)) : ctx.moveTo(X(d.x), Y(d.y))));
@@ -4053,12 +4097,15 @@ function drawMomentumChart(canvas, rallies, setNum) {
   const last = data[data.length - 1];
   ctx.fillStyle = last.y >= 0 ? c.us : c.them;
   ctx.beginPath();
-  ctx.arc(X(last.x), Y(last.y), 4, 0, Math.PI * 2);
+  ctx.arc(X(last.x), Y(last.y), (opt.lineWidth || 2.5) * 1.6, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = c.label;
-  ctx.textAlign = 'center';
-  ctx.fillText('Rallies →', pad.l + gw / 2, H - 4);
+  if (opt.xLabel !== false) {
+    ctx.fillStyle = c.label;
+    ctx.textAlign = 'center';
+    ctx.fillText('Rallies →', pad.l + gw / 2, H - 4);
+  }
+  ctx.restore();
 }
 
 function openRallyHistory() {
@@ -5814,6 +5861,309 @@ function renderSync() {
   else { cls = 'wait'; text = upload.offline || !navigator.onLine ? `Waiting for signal${n > 1 ? ` (${n} matches)` : ''}` : 'Saved on phone'; }
   pill.classList.add(cls);
   pill.textContent = text;
+}
+
+/* ---------- Match report: summary image (the PDF pages reuse these painters) ---------- */
+const report = { view: null, file: null, url: null, title: '' };
+
+function reportTheme(kind) {
+  const base = kind === 'light'
+    ? { bg: '#ffffff', card: '#f3f5f9', card2: '#e9edf3', border: 'rgba(15,23,42,0.10)', text: '#0f172a', muted: '#475569', dim: '#64748b', grid: 'rgba(15,23,42,0.08)', zero: 'rgba(15,23,42,0.30)', rot: 'rgba(15,23,42,0.14)' }
+    : { bg: '#0a0d13', card: '#141923', card2: '#1b2130', border: 'rgba(255,255,255,0.08)', text: '#eef1f6', muted: '#9aa4b5', dim: '#667085', grid: 'rgba(255,255,255,0.07)', zero: 'rgba(255,255,255,0.22)', rot: 'rgba(255,255,255,0.12)' };
+  return { ...base, kind, us: cssVar('--us') || '#ff8a2b', them: cssVar('--them') || '#4aa8ff', ui: cssVar('--font-ui'), display: cssVar('--font-display') };
+}
+
+async function reportFontsReady() {
+  try {
+    await Promise.all(['800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"', '500 20px Inter', '600 20px Inter', '700 20px Inter', '800 20px Inter']
+      .map(f => document.fonts.load(f)));
+  } catch (e) { /* no signal: system fonts are fine */ }
+}
+
+let reportLogo = null;
+function loadReportLogo() {
+  if (reportLogo) return Promise.resolve(reportLogo);
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { reportLogo = img; res(img); };
+    img.onerror = () => res(null);
+    img.src = 'img/icon.svg?v=2';
+  });
+}
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// Shortens text with … until it fits.
+function fitStr(ctx, text, maxW) {
+  text = String(text);
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+  return text + '…';
+}
+
+function reportDate(view, long = true) {
+  const d = new Date((view.matchDate || localDate(view.createdAt)) + 'T12:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString(undefined, long ? { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
+}
+
+function reportNames(view) {
+  return { us: view.teamName && view.teamName !== 'Our Team' ? view.teamName : TEAM_NAME, them: view.opponent || 'Opponent' };
+}
+
+// Score of every set played, with who won it (if it's finished).
+function reportSets(view) {
+  const max = Math.max(0, ...(view.rallies || []).map(r => r.set));
+  const out = [];
+  for (let n = 1; n <= max; n++) {
+    const rs = view.rallies.filter(r => r.set === n);
+    const done = (view.sets || []).find(x => x.set === n);
+    out.push({ set: n, us: rs.filter(r => r.pointTo === 'us').length, them: rs.filter(r => r.pointTo === 'them').length, winner: done ? done.winner : null, rallies: rs });
+  }
+  return out;
+}
+
+function reportTeam(view) {
+  const agg = computeAggregates(view);
+  const t = teamTotals(agg);
+  const te = agg.teamErrors;
+  const passAtt = t.pass.att + te.receiveError;
+  const teamErr = te.team + te.receiveError + te.dtError + te.netTouch + te.netError;
+  return {
+    agg, t, te,
+    pointsUs: view.rallies.filter(r => r.pointTo === 'us').length,
+    hit: t.attacks.a ? (t.attacks.k - t.attacks.e) / t.attacks.a : null,
+    passAvg: passAtt ? t.pass.sum / passAtt : null,
+    errors: t.errors + teamErr
+  };
+}
+
+function reportLeaders(view, agg) {
+  const ps = (view.roster || []).map(p => ({ p, s: agg.perPlayer[p.id] })).filter(x => x.s);
+  const cats = [
+    ['Points', s => s.points, fmtHalf],
+    ['Kills', s => s.attacks.k, v => v],
+    ['Hitting', s => (s.attacks.a >= 5 ? (s.attacks.k - s.attacks.e) / s.attacks.a : null), hitStr],
+    ['Aces', s => s.serves.ace, v => v],
+    ['Blocks', s => s.blocks.total, fmtHalf],
+    ['Digs', s => s.digs, v => v],
+    ['Assists', s => s.assists, v => v],
+    ['Pass avg', s => (s.pass.att >= 3 ? s.pass.avg : null), v => v.toFixed(2)]
+  ];
+  return cats.map(([label, fn, fmt]) => {
+    let best = null, who = [];
+    ps.forEach(x => {
+      const v = fn(x.s);
+      if (v === null || v === undefined || v <= 0) return;
+      if (best === null || v > best + 1e-9) { best = v; who = [x.p]; }
+      else if (Math.abs(v - best) < 1e-9) who.push(x.p);
+    });
+    return best === null ? null : { label, value: String(fmt(best)), who };
+  }).filter(Boolean);
+}
+
+function whoText(who) {
+  const first = `#${who[0].number} ${who[0].name}`;
+  if (who.length === 1) return first;
+  const short = x => `#${x.number} ${firstName(x.name)}`;
+  return who.length === 2 ? `${short(who[0])} · ${short(who[1])}` : `${short(who[0])} +${who.length - 1}`;
+}
+
+// The summary, drawn in a 1080 × 1350 space (the caller can scale it).
+function paintSummary(ctx, view, T, logo) {
+  const W = 1080, H = 1350, M = 60;
+  const names = reportNames(view);
+  const team = reportTeam(view);
+  const sets = reportSets(view);
+  const ui = (w, px) => `${w} ${px}px ${T.ui}`;
+  const disp = (w, px) => `${w} ${px}px ${T.display}`;
+
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, H);
+  if (T.kind === 'dark') {
+    const g = ctx.createRadialGradient(W * 0.15, 0, 0, W * 0.15, 0, 700);
+    g.addColorStop(0, hexToRgba(T.us, 0.16)); g.addColorStop(1, hexToRgba(T.us, 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 700);
+  }
+
+  // Header
+  if (logo) ctx.drawImage(logo, M, 52, 60, 60);
+  ctx.fillStyle = T.text; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = disp(800, 34); ctx.fillText('RALLY LAB', M + (logo ? 76 : 0), 94);
+  ctx.textAlign = 'right';
+  ctx.font = ui(600, 24); ctx.fillStyle = T.muted; ctx.fillText(reportDate(view), W - M, 80);
+  ctx.font = ui(500, 21); ctx.fillStyle = T.dim;
+  const sub = [view.eventName, view.countsForSeason === false ? 'Scrimmage' : ''].filter(Boolean).join(' · ');
+  if (sub) ctx.fillText(fitStr(ctx, sub, 520), W - M, 110);
+
+  // Title
+  ctx.textAlign = 'left';
+  let size = 88;
+  const title = `${names.us} vs ${names.them}`;
+  do { ctx.font = disp(800, size); size -= 4; } while (ctx.measureText(title).width > W - 2 * M && size > 44);
+  ctx.fillStyle = T.text;
+  ctx.fillText(fitStr(ctx, title, W - 2 * M), M, 222);
+
+  // Result + set scores
+  const usSets = (view.sets || []).filter(x => x.winner === 'us').length;
+  const themSets = (view.sets || []).filter(x => x.winner === 'them').length;
+  const won = view.matchWinner === 'us', lost = view.matchWinner === 'them';
+  const label = won ? `WIN ${usSets}–${themSets}` : lost ? `LOSS ${usSets}–${themSets}` : `IN PROGRESS ${usSets}–${themSets}`;
+  ctx.font = disp(800, 38);
+  const bw = ctx.measureText(label).width + 44;
+  rr(ctx, M, 252, bw, 62, 31);
+  ctx.fillStyle = won ? T.us : lost ? T.them : T.card2; ctx.fill();
+  ctx.fillStyle = won || lost ? '#0b0f17' : T.text;
+  ctx.fillText(label, M + 22, 296);
+  let x = M + bw + 16;
+  sets.forEach(st => {
+    const txt = `S${st.set}  ${st.us}–${st.them}`;
+    ctx.font = disp(700, 32);
+    const w = ctx.measureText(txt).width + 32;
+    if (x + w > W - M) return;
+    rr(ctx, x, 256, w, 54, 27);
+    ctx.fillStyle = T.card; ctx.fill();
+    ctx.strokeStyle = st.winner === 'us' ? T.us : st.winner === 'them' ? T.them : T.border; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = st.winner === 'us' ? T.us : st.winner === 'them' ? T.them : T.muted;
+    ctx.fillText(txt, x + 16, 294);
+    x += w + 10;
+  });
+
+  // Momentum
+  const my = 344, mh = 330;
+  rr(ctx, M, my, W - 2 * M, mh, 26); ctx.fillStyle = T.card; ctx.fill();
+  ctx.font = ui(700, 19); ctx.fillStyle = T.dim; ctx.textAlign = 'left';
+  ctx.fillText('MOMENTUM', M + 28, my + 42);
+  ctx.textAlign = 'right'; ctx.font = ui(600, 19);
+  const themW = ctx.measureText(names.them).width;
+  ctx.fillStyle = T.muted; ctx.fillText(names.them, W - M - 28, my + 42);
+  ctx.fillStyle = T.them; ctx.beginPath(); ctx.arc(W - M - 40 - themW, my + 35, 7, 0, 7); ctx.fill();
+  const usX = W - M - 64 - themW;
+  ctx.fillStyle = T.muted; ctx.fillText(names.us, usX, my + 42);
+  ctx.fillStyle = T.us; ctx.beginPath(); ctx.arc(usX - ctx.measureText(names.us).width - 14, my + 35, 7, 0, 7); ctx.fill();
+  const shown = sets.filter(st => st.rallies.length);
+  if (!shown.length) {
+    ctx.textAlign = 'center'; ctx.font = ui(500, 24); ctx.fillStyle = T.dim;
+    ctx.fillText('No rallies scored yet', W / 2, my + mh / 2 + 10);
+  } else {
+    const gx = M + 24, gw = W - 2 * M - 48, gap = 18;
+    const pw = (gw - gap * (shown.length - 1)) / shown.length;
+    shown.forEach((st, i) => {
+      const px = gx + i * (pw + gap);
+      ctx.textAlign = 'left'; ctx.font = ui(700, 18); ctx.fillStyle = T.muted;
+      ctx.fillText(`SET ${st.set} · ${st.us}–${st.them}`, px + 8, my + 84);
+      paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - 116 },
+        { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
+        { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4 });
+    });
+  }
+
+  // Team numbers
+  const t = team.t;
+  const tiles = [
+    ['POINTS WON', `${team.pointsUs}`],
+    ['KILLS', `${t.attacks.k}`],
+    ['HITTING', team.hit === null ? '—' : hitStr(team.hit)],
+    ['ACES', `${t.serves.ace}`],
+    ['PASS AVG', team.passAvg === null ? '—' : team.passAvg.toFixed(2)],
+    ['BLOCKS', fmtHalf(t.blocks.total)],
+    ['DIGS', `${t.digs}`],
+    ['ERRORS', `${team.errors}`]
+  ];
+  const ty = 702, tw = (W - 2 * M - 3 * 16) / 4, th = 118;
+  tiles.forEach(([lab, val], i) => {
+    const tx = M + (i % 4) * (tw + 16), y = ty + Math.floor(i / 4) * (th + 16);
+    rr(ctx, tx, y, tw, th, 20); ctx.fillStyle = T.card; ctx.fill();
+    ctx.textAlign = 'left'; ctx.font = ui(700, 17); ctx.fillStyle = T.dim; ctx.fillText(lab, tx + 22, y + 36);
+    ctx.font = disp(800, 56); ctx.fillStyle = lab === 'ERRORS' ? T.text : T.text; ctx.fillText(val, tx + 22, y + 98);
+  });
+
+  // Leaders
+  const leaders = reportLeaders(view, team.agg);
+  const ly = 990;
+  ctx.textAlign = 'left'; ctx.font = ui(700, 19); ctx.fillStyle = T.dim;
+  ctx.fillText('LEADERS', M, ly + 4);
+  if (!leaders.length) {
+    ctx.font = ui(500, 22); ctx.fillText('Player stats appear once you log them on Live.', M, ly + 60);
+  }
+  const cw = (W - 2 * M - 16) / 2, rh = 60;
+  leaders.slice(0, 8).forEach((l, i) => {
+    const cx = M + (i % 2) * (cw + 16), y = ly + 22 + Math.floor(i / 2) * (rh + 10);
+    rr(ctx, cx, y, cw, rh, 16); ctx.fillStyle = T.card; ctx.fill();
+    ctx.font = ui(600, 19); ctx.fillStyle = T.muted; ctx.fillText(l.label, cx + 20, y + 38);
+    ctx.font = disp(800, 34); ctx.fillStyle = T.us; ctx.fillText(l.value, cx + 128, y + 42);
+    ctx.font = ui(600, 21); ctx.fillStyle = T.text;
+    ctx.fillText(fitStr(ctx, whoText(l.who), cw - 236), cx + 216, y + 39);
+  });
+
+  // Footer
+  ctx.textAlign = 'center'; ctx.font = ui(500, 18); ctx.fillStyle = T.dim;
+  ctx.fillText(`Made with Rally Lab · ${appLink().replace(/^https?:\/\//, '').replace(/index\.html$/, '')}`, W / 2, H - 34);
+}
+
+function reportFileName(view, ext) {
+  const safe = s => String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const names = reportNames(view);
+  return `${safe(names.us)}-vs-${safe(names.them)}-${view.matchDate || localDate(view.createdAt)}.${ext}`;
+}
+
+async function renderSummaryFile(view) {
+  await reportFontsReady();
+  const logo = await loadReportLogo();
+  const cv = document.createElement('canvas');
+  cv.width = 1080; cv.height = 1350;
+  paintSummary(cv.getContext('2d'), view, reportTheme('dark'), logo);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  return new File([blob], reportFileName(view, 'png'), { type: 'image/png' });
+}
+
+// Draws the report as soon as the sheet opens, so Share can open the
+// phone's share sheet straight from the tap (iPhones insist on that).
+async function openReport(src) {
+  const view = src || matchSnapshot(appState);
+  if (!view.rallies || !view.rallies.length) { showToast('Score some rallies first, then share the report', 'bad'); return; }
+  const names = reportNames(view);
+  report.view = view;
+  report.file = null;
+  report.title = `${names.us} vs ${names.them}`;
+  if (report.url) URL.revokeObjectURL(report.url);
+  report.url = null;
+  document.getElementById('reportPreview').innerHTML = '<p class="empty-state">Preparing…</p>';
+  document.getElementById('shareImageBtn').disabled = true;
+  document.getElementById('reportCsvBtn').style.display = src ? 'none' : '';
+  openModal('reportModal');
+  try {
+    const file = await renderSummaryFile(view);
+    if (report.view !== view) return;
+    report.file = file;
+    report.url = URL.createObjectURL(file);
+    document.getElementById('reportPreview').innerHTML = `<img src="${report.url}" alt="Match summary image">`;
+    document.getElementById('shareImageBtn').disabled = false;
+  } catch (e) {
+    console.error(e);
+    document.getElementById('reportPreview').innerHTML = '<p class="empty-state">Couldn\'t make the image on this device.</p>';
+  }
+}
+
+async function shareFile(file, title) {
+  if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  showToast(`Saved ${file.name}`);
 }
 
 /* ---------- Stat help: tap a number for what it means ---------- */
