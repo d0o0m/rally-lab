@@ -58,6 +58,19 @@ matches (signed out). **Only the organizer writes** (matches, roster,
 seasons, deletes), and only through the database functions; the tables have
 no direct write grants. Other phones can score locally but never upload.
 
+## Match reports
+- **Summary image:** `openReport(src)` from Stats ("Share report")
+  or a Saved matches row. `paintSummary` draws a 1080×1350
+  portrait card, dark theme (`reportTheme('dark')`). Shared with
+  `navigator.share({files})`, download fallback. Files are rendered when the
+  modal opens so the tap keeps the phone's share gesture.
+- **PDF** (Letter, light theme, 4 pages: summary, set by set, players,
+  rotations and errors). jsPDF 4.2.1 loads from jsDelivr with an integrity
+  hash only when a report opens (`loadJsPdf`); without signal the image still
+  works and the PDF button says "PDF needs signal the first time".
+- The momentum chart painter `paintMomentum` is shared by the Stats screen,
+  the image and the PDF.
+
 ## Security rules
 - **Never commit secret or admin keys** (the Supabase secret / service_role
   key, database password). The Project URL and publishable key are public by

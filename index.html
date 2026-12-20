@@ -2512,6 +2512,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
     <div class="report-preview" id="reportPreview"><p class="empty-state">Preparing…</p></div>
     <div class="report-actions">
       <button class="btn btn-primary btn-block" id="shareImageBtn" disabled><svg class="icon"><use href="#i-share"/></svg>Share summary image</button>
+      <button class="btn btn-block" id="sharePdfBtn" disabled><svg class="icon"><use href="#i-share"/></svg><span id="sharePdfLabel">Full report (PDF)</span></button>
       <button class="btn btn-block" id="reportCsvBtn"><svg class="icon"><use href="#i-download"/></svg>Spreadsheet (CSV)</button>
     </div>
     <p class="report-note">Opens your phone's share sheet: Mail, Messages, WhatsApp, Photos and more.</p>
@@ -2631,6 +2632,7 @@ function setupEventListeners() {
   on('statsReportBtn', () => openReport(null));
   on('closeReport', () => closeModal('reportModal'));
   on('shareImageBtn', () => report.file && shareFile(report.file, report.title));
+  on('sharePdfBtn', () => report.pdf && shareFile(report.pdf, report.title));
   on('reportCsvBtn', () => { closeModal('reportModal'); exportCSV(); });
   on('closeStatHelp2', () => closeModal('statHelpModal'));
   document.getElementById('playerCards').addEventListener('click', e => {
@@ -4022,7 +4024,7 @@ function paintMomentum(ctx, rallies, box, c, opt = {}) {
     }
   });
 
-  const pad = { l: fs * 3.1, r: 12, t: opt.rotLabels === false ? fs : fs * 2, b: opt.xLabel === false ? fs * 0.8 : fs * 2 };
+  const pad = { l: fs * 3.1, r: 12, t: opt.rotLabels === false ? fs : fs * 2.3, b: opt.xLabel === false ? fs * 0.8 : fs * 2 };
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   const maxY = Math.max(3, ...data.map(d => Math.abs(d.y)));
@@ -4062,7 +4064,7 @@ function paintMomentum(ctx, rallies, box, c, opt = {}) {
     ctx.setLineDash([]);
     if (opt.rotLabels === false) return;
     ctx.fillStyle = c.label;
-    ctx.fillText(`R${ch.rotation + 1}`, x, pad.t - 8);
+    ctx.fillText(`R${ch.rotation + 1}`, x, pad.t - fs * 0.8);
   });
 
   // Area: orange above zero, blue below
@@ -5864,7 +5866,7 @@ function renderSync() {
 }
 
 /* ---------- Match report: summary image (the PDF pages reuse these painters) ---------- */
-const report = { view: null, file: null, url: null, title: '' };
+const report = { view: null, file: null, pdf: null, url: null, title: '' };
 
 function reportTheme(kind) {
   const base = kind === 'light'
@@ -6159,6 +6161,9 @@ async function openReport(src) {
   report.url = null;
   document.getElementById('reportPreview').innerHTML = '<p class="empty-state">Preparing…</p>';
   document.getElementById('shareImageBtn').disabled = true;
+  report.pdf = null;
+  document.getElementById('sharePdfBtn').disabled = true;
+  document.getElementById('sharePdfLabel').textContent = 'Full report (PDF)';
   document.getElementById('reportCsvBtn').style.display = src ? 'none' : '';
   openModal('reportModal');
   try {
@@ -6171,6 +6176,19 @@ async function openReport(src) {
   } catch (e) {
     console.error(e);
     document.getElementById('reportPreview').innerHTML = '<p class="empty-state">Couldn\'t make the image on this device.</p>';
+  }
+  if (report.view !== view) return;
+  const label = document.getElementById('sharePdfLabel');
+  label.textContent = 'Preparing the PDF…';
+  try {
+    const pdf = await renderReportPdf(view);
+    if (report.view !== view) return;
+    report.pdf = pdf;
+    label.textContent = 'Share full report (PDF)';
+    document.getElementById('sharePdfBtn').disabled = false;
+  } catch (e) {
+    console.error(e);
+    if (report.view === view) label.textContent = /jsPDF/.test(e && e.message) ? 'PDF needs signal the first time' : "Couldn't make the PDF";
   }
 }
 
@@ -6186,6 +6204,213 @@ async function shareFile(file, title) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   showToast(`Saved ${file.name}`);
+}
+
+/* ---------- Match report: PDF (Letter, light, 4 pages) ---------- */
+// jsPDF loads only when a report opens, pinned with an integrity hash.
+const JSPDF_SRC = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
+const JSPDF_SRI = 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+let jspdfLoading = null;
+function loadJsPdf() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if (jspdfLoading) return jspdfLoading;
+  jspdfLoading = new Promise((res, rej) => {
+    const el = document.createElement('script');
+    el.src = JSPDF_SRC;
+    el.integrity = JSPDF_SRI;
+    el.crossOrigin = 'anonymous';
+    el.async = true;
+    el.onload = () => { if (window.jspdf && window.jspdf.jsPDF) res(window.jspdf.jsPDF); else { jspdfLoading = null; rej(new Error('jsPDF missing')); } };
+    el.onerror = () => { jspdfLoading = null; el.remove(); rej(new Error('jsPDF failed to load')); };
+    document.head.appendChild(el);
+  });
+  return jspdfLoading;
+}
+
+const PDF_W = 1275, PDF_H = 1650, PDF_M = 80;   // Letter at 150 dpi
+
+function pdfPageHeader(ctx, view, T, title, n, total) {
+  const names = reportNames(view);
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, PDF_W, PDF_H);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.font = `800 52px ${T.display}`; ctx.fillStyle = T.text;
+  ctx.fillText(title, PDF_M, 130);
+  ctx.font = `600 22px ${T.ui}`; ctx.fillStyle = T.muted;
+  ctx.fillText(fitStr(ctx, `${names.us} vs ${names.them} · ${reportDate(view)}${view.eventName ? ' · ' + view.eventName : ''}`, PDF_W - 2 * PDF_M - 140), PDF_M, 76);
+  ctx.textAlign = 'right'; ctx.fillStyle = T.dim;
+  ctx.fillText(`Page ${n} of ${total}`, PDF_W - PDF_M, 76);
+  ctx.strokeStyle = T.border; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(PDF_M, 160); ctx.lineTo(PDF_W - PDF_M, 160); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = `500 18px ${T.ui}`; ctx.fillStyle = T.dim;
+  ctx.fillText('Made with Rally Lab', PDF_W / 2, PDF_H - 40);
+}
+
+// Who served each rally of a set, from the winner of the rally before.
+function setDetails(view, st) {
+  const first = (view.firstServe || {})[st.set] || null;
+  let server = first, run = { us: 0, them: 0 }, cur = { team: null, n: 0 }, recv = 0, recvWon = 0;
+  st.rallies.forEach(r => {
+    if (server === 'them') { recv++; if (r.pointTo === 'us') recvWon++; }
+    cur = cur.team === r.pointTo ? { team: r.pointTo, n: cur.n + 1 } : { team: r.pointTo, n: 1 };
+    run[r.pointTo] = Math.max(run[r.pointTo], cur.n);
+    server = r.pointTo;
+  });
+  return { runUs: run.us, runThem: run.them, sideout: recv ? Math.round(recvWon / recv * 100) : null, recv };
+}
+
+function pdfTable(ctx, T, x, y, cols, rows, opt = {}) {
+  const rh = opt.rowH || 46;
+  const totalW = cols.reduce((a, c) => a + c.w, 0);
+  ctx.font = `700 17px ${T.ui}`; ctx.fillStyle = T.dim; ctx.textBaseline = 'middle';
+  let cx = x;
+  cols.forEach(c => { ctx.textAlign = c.align || 'right'; ctx.fillText(c.label, c.align === 'left' ? cx + 10 : cx + c.w - 10, y + rh / 2); cx += c.w; });
+  y += rh;
+  rows.forEach((row, i) => {
+    if (row.total) { ctx.fillStyle = T.card2; ctx.fillRect(x, y, totalW, rh); }
+    else if (i % 2 === 0) { ctx.fillStyle = T.card; ctx.fillRect(x, y, totalW, rh); }
+    let cx2 = x;
+    cols.forEach((c, j) => {
+      ctx.textAlign = c.align || 'right';
+      ctx.font = `${row.total || j === 0 ? 700 : 500} 20px ${T.ui}`;
+      ctx.fillStyle = row.dim && j > 0 ? T.dim : T.text;
+      const v = String(row.cells[j] ?? '');
+      ctx.fillText(c.align === 'left' ? fitStr(ctx, v, c.w - 20) : v, c.align === 'left' ? cx2 + 10 : cx2 + c.w - 10, y + rh / 2);
+      cx2 += c.w;
+    });
+    y += rh;
+  });
+  ctx.textBaseline = 'alphabetic';
+  return y;
+}
+
+function paintPdfSets(ctx, view, T, n, total) {
+  pdfPageHeader(ctx, view, T, 'Set by set', n, total);
+  const names = reportNames(view);
+  const sets = reportSets(view).filter(st => st.rallies.length);
+  const blockH = Math.min(450, (PDF_H - 260) / Math.max(1, sets.length));
+  sets.forEach((st, i) => {
+    const y = 200 + i * blockH;
+    const d = setDetails(view, st);
+    const res = st.winner === 'us' ? 'Won' : st.winner === 'them' ? 'Lost' : 'In progress';
+    ctx.textAlign = 'left'; ctx.font = `800 38px ${T.display}`;
+    ctx.fillStyle = st.winner === 'us' ? T.us : st.winner === 'them' ? T.them : T.text;
+    const title = `Set ${st.set}  ${st.us}–${st.them}`;
+    ctx.fillText(title, PDF_M, y + 36);
+    const factsX = PDF_M + ctx.measureText(title).width + 36;
+    ctx.font = `600 20px ${T.ui}`; ctx.fillStyle = T.muted;
+    const facts = [res, `Longest run ${d.runUs}–${d.runThem}`, d.sideout === null ? '' : `Side-out ${d.sideout}% of ${d.recv}`, `${st.rallies.length} rallies`].filter(Boolean).join('   ·   ');
+    ctx.fillText(fitStr(ctx, facts, PDF_W - PDF_M - factsX), factsX, y + 32);
+    rr(ctx, PDF_M, y + 56, PDF_W - 2 * PDF_M, blockH - 86, 18); ctx.fillStyle = T.card; ctx.fill();
+    paintMomentum(ctx, st.rallies, { x: PDF_M + 10, y: y + 66, w: PDF_W - 2 * PDF_M - 20, h: blockH - 106 },
+      { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
+      { fontPx: 16, lineWidth: 3.5 });
+  });
+  ctx.textAlign = 'left'; ctx.font = `500 18px ${T.ui}`; ctx.fillStyle = T.dim;
+  ctx.fillText(`Above the line, ${names.us} lead; below, ${names.them} lead. Dashed lines mark rotations (R1–R6).`, PDF_M, PDF_H - 118);
+  ctx.fillText('Longest run: most points in a row (us–them). Side-out: how often we won the point when receiving serve.', PDF_M, PDF_H - 90);
+}
+
+function paintPdfPlayers(ctx, view, T, n, total) {
+  pdfPageHeader(ctx, view, T, 'Players', n, total);
+  const team = reportTeam(view);
+  const agg = team.agg;
+  const hit = s => (s.attacks.a ? hitStr((s.attacks.k - s.attacks.e) / s.attacks.a) : '—');
+  const pass = s => (s.pass.att ? `${s.pass.avg.toFixed(2)} (${s.pass.att})` : '—');
+  const cells = (label, s) => [label, fmtHalf(s.points), s.attacks.k, s.attacks.e, s.attacks.a, hit(s), s.serves.ace, s.serves.err, pass(s), s.digs, fmtHalf(s.blocks.total), s.assists, s.errors];
+  const played = s => s.serves.att || s.attacks.a || s.pass.att || s.digs || s.blocks.solo || s.blocks.assist || s.blocks.touch || s.blocks.err || s.assists || s.errors;
+  const rows = [...(view.roster || [])]
+    .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0))
+    .filter(p => agg.perPlayer[p.id] && (played(agg.perPlayer[p.id]) || (view.present || []).includes(p.id)))
+    .map(p => ({ cells: cells(`#${p.number} ${p.name}${p.id === view.setterId ? ' (S)' : ''}`, agg.perPlayer[p.id]), dim: !played(agg.perPlayer[p.id]) }));
+  const u = agg.perPlayer.unassigned;
+  if (u && played(u)) rows.push({ cells: cells('Unassigned', u) });
+  rows.push({ cells: cells('Team', team.t), total: true });
+  const cols = [
+    { label: 'PLAYER', w: 255, align: 'left' }, { label: 'PTS', w: 70 }, { label: 'K', w: 58 }, { label: 'E', w: 58 }, { label: 'TA', w: 62 },
+    { label: 'HIT', w: 82 }, { label: 'A', w: 56 }, { label: 'SE', w: 60 }, { label: 'PASS (N)', w: 132 }, { label: 'DIGS', w: 74 },
+    { label: 'BLK', w: 68 }, { label: 'AST', w: 70 }, { label: 'ERR', w: 70 }
+  ];
+  const end = pdfTable(ctx, T, PDF_M, 190, cols, rows, { rowH: Math.min(46, (PDF_H - 420) / (rows.length + 1)) });
+  ctx.textAlign = 'left'; ctx.font = `500 18px ${T.ui}`; ctx.fillStyle = T.dim;
+  const key = ['PTS points (kills + aces + blocks, ½ per block assist) · K kills · E attack errors · TA attack attempts',
+    'HIT hitting % = (K − E) ÷ TA · A aces · SE serve errors · PASS average on 3-2-1-0 with number of passes',
+    'BLK stuff blocks (solo + ½ assist) · AST assists · ERR all errors charged to the player · (S) setter'];
+  key.forEach((line, i) => ctx.fillText(line, PDF_M, end + 50 + i * 30));
+}
+
+function paintPdfRotations(ctx, view, T, n, total) {
+  pdfPageHeader(ctx, view, T, 'Rotations and errors', n, total);
+  const team = reportTeam(view);
+  const agg = team.agg;
+  const rows = [];
+  for (let i = 0; i < 6; i++) {
+    const r = agg.perRotation[`R${i + 1}`];
+    if (!r.rallies) continue;
+    rows.push({ cells: [`R${i + 1}`, (r.plusMinus > 0 ? '+' : '') + r.plusMinus, r.rallies, `${r.sideoutPct}%`, r.passAvg === null ? '—' : r.passAvg.toFixed(2), r.attacks.a ? hitStr((r.attacks.k - r.attacks.e) / r.attacks.a) : '—', r.ueCount] });
+  }
+  const cols = [{ label: 'ROTATION', w: 220, align: 'left' }, { label: '+/−', w: 130 }, { label: 'RALLIES', w: 150 }, { label: 'SIDE-OUT', w: 160 }, { label: 'PASS', w: 140 }, { label: 'HIT', w: 150 }, { label: 'ERRORS', w: 165 }];
+  let y = pdfTable(ctx, T, PDF_M, 190, cols, rows.length ? rows : [{ cells: ['No rallies yet'] }]);
+
+  // Errors breakdown
+  const t = team.t, te = team.te;
+  const errs = [
+    ['Serve', t.serves.err], ['Attack', t.attacks.e], ['Reception (0 pass)', t.pass.zero + te.receiveError], ['Block', t.blocks.err],
+    ['Ball handling', t.bhe + te.dtError], ['Net / line', t.viol + te.netTouch + te.netError], ["Team (didn't see who)", te.team + t.otherErr]
+  ];
+  const totalErr = errs.reduce((a, e) => a + e[1], 0);
+  const max = Math.max(1, ...errs.map(e => e[1]));
+  y += 70;
+  ctx.textAlign = 'left'; ctx.font = `800 38px ${T.display}`; ctx.fillStyle = T.text;
+  ctx.fillText(`Errors: ${totalErr} points given away`, PDF_M, y);
+  y += 30;
+  errs.forEach(([label, v]) => {
+    y += 52;
+    ctx.font = `600 20px ${T.ui}`; ctx.fillStyle = T.muted; ctx.fillText(label, PDF_M, y);
+    rr(ctx, PDF_M + 280, y - 22, 720, 26, 13); ctx.fillStyle = T.card2; ctx.fill();
+    if (v) { rr(ctx, PDF_M + 280, y - 22, Math.max(26, 720 * v / max), 26, 13); ctx.fillStyle = T.them; ctx.fill(); }
+    ctx.textAlign = 'right'; ctx.font = `700 22px ${T.ui}`; ctx.fillStyle = T.text; ctx.fillText(String(v), PDF_W - PDF_M, y);
+    ctx.textAlign = 'left';
+  });
+
+  y += 90;
+  ctx.font = `800 30px ${T.display}`; ctx.fillStyle = T.text; ctx.fillText('What the rotation numbers mean', PDF_M, y);
+  ctx.font = `500 19px ${T.ui}`; ctx.fillStyle = T.muted;
+  ['R1–R6: where your server is when the rally starts (R1 = the first server of the set).',
+    '+/−: points won minus points lost in that rotation. Side-out: how often you win the point when they serve.',
+    'Pass: serve-receive average (3 perfect to 0 aced). Hit: (kills − errors) ÷ attempts. Errors: points given away.'
+  ].forEach((line, i) => ctx.fillText(line, PDF_M, y + 40 + i * 32));
+}
+
+async function renderReportPdf(view) {
+  const jsPDF = await loadJsPdf();
+  await reportFontsReady();
+  const logo = await loadReportLogo();
+  const T = reportTheme('light');
+  const doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
+  const pages = [
+    ctx => {
+      ctx.fillStyle = T.bg; ctx.fillRect(0, 0, PDF_W, PDF_H);
+      const sc = PDF_W / 1080;
+      ctx.save(); ctx.translate(0, (PDF_H - 1350 * sc) / 2); ctx.scale(sc, sc);
+      paintSummary(ctx, view, T, logo);
+      ctx.restore();
+    },
+    ctx => paintPdfSets(ctx, view, T, 2, 4),
+    ctx => paintPdfPlayers(ctx, view, T, 3, 4),
+    ctx => paintPdfRotations(ctx, view, T, 4, 4)
+  ];
+  const cv = document.createElement('canvas');
+  cv.width = PDF_W; cv.height = PDF_H;
+  const ctx = cv.getContext('2d');
+  pages.forEach((paint, i) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    paint(ctx);
+    if (i) doc.addPage('letter', 'portrait');
+    doc.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 612, 792, undefined, 'FAST');
+  });
+  const names = reportNames(view);
+  doc.setProperties({ title: `${names.us} vs ${names.them}: match report`, creator: 'Rally Lab' });
+  return new File([doc.output('blob')], reportFileName(view, 'pdf'), { type: 'application/pdf' });
 }
 
 /* ---------- Stat help: tap a number for what it means ---------- */
