@@ -1575,6 +1575,37 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .sh-calc b { color: var(--us); }
 .pc-tip { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 10px; }
 
+/* ---------- Match setup ---------- */
+.setup-dots { display: flex; gap: 6px; margin: -4px 0 14px; }
+.setup-dots span { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-3); }
+.setup-dots span.on { background: var(--us); }
+.setup-step { display: none; }
+.setup-step.active { display: block; animation: view-in .2s ease-out; }
+.setup-q { font-size: 15px; font-weight: 700; margin: 4px 0 10px; }
+.setup-sub { font-size: 13px; color: var(--text-muted); margin: -4px 0 12px; }
+.setup-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.setup-chip { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-dim); min-width: 0; }
+.setup-chip .num { font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1; }
+.setup-chip .nm { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setup-chip.on { background: var(--us-soft); border-color: var(--us); color: var(--text); }
+.setup-chip.on .num { color: var(--us); }
+.setup-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.setup-row .btn { flex: 1; }
+.setup-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.setup-seg button { padding: 14px 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border-strong); font-weight: 800; font-size: 15px; }
+.setup-seg button.on.us { background: var(--us-soft); border-color: var(--us); color: var(--us); }
+.setup-seg button.on.them { background: var(--them-soft); border-color: var(--them); color: var(--them); }
+.bench-away { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); margin-top: 6px; }
+.bench-chip.away { opacity: .45; }
+.sync-pill { display: none; align-items: center; gap: 5px; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--text-dim); }
+.sync-pill.show { display: inline-flex; }
+.sync-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+.sync-pill.ok::before { background: var(--good); }
+.sync-pill.wait::before { background: var(--warn); }
+.sync-pill.busy::before { background: var(--them); }
+.sync-pill.bad { color: var(--bad); }
+.sync-pill.bad::before { background: var(--bad); }
+
 /* ---------- Team / cloud ---------- */
 .cloud-status { padding: 0 16px 12px; font-size: 13px; color: var(--text-muted); display: flex; gap: 8px; align-items: flex-start; }
 .cloud-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--text-dim); }
@@ -1929,6 +1960,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
             <span id="matchTitle">Our Team vs Opponent</span>
             <svg class="icon"><use href="#i-edit"/></svg>
           </button>
+          <span class="sync-pill" id="syncPill" role="status"></span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -2311,8 +2343,19 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
     </div>
     <div class="form-group">
       <label class="form-label" for="opponentName">Opponent</label>
-      <input type="text" class="form-input" id="opponentName" placeholder="Opponent">
+      <input type="text" class="form-input" id="opponentName" placeholder="Opponent" maxlength="60">
     </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="matchEvent">Event (optional)</label>
+        <input type="text" class="form-input" id="matchEvent" placeholder="Winter Classic" maxlength="60">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="matchDate">Date</label>
+        <input type="date" class="form-input" id="matchDate">
+      </div>
+    </div>
+    <div class="field-row" style="padding:0 0 14px"><label for="matchCounts">Counts toward season<span class="row-sub">Turn off for scrimmages and practice</span></label><input type="checkbox" class="switch" id="matchCounts"></div>
     <button class="btn btn-primary btn-block" id="saveMatchBtn">Save</button>
   </div>
 </div>
@@ -2369,27 +2412,44 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 <div id="newMatchModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
-      <h2 class="modal-title">New match</h2>
+      <h2 class="modal-title" id="setupTitle">New match</h2>
       <button class="close-btn" id="closeNewMatchModal" aria-label="Close">&times;</button>
     </div>
-    <p id="newMatchMessage" class="modal-message"></p>
-    <div class="form-group">
-      <label class="form-label" for="newMatchTeamName">Your team</label>
-      <input type="text" class="form-input" id="newMatchTeamName" placeholder="Your team name">
+    <div class="setup-dots"><span class="on"></span><span></span><span></span></div>
+    <div class="setup-step active" data-step="1">
+      <p id="newMatchMessage" class="setup-sub"></p>
+      <div class="form-group">
+        <label class="form-label" for="newMatchOpponent">Opponent</label>
+        <input type="text" class="form-input" id="newMatchOpponent" placeholder="Opponent team name" maxlength="60">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="newMatchEvent">Event (optional)</label>
+          <input type="text" class="form-input" id="newMatchEvent" placeholder="Winter Classic" maxlength="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newMatchDate">Date</label>
+          <input type="date" class="form-input" id="newMatchDate">
+        </div>
+      </div>
+      <div class="field-row" style="padding:0 0 6px"><label for="newMatchCounts">Counts toward season<span class="row-sub">Turn off for scrimmages and practice</span></label><input type="checkbox" class="switch" id="newMatchCounts" checked></div>
     </div>
-    <div class="form-group">
-      <label class="form-label" for="newMatchOpponent">Opponent</label>
-      <input type="text" class="form-input" id="newMatchOpponent" placeholder="Opponent team name">
+    <div class="setup-step" data-step="2">
+      <div class="setup-q">Who's here?</div>
+      <div class="setup-sub" id="setupHereCount">Tap anyone who isn't.</div>
+      <div class="setup-chips" id="setupHere"></div>
+      <div class="setup-row"><button class="btn btn-sm" id="setupAllBtn">Everyone</button><button class="btn btn-sm" id="setupNoneBtn">No one</button></div>
     </div>
-    <div class="callout keep-clear">
-      <div class="keep-title">Kept</div>
-      <ul><li>All players in roster</li><li>Settings &amp; thresholds</li></ul>
-      <div class="clear-title">Cleared</div>
-      <ul><li>Scores, rallies and stats</li><li>Set tracking</li><li>Court lineup</li></ul>
+    <div class="setup-step" data-step="3">
+      <div class="setup-q">Who serves first in set 1?</div>
+      <div class="setup-seg" id="setupServe"></div>
+      <div class="setup-q">Who's setting?</div>
+      <div class="setup-sub">Kills then credit them with an assist. You can change it on Live.</div>
+      <div class="setup-chips" id="setupSetter"></div>
     </div>
     <div class="modal-actions">
       <button class="btn" id="cancelNewMatchBtn">Cancel</button>
-      <button class="btn btn-primary" id="confirmNewMatchBtn">Start match</button>
+      <button class="btn btn-primary" id="confirmNewMatchBtn">Next</button>
     </div>
   </div>
 </div>
@@ -2587,7 +2647,8 @@ function setupEventListeners() {
   on('organizerBtn', openOrganizer);
   on('closeOrganizerModal', () => closeModal('organizerModal'));
   on('cancelEditPlayerBtn', cancelEditPlayer);
-  window.addEventListener('online', () => refreshCloud());
+  on('cancelNewMatchBtn', setupBack);
+  window.addEventListener('online', () => { refreshCloud(); flushUploads(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - cloud.lastRefresh > 60000) refreshCloud();
   });
@@ -2607,7 +2668,9 @@ function setupEventListeners() {
   on('saveMatchBtn', saveMatchSettings);
   on('confirmDeleteBtn', confirmDelete);
   on('confirmDeleteRallyBtn', confirmDeleteRally);
-  on('confirmNewMatchBtn', confirmNewMatch);
+  on('confirmNewMatchBtn', setupNext);
+  on('setupAllBtn', () => { setup.present = appState.roster.map(p => p.id); renderSetup(); });
+  on('setupNoneBtn', () => { setup.present = []; renderSetup(); });
   on('confirmSaveRosterBtn', confirmSaveRoster);
   [
     ['closeSaveRosterModal', 'saveRosterModal'], ['cancelSaveRosterBtn', 'saveRosterModal'],
@@ -2615,7 +2678,7 @@ function setupEventListeners() {
     ['closeHistoryModal', 'historyModal'], ['closeSubModal', 'subModal'],
     ['closeDeleteModal', 'deleteModal'], ['cancelDeleteBtn', 'deleteModal'],
     ['closeDeleteRallyModal', 'deleteRallyModal'], ['cancelDeleteRallyBtn', 'deleteRallyModal'],
-    ['closeNewMatchModal', 'newMatchModal'], ['cancelNewMatchBtn', 'newMatchModal']
+    ['closeNewMatchModal', 'newMatchModal']
   ].forEach(([btn, modal]) => on(btn, () => closeModal(modal)));
 
   document.addEventListener('keydown', (e) => {
@@ -2652,12 +2715,20 @@ function loadState() {
   }
 }
 
-function saveState() {
+// Every save of a match with play gets a higher version number, so the
+// cloud copy only ever moves forward (see save_match in supabase/schema.sql).
+function saveState(opts = {}) {
+  if (opts.bump !== false && matchHasPlay(appState) && !appState.meta.sample) {
+    ensureCloudIdentity(appState.meta);
+    appState.meta.version = (appState.meta.version || 0) + 1;
+    scheduleUpload();
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (e) {
     console.error('Failed to save state:', e);
   }
+  renderSync();
 }
 
 function logEvent(tagType, playerId, result) {
@@ -3632,7 +3703,17 @@ function matchSnapshot(st) {
     rallies: st.rallies,
     events: st.events,
     sets: st.sets || [],
-    matchWinner: st.matchWinner || null
+    matchWinner: st.matchWinner || null,
+    eventName: st.meta.eventName || '',
+    matchDate: st.meta.matchDate || localDate(st.meta.createdAt),
+    countsForSeason: st.meta.countsForSeason !== false,
+    present: st.meta.present || null,
+    firstServe: st.firstServe || {},
+    setterId: st.setterId || null,
+    cloudId: st.meta.cloudFor === st.meta.matchId ? st.meta.cloudId || null : null,
+    version: st.meta.version || 0,
+    uploadedVersion: st.meta.uploadedVersion || 0,
+    seasonId: st.meta.seasonId || null
   };
 }
 
@@ -4081,6 +4162,9 @@ function customConfirm(title, message, options = {}) {
 function openMatchSettings(showRosterLoadedMessage = false) {
   document.getElementById('teamName').value = appState.meta.teamName;
   document.getElementById('opponentName').value = appState.meta.opponent;
+  document.getElementById('matchEvent').value = appState.meta.eventName || '';
+  document.getElementById('matchDate').value = appState.meta.matchDate || localDate(appState.meta.createdAt);
+  document.getElementById('matchCounts').checked = appState.meta.countsForSeason !== false;
 
   const infoMsg = document.getElementById('matchModalInfo');
   if (showRosterLoadedMessage) {
@@ -4099,6 +4183,9 @@ function openMatchSettings(showRosterLoadedMessage = false) {
 function saveMatchSettings() {
   appState.meta.teamName = document.getElementById('teamName').value.trim() || 'Our Team';
   appState.meta.opponent = document.getElementById('opponentName').value.trim();
+  appState.meta.eventName = document.getElementById('matchEvent').value.trim();
+  appState.meta.matchDate = document.getElementById('matchDate').value || appState.meta.matchDate || localDate(appState.meta.createdAt);
+  appState.meta.countsForSeason = document.getElementById('matchCounts').checked;
   saveState();
   renderAll();
   closeModal('matchModal');
@@ -4483,53 +4570,125 @@ async function deleteSavedRoster(index) {
   showToast(`Roster "${roster.name}" deleted`);
 }
 
-function newMatch() {
-  const message = appState.matchWinner ?
-    'This will reset all scores and stats but keep your roster.' :
-    'This will clear all current match data but keep your roster.';
+/* ---------- Guided match setup: match → who's here → first serve & setter → lineup ---------- */
+const setup = { step: 1, present: [], serve: null, setter: null };
 
-  document.getElementById('newMatchMessage').textContent = message;
-
-  // Pre-populate with current values
-  document.getElementById('newMatchTeamName').value = appState.meta.teamName || '';
-  document.getElementById('newMatchOpponent').value = appState.meta.opponent || '';
-
-  document.getElementById('newMatchModal').classList.add('active');
+function localDate(d = new Date()) {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 }
 
-function confirmNewMatch() {
+function newMatch() {
+  setup.step = 1;
+  setup.present = appState.roster.map(p => p.id);
+  setup.serve = null;
+  setup.setter = null;
+  document.getElementById('newMatchMessage').textContent = matchHasPlay(appState) && !appState.meta.sample
+    ? 'The current match will be kept in Saved matches. Your roster stays.'
+    : 'Your roster stays.';
+  document.getElementById('newMatchOpponent').value = '';
+  document.getElementById('newMatchEvent').value = '';
+  document.getElementById('newMatchDate').value = localDate();
+  document.getElementById('newMatchCounts').checked = true;
+  renderSetup();
+  openModal('newMatchModal');
+  setTimeout(() => document.getElementById('newMatchOpponent').focus(), 150);
+}
+
+function sortedRoster() {
+  return [...appState.roster].sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+}
+
+function renderSetup() {
+  document.querySelectorAll('#newMatchModal .setup-step').forEach(el => el.classList.toggle('active', +el.dataset.step === setup.step));
+  document.querySelectorAll('#newMatchModal .setup-dots span').forEach((el, i) => el.classList.toggle('on', i < setup.step));
+  document.getElementById('setupTitle').textContent = ['New match', "Who's here", 'First serve'][setup.step - 1];
+  document.getElementById('cancelNewMatchBtn').textContent = setup.step === 1 ? 'Cancel' : 'Back';
+  document.getElementById('confirmNewMatchBtn').textContent = setup.step === 3 ? 'Set the lineup' : 'Next';
+
+  const chip = (p, on, attr) => `<button class="setup-chip${on ? ' on' : ''}" ${attr}="${esc(p.id)}"><span class="num">${esc(p.number)}</span><span class="nm">${esc(firstName(p.name))}</span></button>`;
+  const roster = sortedRoster();
+  const here = document.getElementById('setupHere');
+  if (!roster.length) {
+    here.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No players yet. Add them on the Lineup screen (Manage roster).</p>';
+  } else {
+    here.innerHTML = roster.map(p => chip(p, setup.present.includes(p.id), 'data-here')).join('');
+    here.querySelectorAll('[data-here]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.here;
+      setup.present = setup.present.includes(id) ? setup.present.filter(x => x !== id) : [...setup.present, id];
+      if (!setup.present.includes(setup.setter)) setup.setter = null;
+      renderSetup();
+    }));
+  }
+  document.getElementById('setupHereCount').textContent = roster.length
+    ? `${setup.present.length} of ${roster.length} here. Tap anyone who isn't.` : '';
+
+  const opp = document.getElementById('newMatchOpponent').value.trim() || 'Opponent';
+  const serve = document.getElementById('setupServe');
+  serve.innerHTML = `<button class="us${setup.serve === 'us' ? ' on' : ''}" data-sv="us">${esc(teamName())}</button><button class="them${setup.serve === 'them' ? ' on' : ''}" data-sv="them">${esc(opp)}</button>`;
+  serve.querySelectorAll('[data-sv]').forEach(b => b.addEventListener('click', () => { setup.serve = setup.serve === b.dataset.sv ? null : b.dataset.sv; renderSetup(); }));
+
+  const setter = document.getElementById('setupSetter');
+  const present = roster.filter(p => setup.present.includes(p.id));
+  setter.innerHTML = present.length ? present.map(p => chip(p, setup.setter === p.id, 'data-setter')).join('') : '<p class="empty-state" style="grid-column:1/-1">Pick a setter later on Live.</p>';
+  setter.querySelectorAll('[data-setter]').forEach(b => b.addEventListener('click', () => { setup.setter = setup.setter === b.dataset.setter ? null : b.dataset.setter; renderSetup(); }));
+}
+
+function setupBack() {
+  if (setup.step === 1) { closeModal('newMatchModal'); return; }
+  setup.step--;
+  renderSetup();
+}
+
+function setupNext() {
+  if (setup.step === 1) {
+    const opp = document.getElementById('newMatchOpponent');
+    if (!opp.value.trim()) { opp.focus(); showToast('Enter the opponent first', 'bad'); return; }
+  }
+  if (setup.step < 3) { setup.step++; renderSetup(); return; }
+  startNewMatch({
+    opponent: document.getElementById('newMatchOpponent').value.trim(),
+    eventName: document.getElementById('newMatchEvent').value.trim(),
+    matchDate: document.getElementById('newMatchDate').value || localDate(),
+    countsForSeason: document.getElementById('newMatchCounts').checked,
+    present: setup.present,
+    firstServe: setup.serve,
+    setterId: setup.setter
+  });
+  closeModal('newMatchModal');
+  showView('lineup');
+  showToast(`Match vs ${appState.meta.opponent} ready: set the lineup`);
+}
+
+function startNewMatch(opts = {}) {
   archiveCurrentMatch();
   const roster = appState.roster;
-  const thresholds = appState.thresholds;
-
-  // Get team name and opponent from inputs
-  const teamName = document.getElementById('newMatchTeamName').value.trim() || 'Our Team';
-  const opponent = document.getElementById('newMatchOpponent').value.trim() || '';
-
+  const keep = { thresholds: appState.thresholds, autoScore: appState.autoScore, passRow: appState.passRow, keepAwake: appState.keepAwake };
   appState = {
     meta: {
-      teamName: teamName,
-      opponent: opponent,
+      teamName: appState.meta.teamName && appState.meta.teamName !== 'Our Team' ? appState.meta.teamName : (teamRosterActive() ? TEAM_NAME : 'Our Team'),
+      opponent: opts.opponent || '',
+      eventName: opts.eventName || '',
+      matchDate: opts.matchDate || localDate(),
+      countsForSeason: opts.countsForSeason !== false,
+      present: opts.present || roster.map(p => p.id),
       matchId: Date.now().toString(36) + Math.random().toString(36).substr(2),
       createdAt: new Date().toISOString()
     },
-    roster: roster,
-    lineup: {
-      rotationIndex: 0,
-      onCourt: [null, null, null, null, null, null]
-    },
+    roster,
+    lineup: { rotationIndex: 0, onCourt: [null, null, null, null, null, null] },
     rallies: [],
     events: [],
     sets: [],
     matchWinner: null,
-    thresholds: thresholds,
+    firstServe: opts.firstServe ? { 1: opts.firstServe } : {},
+    setterId: opts.setterId || null,
     lastSelectedPlayer: null,
-    currentTags: {}
+    currentTags: {},
+    ...keep
   };
-
   saveState();
   renderAll();
-  closeModal('newMatchModal');
 }
 
 function loadSampleData() {
@@ -5097,9 +5256,12 @@ function removeFromTarget(target) {
 function renderBench() {
   const L = appState.lineup;
   const onCourt = new Set([...L.onCourt.filter(Boolean), L.libero].filter(Boolean));
-  const bench = appState.roster
+  const present = Array.isArray(appState.meta.present) ? new Set(appState.meta.present) : null;
+  const sortedBench = appState.roster
     .filter(p => !onCourt.has(p.id))
     .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+  const bench = present ? sortedBench.filter(p => present.has(p.id)) : sortedBench;
+  const away = present ? sortedBench.filter(p => !present.has(p.id)) : [];
 
   document.getElementById('rosterCount').textContent = `Bench · ${bench.length}`;
   const el = document.getElementById('benchChips');
@@ -5107,14 +5269,12 @@ function renderBench() {
     el.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No players yet. Tap Manage roster to add your team.</p>';
     return;
   }
-  if (!bench.length) {
-    el.innerHTML = '<p class="empty-state" style="grid-column:1/-1">Everyone is on the court.</p>';
-    return;
-  }
-  el.innerHTML = bench.map(p => `
-    <button class="bench-chip${lineupSel.player === p.id ? ' selected' : ''}" data-drag="${esc(p.id)}" data-id="${esc(p.id)}">
+  const chipHtml = (p, cls = '') => `
+    <button class="bench-chip${cls}${lineupSel.player === p.id ? ' selected' : ''}" data-drag="${esc(p.id)}" data-id="${esc(p.id)}">
       <span class="num">${esc(p.number)}</span><span class="nm">${esc(firstName(p.name))}</span>
-    </button>`).join('');
+    </button>`;
+  el.innerHTML = (bench.length ? bench.map(p => chipHtml(p)).join('') : '<p class="empty-state" style="grid-column:1/-1">Everyone here is on the court.</p>') +
+    (away.length ? `<div class="bench-away">Not here today</div>` + away.map(p => chipHtml(p, ' away')).join('') : '');
   el.querySelectorAll('.bench-chip').forEach(b => b.addEventListener('click', () => onBenchChipTap(b.dataset.id)));
 }
 
@@ -5526,6 +5686,136 @@ async function updateWakeLock() {
 }
 
 
+/* ---------- Match uploads (organizer only): phone first, then the cloud ---------- */
+const upload = { timer: null, retry: null, busy: false, offline: false, error: '' };
+
+function newUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.random() * 256; });
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+// A match's cloud id belongs to its matchId: a new match never reuses one.
+function ensureCloudIdentity(meta) {
+  if (!meta.cloudId || meta.cloudFor !== meta.matchId) {
+    meta.cloudId = newUuid();
+    meta.cloudFor = meta.matchId;
+    meta.version = 0;
+    meta.uploadedVersion = 0;
+  }
+}
+
+function matchPayload(snap, seasonId) {
+  const sets = snap.sets || [];
+  const us = sets.filter(x => x.winner === 'us').length;
+  const them = sets.filter(x => x.winner === 'them').length;
+  const { uploadedVersion, ...data } = snap;
+  return {
+    id: snap.cloudId,
+    season_id: seasonId,
+    version: snap.version,
+    opponent: (snap.opponent || '').trim().slice(0, 60) || 'Opponent',
+    event_name: (snap.eventName || '').trim().slice(0, 60) || null,
+    match_date: snap.matchDate || localDate(snap.createdAt),
+    counts_for_season: snap.countsForSeason !== false,
+    status: snap.matchWinner ? 'final' : 'live',
+    sets_us: Math.min(3, us),
+    sets_them: Math.min(3, them),
+    data: { format: 1, ...data, seasonId }
+  };
+}
+
+// Matches waiting to upload: the current one and any kept in Saved matches.
+function pendingUploads() {
+  const jobs = [];
+  const m = appState.meta;
+  if (matchHasPlay(appState) && !m.sample && m.cloudId && m.cloudFor === m.matchId && (m.version || 0) > (m.uploadedVersion || 0)) {
+    jobs.push({
+      snap: matchSnapshot(appState),
+      done: (v, sid) => {
+        if (appState.meta.cloudId !== m.cloudId) return;
+        appState.meta.uploadedVersion = Math.max(appState.meta.uploadedVersion || 0, v);
+        appState.meta.seasonId = sid;
+        saveState({ bump: false });
+      }
+    });
+  }
+  getMatchHistory().forEach(h => {
+    if (h.cloudId && (h.version || 0) > (h.uploadedVersion || 0) && h.cloudId !== m.cloudId) {
+      jobs.push({
+        snap: h,
+        done: (v, sid) => {
+          const list = getMatchHistory();
+          const e = list.find(x => x.cloudId === h.cloudId);
+          if (e) { e.uploadedVersion = Math.max(e.uploadedVersion || 0, v); e.seasonId = sid; saveMatchHistory(list); }
+        }
+      });
+    }
+  });
+  return jobs;
+}
+
+function scheduleUpload(delay = 2000) {
+  if (!isOrganizer()) return;
+  clearTimeout(upload.timer);
+  upload.timer = setTimeout(flushUploads, delay);
+}
+
+async function flushUploads() {
+  clearTimeout(upload.timer);
+  clearTimeout(upload.retry);
+  if (!isOrganizer() || !cloud.sb || upload.busy) { renderSync(); return; }
+  const jobs = pendingUploads();
+  if (!jobs.length) { upload.offline = false; upload.error = ''; renderSync(); return; }
+  upload.busy = true;
+  upload.error = '';
+  renderSync();
+  try {
+    for (const job of jobs) {
+      const sid = job.snap.seasonId || (cloud.season && cloud.season.id);
+      if (!sid) { upload.error = 'no_season'; break; }
+      const payload = matchPayload(job.snap, sid);
+      if (JSON.stringify(payload.data).length > 1900000) { upload.error = 'too_big'; continue; }
+      const { data, error, status } = await cloud.sb.rpc('save_match', { p: payload });
+      if (error && (status === 401 || status === 403)) { setCloudMe(null); renderCloud(); upload.error = 'signed_out'; break; }
+      if (error) throw error;
+      if (!data || !data.ok) {
+        upload.error = (data && data.error) || 'failed';
+        if (upload.error === 'not_signed_in' || upload.error === 'not_organizer') { setCloudMe(null); renderCloud(); break; }
+        continue;
+      }
+      job.done(payload.version, sid);
+    }
+    upload.offline = false;
+  } catch (e) {
+    upload.offline = true;
+  }
+  upload.busy = false;
+  renderSync();
+  if (isOrganizer() && pendingUploads().length) upload.retry = setTimeout(flushUploads, 30000);
+}
+
+function renderSync() {
+  const pill = document.getElementById('syncPill');
+  if (!pill) return;
+  const has = matchHasPlay(appState) && !appState.meta.sample;
+  const show = isOrganizer() && (has || pendingUploads().length);
+  pill.className = 'sync-pill' + (show ? ' show' : '');
+  if (!show) { pill.textContent = ''; return; }
+  const n = pendingUploads().length;
+  let cls, text;
+  if (upload.busy) { cls = 'busy'; text = 'Uploading…'; }
+  else if (!n) { cls = 'ok'; text = appState.meta.countsForSeason === false ? 'Uploaded (scrimmage)' : 'Uploaded'; }
+  else if (upload.error === 'no_season') { cls = 'bad'; text = 'Not uploaded: no season in the database'; }
+  else if (upload.error && upload.error !== 'failed') { cls = 'bad'; text = upload.error === 'too_big' ? 'Not uploaded: match too big' : 'Not uploaded: sign in again in Settings'; }
+  else { cls = 'wait'; text = upload.offline || !navigator.onLine ? `Waiting for signal${n > 1 ? ` (${n} matches)` : ''}` : 'Saved on phone'; }
+  pill.classList.add(cls);
+  pill.textContent = text;
+}
+
 /* ---------- Stat help: tap a number for what it means ---------- */
 const statCardData = {};   // player id (or __team) -> numbers behind the card on screen
 
@@ -5743,6 +6033,8 @@ async function refreshCloud() {
   }
   cloud.loading = false;
   renderCloud();
+  renderSync();
+  if (cloud.reachable && isOrganizer()) flushUploads();
 }
 
 // Swap every reference to a player id in the current match (ids change when a
