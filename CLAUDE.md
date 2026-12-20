@@ -9,7 +9,7 @@ starts in January.
   library from a CDN `<script>` tag (with an integrity hash) is fine.
 - **Hosting:** GitHub Pages from `main`; merging to `main` deploys the app
   live. **Never push straight to `main`.** Every change goes on a branch and
-  gets a pull request; the owner reviews, tests and merges it himself.
+  gets a pull request; the owner reviews, tests and merges it.
   Keep one logical change per pull request.
 - **Phones first:** used courtside on a phone, often with poor gym signal.
   Recording must never wait on the network.
