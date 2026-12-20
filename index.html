@@ -1561,6 +1561,23 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .saved-match .sm-text { flex: 1; min-width: 0; }
 .saved-match .sm-sub { font-size: 12px; color: var(--text-muted); }
 
+/* ---------- Team / cloud ---------- */
+.cloud-status { padding: 0 16px 12px; font-size: 13px; color: var(--text-muted); display: flex; gap: 8px; align-items: flex-start; }
+.cloud-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--text-dim); }
+.cloud-dot.on { background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.cloud-dot.off { background: var(--warn); }
+.org-panel { display: grid; gap: 12px; }
+.org-msg { font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+.org-msg.bad { color: var(--bad); }
+.org-pin { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: .5em; text-align: center; padding: 10px 0 10px .5em; }
+.org-row { display: flex; gap: 8px; }
+.org-row .form-input { flex: 1; min-width: 0; }
+.roster-note { margin: -4px 0 12px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.roster-note b { color: var(--text); }
+.roster-tag { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); border: 1px solid var(--border-strong); border-radius: 6px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.roster-item.editing { box-shadow: inset 0 0 0 1px var(--us); }
+.form-hint { font-size: 12px; color: var(--text-dim); margin: -6px 0 10px; }
+
 /* ---------- Settings ---------- */
 .settings-grid { display: grid; gap: 16px; }
 
@@ -1867,6 +1884,8 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   <symbol id="i-dig" viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M5 12a7 7 0 0 0 14 0"/><circle cx="12" cy="5" r="3"/></symbol>
   <symbol id="i-block" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
 </svg>
 
@@ -2117,6 +2136,12 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
       <div class="settings-grid">
         <div class="stack">
           <div class="group">
+            <div class="group-title">Team</div>
+            <div class="cloud-status"><span class="cloud-dot" id="cloudDot"></span><span id="cloudStatus">Connecting to the team database…</span></div>
+            <button class="row-btn accent" id="shareAppBtn"><span class="row-icon"><svg class="icon"><use href="#i-share"/></svg></span><span class="row-text">Share app<span class="row-sub">Send parents the link. No sign-in needed to view.</span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+            <button class="row-btn" id="organizerBtn"><span class="row-icon"><svg class="icon"><use href="#i-lock"/></svg></span><span class="row-text"><span id="organizerTitle">Organizer sign-in</span><span class="row-sub" id="organizerSub">Only the organizer changes the team roster and uploads</span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="group">
             <div class="group-title">Match</div>
             <button class="row-btn accent" id="matchSettingsBtn"><span class="row-icon"><svg class="icon"><use href="#i-edit"/></svg></span><span class="row-text">Edit match info<span class="row-sub" id="settingsMatchSub"></span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
             <button class="row-btn" id="newMatchBtn"><span class="row-icon"><svg class="icon"><use href="#i-plus"/></svg></span><span class="row-text">New match<span class="row-sub">Keeps your roster</span></span><svg class="icon chev"><use href="#i-chev"/></svg></button>
@@ -2238,6 +2263,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
       <h2 class="modal-title">Roster</h2>
       <button class="close-btn" id="closeRosterModal" aria-label="Close">&times;</button>
     </div>
+    <div class="roster-note" id="rosterNote"></div>
     <div class="form-row">
       <div class="form-group">
         <label class="form-label" for="playerNumber">Number</label>
@@ -2248,7 +2274,9 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
         <input type="text" class="form-input" id="playerName" placeholder="Sarah Johnson">
       </div>
     </div>
-    <button class="btn btn-primary btn-block" id="addPlayerBtn"><svg class="icon"><use href="#i-plus"/></svg>Add player</button>
+    <div class="form-hint">Saved as first name and last initial, like "Sarah J."</div>
+    <button class="btn btn-primary btn-block" id="addPlayerBtn"><svg class="icon"><use href="#i-plus"/></svg><span id="addPlayerLabel">Add player</span></button>
+    <button class="btn btn-block" id="cancelEditPlayerBtn" style="display:none;margin-top:8px">Cancel edit</button>
     <div class="roster-list" id="rosterList"></div>
   </div>
 </div>
@@ -2391,6 +2419,16 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<div id="organizerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Organizer</h2>
+      <button class="close-btn" id="closeOrganizerModal" aria-label="Close">&times;</button>
+    </div>
+    <div class="org-panel" id="organizerPanel"></div>
+  </div>
+</div>
+
 <div id="savedMatchesModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -2415,6 +2453,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous" onload="window.sbLibReady=true; if (window.initCloud) initCloud();" onerror="window.sbLibFailed=true; if (window.cloudLibFailed) cloudLibFailed();"></script>
 <script>
 const STORAGE_KEY = 'vb-dashboard-data';
 const SAVED_ROSTERS_KEY = 'vb-saved-rosters';
@@ -2451,8 +2490,13 @@ let rallyToDelete = null;
 function init() {
   applyAppName();
   loadState();
+  loadCloudCache();
   setupEventListeners();
   renderAll();
+  appReady = true;
+  if (window.sbLibReady) initCloud();
+  else if (window.sbLibFailed) cloudLibFailed();
+  renderCloud();
 }
 
 function setupEventListeners() {
@@ -2502,6 +2546,14 @@ function setupEventListeners() {
   on('matchSettingsBtn', () => openMatchSettings());
   on('newMatchBtn', newMatch);
   on('savedMatchesBtn', openSavedMatches);
+  on('shareAppBtn', shareApp);
+  on('organizerBtn', openOrganizer);
+  on('closeOrganizerModal', () => closeModal('organizerModal'));
+  on('cancelEditPlayerBtn', cancelEditPlayer);
+  window.addEventListener('online', () => refreshCloud());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - cloud.lastRefresh > 60000) refreshCloud();
+  });
   on('closeSavedMatches', () => closeModal('savedMatchesModal'));
   document.querySelectorAll('.ptab').forEach(b => b.addEventListener('click', () => {
     playerScope = b.dataset.scope;
@@ -2901,16 +2953,19 @@ function openRosterManager() {
 
 function addPlayer() {
   const number = document.getElementById('playerNumber').value.trim();
-  const name = document.getElementById('playerName').value.trim();
+  const name = shortName(document.getElementById('playerName').value);
 
   if (!number || !name) {
     return;
   }
 
+  if (isOrganizer()) { saveTeamPlayer(number, name); return; }
+
   appState.roster.push({
     id: Date.now().toString(36) + Math.random().toString(36).substr(2),
     number,
-    name
+    name,
+    ...(teamRosterActive() ? { guest: true } : {})
   });
 
   saveState();
@@ -2959,6 +3014,7 @@ function confirmDelete() {
 function renderRosterList() {
   const list = document.getElementById('rosterList');
   list.innerHTML = '';
+  renderRosterNote();
 
   if (appState.roster.length === 0) {
     list.innerHTML = '<p class="empty-state">No players added yet</p>';
@@ -2969,13 +3025,23 @@ function renderRosterList() {
     .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0))
     .forEach(p => {
       const item = document.createElement('div');
-      item.className = 'roster-item';
-      item.innerHTML = `<span class="roster-num">${esc(p.number)}</span><span class="player-name">${esc(p.name)}</span>`;
+      item.className = 'roster-item' + (cloud.editing === p.id ? ' editing' : '');
+      const tag = p.guest ? '<span class="roster-tag">this phone</span>' : '';
+      item.innerHTML = `<span class="roster-num">${esc(p.number)}</span><span class="player-name">${esc(p.name)}${tag}</span>`;
+      if (p.team && isOrganizer()) {
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-sm';
+        editBtn.setAttribute('aria-label', `Edit ${p.name}`);
+        editBtn.innerHTML = '<svg class="icon"><use href="#i-edit"/></svg>';
+        editBtn.addEventListener('click', () => startEditPlayer(p));
+        item.appendChild(editBtn);
+      }
+      if (p.team && !isOrganizer()) { list.appendChild(item); return; }   // team roster: organizer only
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'btn btn-sm btn-danger';
       deleteBtn.setAttribute('aria-label', `Remove ${p.name}`);
       deleteBtn.innerHTML = '<svg class="icon"><use href="#i-trash"/></svg>';
-      deleteBtn.addEventListener('click', () => deletePlayer(p.id));
+      deleteBtn.addEventListener('click', () => (p.team ? removeTeamPlayer(p) : deletePlayer(p.id)));
       item.appendChild(deleteBtn);
       list.appendChild(item);
     });
@@ -4682,6 +4748,7 @@ async function clearAllData() {
 
   saveMatchHistory([]);
   saveState();
+  applyCloudRoster(cloud.players);   // the team roster comes straight back
   renderAll();
   showToast('All match data cleared');
 }
@@ -4816,7 +4883,7 @@ function showView(name) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (name === 'stats') renderMomentumChart();
-  if (name === 'settings') { renderSavedRostersList(); updateSavedMatchesSub(); }
+  if (name === 'settings') { renderSavedRostersList(); updateSavedMatchesSub(); renderCloud(); }
   if (name === 'players') renderPlayerCards();
   renderMomentum();
   // Empty court: arm P1 so tapping bench players fills the court in order
@@ -5414,6 +5481,464 @@ async function updateWakeLock() {
     }
   } catch (_) {
     wakeLock = null;
+  }
+}
+
+
+/* ---------- Cloud: organizer sign-in, team roster, share app (Supabase) ---------- */
+// Public project URL + publishable key: designed to be public. Who can change
+// what is decided by the database's security rules (supabase/schema.sql):
+// anyone can read; only the organizer, signed in with a PIN, can write.
+const SUPABASE_URL = 'https://yuxfycdfhebalyklsoqg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uKRNXZN9HCnTVPafyzD2ug_qXt-vd3l';
+const TEAM_NAME = 'JCVC';
+const CLOUD_ROSTER_KEY = 'vb-cloud-roster';   // last team roster read: { season, players, fetchedAt }
+const CLOUD_ME_KEY = 'vb-cloud-me';           // signed-in organizer, so no signal still shows it
+let appReady = false;
+const cloud = {
+  sb: null,            // Supabase client (null until the library loads)
+  libFailed: false,
+  me: null,            // { scorer_id, display_name, is_organizer } when signed in on this phone
+  organizer: null,     // { id, display_name, has_pin } from list_scorers
+  season: null,        // { id, name, starts_on, ends_on }
+  players: null,       // team roster from the cloud, or the cached copy
+  fetchedAt: null,
+  reachable: false,
+  loading: false,
+  lastRefresh: 0,
+  busy: false,
+  pinMsg: '',
+  editing: null        // team player id being edited in the roster modal
+};
+
+// "Maya Rodriguez" -> "Maya R."; a single name stays as typed.
+function shortName(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return parts.join('').slice(0, 30);
+  const initial = [...parts[parts.length - 1]][0].toUpperCase();
+  return (parts.slice(0, -1).join(' ') + ' ' + initial + '.').slice(0, 30);
+}
+
+function isOrganizer() { return !!(cloud.me && cloud.me.is_organizer); }
+function teamRosterActive() { return !!(cloud.players && cloud.players.length); }
+
+function loadCloudCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLOUD_ROSTER_KEY) || 'null');
+    if (c && Array.isArray(c.players)) { cloud.players = c.players; cloud.season = c.season || null; cloud.fetchedAt = c.fetchedAt || null; }
+    cloud.me = JSON.parse(localStorage.getItem(CLOUD_ME_KEY) || 'null');
+  } catch (e) { /* no cache yet */ }
+}
+
+function setCloudMe(me) {
+  cloud.me = me && me.is_organizer ? { scorer_id: me.scorer_id, display_name: me.display_name, is_organizer: true } : null;
+  try {
+    if (cloud.me) localStorage.setItem(CLOUD_ME_KEY, JSON.stringify(cloud.me));
+    else localStorage.removeItem(CLOUD_ME_KEY);
+  } catch (e) { /* storage full: still signed in for this visit */ }
+}
+
+function cloudLibFailed() {
+  cloud.libFailed = true;
+  renderCloud();
+}
+
+// Called by the library's onload and by init(); safe to call twice.
+async function initCloud() {
+  if (!appReady || cloud.sb || !window.supabase || !window.supabase.createClient) return;
+  cloud.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rl-cloud-session-v1' }
+  });
+  await refreshCloud();
+}
+
+async function refreshCloud() {
+  if (!cloud.sb || cloud.loading) return;
+  cloud.loading = true;
+  cloud.lastRefresh = Date.now();
+  try {
+    // Signed in? Only a 401/403 answer signs the phone out; no signal never does.
+    const { data: sess } = await cloud.sb.auth.getSession();
+    if (sess && sess.session) {
+      const { data, error, status } = await cloud.sb.rpc('my_scorer');
+      if (error && (status === 401 || status === 403)) {
+        await cloud.sb.auth.signOut({ scope: 'local' });
+        setCloudMe(null);
+      } else if (error) {
+        throw error;
+      } else {
+        setCloudMe(data);
+      }
+    } else {
+      setCloudMe(null);
+    }
+
+    const { data: list, error: listErr } = await cloud.sb.rpc('list_scorers');
+    if (listErr) throw listErr;
+    cloud.organizer = (list || []).find(x => x.is_organizer) || null;
+
+    const { data: seasons, error: seasonErr } = await cloud.sb.from('seasons')
+      .select('id,name,starts_on,ends_on').eq('is_current', true).limit(1);
+    if (seasonErr) throw seasonErr;
+    cloud.season = (seasons && seasons[0]) || null;
+
+    let players = [];
+    if (cloud.season) {
+      const { data: rows, error: playerErr } = await cloud.sb.from('players')
+        .select('id,number,name').eq('season_id', cloud.season.id).eq('active', true);
+      if (playerErr) throw playerErr;
+      players = (rows || []).map(x => ({ id: x.id, number: String(x.number), name: x.name }));
+    }
+    cloud.players = players;
+    cloud.fetchedAt = new Date().toISOString();
+    cloud.reachable = true;
+    try {
+      localStorage.setItem(CLOUD_ROSTER_KEY, JSON.stringify({ season: cloud.season, players, fetchedAt: cloud.fetchedAt }));
+    } catch (e) { /* storage full: roster still applied for this visit */ }
+    applyCloudRoster(players);
+  } catch (e) {
+    cloud.reachable = false;
+  }
+  cloud.loading = false;
+  renderCloud();
+}
+
+// Swap every reference to a player id in the current match (ids change when a
+// phone's own player becomes the team player with the same jersey number).
+function remapPlayerIds(map) {
+  if (!Object.keys(map).length) return;
+  const m = id => (id && map[id]) || id;
+  const fixAt = at => { if (at) { if (at.onCourt) at.onCourt = at.onCourt.map(m); at.libero = m(at.libero); } };
+  appState.events.forEach(e => { e.playerId = m(e.playerId); fixAt(e.rotationAtEvent); });
+  appState.rallies.forEach(r => {
+    fixAt(r.rotationAtRally);
+    Object.values(r.tags || {}).forEach(t => { if (t) t.playerId = m(t.playerId); });
+  });
+  Object.values(appState.currentTags || {}).forEach(t => { if (t) t.playerId = m(t.playerId); });
+  appState.lineup.onCourt = appState.lineup.onCourt.map(m);
+  appState.lineup.libero = m(appState.lineup.libero);
+  appState.setterId = m(appState.setterId);
+  appState.lastSelectedPlayer = m(appState.lastSelectedPlayer);
+}
+
+function playerUsedInMatch(id) {
+  return appState.lineup.onCourt.includes(id) || appState.lineup.libero === id ||
+    appState.events.some(e => e.playerId === id) ||
+    appState.rallies.some(r => r.rotationAtRally && ((r.rotationAtRally.onCourt || []).includes(id) || r.rotationAtRally.libero === id));
+}
+
+// The team roster from the cloud becomes this phone's roster. A phone-only
+// player with the same jersey number turns into that team player; other
+// phone-only players stay as "this phone" guests.
+function applyCloudRoster(players) {
+  if (!players || !players.length) return;
+  const team = [...players]
+    .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0))
+    .map(x => ({ id: x.id, number: x.number, name: x.name, team: true }));
+  const teamIds = new Set(team.map(x => x.id));
+  const byNumber = new Map(team.map(x => [x.number, x.id]));
+  const remap = {};
+  const extras = [];
+  appState.roster.forEach(p => {
+    if (teamIds.has(p.id)) return;
+    const teamId = byNumber.get(String(p.number));
+    if (teamId) { remap[p.id] = teamId; return; }
+    if (p.team && !playerUsedInMatch(p.id)) return;          // taken off the team roster
+    extras.push({ id: p.id, number: String(p.number), name: p.name, guest: true });
+  });
+  const next = [...team, ...extras];
+  const teamNameNeeded = !appState.meta.teamName || appState.meta.teamName === 'Our Team';
+  if (JSON.stringify(next) === JSON.stringify(appState.roster) && !Object.keys(remap).length && !teamNameNeeded) return;
+  remapPlayerIds(remap);
+  appState.roster = next;
+  if (teamNameNeeded) appState.meta.teamName = TEAM_NAME;
+  saveState();
+  renderAll();
+}
+
+function renderCloud() {
+  const status = document.getElementById('cloudStatus');
+  if (!status) return;
+  const dot = document.getElementById('cloudDot');
+  const n = cloud.players ? cloud.players.length : 0;
+  const seasonText = cloud.season ? `${TEAM_NAME} · ${cloud.season.name} season` : TEAM_NAME;
+  let text, state = '';
+  if (cloud.reachable) {
+    state = 'on';
+    text = n ? `${seasonText} · ${n} player${n === 1 ? '' : 's'} on the team roster` : `${seasonText} · the team roster is empty`;
+  } else if (cloud.libFailed || (cloud.sb && !cloud.loading)) {
+    state = 'off';
+    text = "Can't reach the team database right now (no signal?). Scoring works as normal." +
+      (n ? ' Using the team roster saved on this phone.' : '');
+  } else {
+    text = 'Connecting to the team database…';
+  }
+  status.textContent = text;
+  dot.className = 'cloud-dot' + (state ? ' ' + state : '');
+
+  document.getElementById('organizerTitle').textContent = isOrganizer() ? `Signed in as ${cloud.me.display_name}` : 'Organizer sign-in';
+  document.getElementById('organizerSub').textContent = isOrganizer()
+    ? 'Organizer: edit the team roster in Lineup → Manage roster'
+    : 'Only the organizer changes the team roster and uploads';
+
+  if (document.getElementById('organizerModal').classList.contains('active')) renderOrganizerPanel();
+  if (document.getElementById('rosterModal').classList.contains('active')) renderRosterList();
+}
+
+function renderRosterNote() {
+  const note = document.getElementById('rosterNote');
+  if (!note) return;
+  if (isOrganizer()) {
+    note.innerHTML = cloud.reachable
+      ? `<b>Team roster</b> (${esc(TEAM_NAME)}${cloud.season ? ' ' + esc(cloud.season.name) : ''}). Changes are saved for everyone with the app.`
+      : `<b>Team roster.</b> No signal: changes to the team roster have to wait.`;
+  } else if (teamRosterActive()) {
+    note.innerHTML = `<b>Team roster</b> set by the organizer. Players you add here stay on this phone only.`;
+  } else {
+    note.innerHTML = '';
+  }
+  const editing = !!cloud.editing;
+  document.getElementById('addPlayerLabel').textContent = editing ? 'Save changes' : 'Add player';
+  document.getElementById('cancelEditPlayerBtn').style.display = editing ? '' : 'none';
+}
+
+const CLOUD_ERRORS = {
+  not_organizer: 'Only the organizer can do that. Sign in again in Settings.',
+  number_format: 'Jersey numbers are 1 or 2 digits.',
+  number_taken: 'That jersey number is already on the team roster.',
+  name_format: 'Names are 1 to 30 characters.',
+  name_taken: 'That name is already in use.',
+  no_season: 'There is no current season in the database.',
+  unknown_player: 'That player is no longer on the team roster.'
+};
+
+// Runs an organizer function. Returns the answer when ok, else shows why.
+async function organizerCall(fn, args) {
+  if (!cloud.sb || !cloud.reachable) { showToast("No signal: the team database can't change right now", 'bad'); return null; }
+  try {
+    const { data, error, status } = await cloud.sb.rpc(fn, args);
+    if (error && (status === 401 || status === 403)) { setCloudMe(null); renderCloud(); showToast(CLOUD_ERRORS.not_organizer, 'bad'); return null; }
+    if (error) throw error;
+    if (data && data.ok) return data;
+    if (data && data.error === 'not_organizer') { setCloudMe(null); renderCloud(); }
+    showToast(CLOUD_ERRORS[data && data.error] || 'Something went wrong. Try again.', 'bad');
+  } catch (e) {
+    showToast("Couldn't reach the team database. Check your signal and try again.", 'bad');
+  }
+  return null;
+}
+
+async function saveTeamPlayer(number, name) {
+  if (!/^[0-9]{1,2}$/.test(number)) { showToast(CLOUD_ERRORS.number_format, 'bad'); return; }
+  const editing = cloud.editing;
+  const res = await organizerCall('admin_save_player', { p_player: editing, p_number: number, p_name: name });
+  if (!res) return;
+  cloud.editing = null;
+  document.getElementById('playerNumber').value = '';
+  document.getElementById('playerName').value = '';
+  await refreshCloud();
+  renderRosterList();
+  showToast(editing ? `Saved #${number} ${name}` : `Added #${number} ${name} to the team roster`);
+}
+
+function startEditPlayer(p) {
+  cloud.editing = p.id;
+  document.getElementById('playerNumber').value = p.number;
+  document.getElementById('playerName').value = p.name;
+  renderRosterList();
+  document.getElementById('playerName').focus();
+}
+
+function cancelEditPlayer() {
+  cloud.editing = null;
+  document.getElementById('playerNumber').value = '';
+  document.getElementById('playerName').value = '';
+  renderRosterList();
+}
+
+async function removeTeamPlayer(p) {
+  closeModal('rosterModal');
+  const ok = await customConfirm('Remove from team?', `Take #${p.number} ${p.name} off the ${TEAM_NAME} team roster for everyone? Their stats in past matches are kept.`, { confirmText: 'Remove', danger: true });
+  if (ok && await organizerCall('admin_remove_player', { p_player: p.id })) {
+    if (cloud.editing === p.id) cancelEditPlayer();
+    await refreshCloud();
+    showToast(`#${p.number} ${p.name} removed from the team roster`);
+  }
+  openRosterManager();
+}
+
+// First-time setup: send this phone's roster up as the team roster.
+async function copyRosterToTeam() {
+  const mine = appState.roster.filter(p => !p.team);
+  if (!mine.length || cloud.busy) return;
+  cloud.busy = true;
+  renderOrganizerPanel();
+  let added = 0;
+  const failed = [];
+  for (const p of mine) {
+    const res = await organizerCall('admin_save_player', { p_player: null, p_number: String(p.number).trim(), p_name: shortName(p.name) });
+    if (res) added++; else failed.push(`#${p.number}`);
+  }
+  cloud.busy = false;
+  await refreshCloud();
+  showToast(failed.length ? `Added ${added}; not added: ${failed.join(', ')}` : `Added ${added} players to the team roster`, failed.length ? 'bad' : 'good');
+}
+
+function openOrganizer() {
+  cloud.pinMsg = '';
+  renderOrganizerPanel();
+  openModal('organizerModal');
+  if (cloud.sb && !cloud.loading && (!cloud.reachable || !cloud.organizer)) refreshCloud();
+}
+
+function renderOrganizerPanel() {
+  const panel = document.getElementById('organizerPanel');
+  if (!panel) return;
+  const msg = cloud.pinMsg ? `<div class="org-msg bad">${esc(cloud.pinMsg)}</div>` : '';
+  const offline = `<div class="org-msg">Can't reach the team database right now (no signal?). Scoring still works and stays on this phone.</div>`;
+
+  if (isOrganizer()) {
+    const mine = appState.roster.filter(p => !p.team).length;
+    panel.innerHTML = msg + `
+      <div class="org-msg">Signed in as <b>${esc(cloud.me.display_name)}</b> (organizer) on this phone.</div>
+      ${cloud.reachable ? `
+        <label class="form-label" for="orgName">Your name in the app</label>
+        <div class="org-row"><input class="form-input" id="orgName" maxlength="30" value="${esc(cloud.me.display_name)}"><button class="btn" id="orgRenameBtn">Save</button></div>
+        <button class="btn btn-block" id="orgRosterBtn"><svg class="icon"><use href="#i-users"/></svg>Edit the team roster</button>
+        ${!teamRosterActive() && mine ? `<button class="btn btn-primary btn-block" id="orgCopyBtn" ${cloud.busy ? 'disabled' : ''}>Copy this phone's ${mine} players to the team roster</button>` : ''}
+      ` : offline}
+      <button class="btn btn-block" id="orgSignOutBtn">Sign out</button>`;
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+    on('orgRenameBtn', renameOrganizer);
+    on('orgRosterBtn', () => { closeModal('organizerModal'); openRosterManager(); });
+    on('orgCopyBtn', copyRosterToTeam);
+    on('orgSignOutBtn', organizerSignOut);
+    return;
+  }
+  if (!cloud.sb) {
+    panel.innerHTML = cloud.libFailed
+      ? offline + `<button class="btn btn-block" onclick="location.reload()">Try again</button>`
+      : `<div class="org-msg">Connecting…</div>`;
+    return;
+  }
+  if (!cloud.reachable || !cloud.organizer) {
+    panel.innerHTML = (cloud.loading ? `<div class="org-msg">Connecting…</div>` : offline) +
+      `<button class="btn btn-block" id="orgRetryBtn">Try again</button>`;
+    document.getElementById('orgRetryBtn').addEventListener('click', () => refreshCloud());
+    return;
+  }
+  const setting = !cloud.organizer.has_pin;
+  panel.innerHTML = msg + `
+    <div class="org-msg">${setting
+      ? 'Choose a 4-digit PIN for the organizer. You will use it to sign in on this phone or a new one. Keep it to yourself.'
+      : 'Enter the organizer PIN. Signing in lets this phone change the team roster and upload matches.'}</div>
+    <input class="form-input org-pin" id="orgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="PIN">
+    ${setting ? `<input class="form-input org-pin" id="orgPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Type the PIN again"><div class="org-msg">Type it again to confirm.</div>` : ''}
+    <button class="btn btn-primary btn-block" id="orgPinBtn" ${cloud.busy ? 'disabled' : ''}>${setting ? 'Save PIN and sign in' : 'Sign in'}</button>
+    <div class="org-msg">Parents don't need this: anyone with the app can view.</div>`;
+  document.getElementById('orgPinBtn').addEventListener('click', submitOrganizerPin);
+  ['orgPin', 'orgPin2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') submitOrganizerPin(); });
+  });
+  const pin = document.getElementById('orgPin');
+  if (pin && !cloud.busy) pin.focus();
+}
+
+async function ensureAnonSession() {
+  const { data } = await cloud.sb.auth.getSession();
+  if (data && data.session) return;
+  const { error } = await cloud.sb.auth.signInAnonymously();
+  if (error) throw error;
+}
+
+async function submitOrganizerPin() {
+  if (!cloud.sb || !cloud.organizer || cloud.busy) return;
+  const pin = (document.getElementById('orgPin') || {}).value || '';
+  const pin2El = document.getElementById('orgPin2');
+  if (!/^[0-9]{4}$/.test(pin)) { cloud.pinMsg = 'The PIN must be exactly 4 digits.'; renderOrganizerPanel(); return; }
+  if (pin2El && pin2El.value !== pin) { cloud.pinMsg = "The two PINs don't match. Try again."; renderOrganizerPanel(); return; }
+  cloud.busy = true;
+  cloud.pinMsg = '';
+  renderOrganizerPanel();
+  try {
+    await ensureAnonSession();
+    const fn = cloud.organizer.has_pin ? 'scorer_sign_in' : 'scorer_set_pin';
+    const { data, error } = await cloud.sb.rpc(fn, { p_scorer: cloud.organizer.id, p_pin: pin });
+    if (error) throw error;
+    if (data && data.ok) {
+      setCloudMe(data);
+      cloud.organizer.has_pin = true;
+      cloud.busy = false;
+      showToast(`Signed in as ${data.display_name}`);
+      renderCloud();
+      await refreshCloud();
+      return;
+    }
+    const err = data && data.error;
+    if (err === 'wrong_pin') cloud.pinMsg = `Wrong PIN. ${data.attempts_left} ${data.attempts_left === 1 ? 'try' : 'tries'} left before a 15-minute lock.`;
+    else if (err === 'locked') cloud.pinMsg = 'Too many wrong PINs. Sign-in is locked until ' +
+      new Date(data.locked_until).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + '.';
+    else if (err === 'needs_pin') { cloud.organizer.has_pin = false; cloud.pinMsg = 'The PIN was reset. Choose a new one below.'; }
+    else if (err === 'already_has_pin') { cloud.organizer.has_pin = true; cloud.pinMsg = 'A PIN is already set. Enter it to sign in.'; }
+    else cloud.pinMsg = 'Sign-in failed. Please try again.';
+  } catch (e) {
+    cloud.pinMsg = "Couldn't reach the team database. Check your signal and try again.";
+  }
+  cloud.busy = false;
+  renderOrganizerPanel();
+}
+
+async function renameOrganizer() {
+  const name = document.getElementById('orgName').value.trim();
+  if (!name || name === cloud.me.display_name) return;
+  if (await organizerCall('admin_rename_scorer', { p_scorer: cloud.me.scorer_id, p_name: name })) {
+    setCloudMe({ ...cloud.me, display_name: name });
+    showToast('Name saved');
+    await refreshCloud();
+  }
+}
+
+async function organizerSignOut() {
+  if (cloud.sb) {
+    try { await cloud.sb.rpc('scorer_sign_out'); } catch (e) { /* signed out on this phone below either way */ }
+    try { await cloud.sb.auth.signOut({ scope: 'local' }); } catch (e) { /* ignore */ }
+  }
+  setCloudMe(null);
+  cloud.editing = null;
+  cloud.pinMsg = '';
+  closeModal('organizerModal');
+  showToast('Signed out');
+  renderCloud();
+  refreshCloud();
+}
+
+// The share sheet (Messages, Mail, …) with the app link and home screen steps.
+// A computer without one copies the message instead.
+function appLink() { return location.origin + location.pathname; }
+
+async function shareApp() {
+  const link = appLink();
+  const text = `Follow ${TEAM_NAME} volleyball in Rally Lab: the team roster, player stats and match scores.
+
+1. Open this link on your phone: ${link}
+   (On iPhone, open it in Safari.)
+
+2. Add it to your home screen:
+   iPhone: tap the Share button, then "Add to Home Screen".
+   Android: in Chrome, tap the ⋮ menu, then "Add to Home screen".
+
+No sign-in needed.`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Rally Lab', text }); }
+    catch (e) { if (e && e.name !== 'AbortError') showToast("Couldn't open the share sheet", 'bad'); }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Invite copied: paste it into a text or email');
+  } catch (e) {
+    location.href = 'mailto:?subject=' + encodeURIComponent('Rally Lab: ' + TEAM_NAME + ' volleyball') + '&body=' + encodeURIComponent(text);
   }
 }
 

@@ -15,7 +15,10 @@ starts in January.
   `vb-dashboard-data` (current match, roster, lineup, settings) and
   `vb-saved-rosters`, plus `vb-match-history` (finished matches, kept when a
   new match starts; feeds the Season view on the Players screen until the
-  cloud season stats replace it). Keep old data loading: earlier event types (`stuff`,
+  cloud season stats replace it), `vb-cloud-roster` (last team roster read
+  from the cloud), `vb-cloud-me` (signed-in organizer, for no-signal use)
+  and `rl-cloud-session-v1` (Supabase session, written by the library).
+  Keep old data loading: earlier event types (`stuff`,
   `hands-on`, `success`, `receive-error`, `dt-error`, `net-touch`,
   `net-error`) still count in the stats.
 - Best of 3: sets 1–2 to 25, set 3 to 15, win by 2.
@@ -26,6 +29,11 @@ starts in January.
 2. Organizer sign-in (4-digit PIN hidden in Settings, Supabase anonymous
    sign-in), "Share app" link with Add to Home Screen steps (viewers need no
    PIN), organizer tools, JCVC roster in the cloud and cached on the phone.
+   **Shipped.** Settings → Team. The team roster replaces the phone roster
+   (`applyCloudRoster`); a phone player with the same jersey number becomes
+   that team player (ids remapped in the current match); other phone players
+   stay as "this phone" guests. Viewers never create a Supabase session; only
+   the organizer's sign-in does. Only a 401/403 answer signs a phone out.
 3. Guided match setup (opponent/event → who's here → lineup → first serve and
    setter), matches saved on the phone first then uploaded with `save_match`
    (version numbers only go up), live read-only viewing, "Counts toward
@@ -48,4 +56,8 @@ no direct write grants. Other phones can score locally but never upload.
 - After any change to `supabase/schema.sql`, run the local tests (see
   `supabase/SETUP.md`): every line must say PASS. The schema must stay safe
   to run twice.
-- Never test sign-in against the owner's real project with real names.
+- Never test sign-in against the owner's real project: use a simulated
+  Supabase in the browser test (real supabase-js, fake responses).
+- The Project URL and publishable key are in `index.html` (public by design).
+  The library loads from jsDelivr, pinned with an integrity hash, `async`;
+  the app must keep working when it can't load.
