@@ -49,6 +49,19 @@ starts in January.
    change, on `online`, after sign-in, retry every 30 s); `uploadedVersion`
    marks what the cloud has. Status in the top bar (`#syncPill`).
    3b (to do): live read-only viewing for parents.
+
+## Match reports
+- **Summary image** (PR: report image): `openReport(src)` from Stats
+  ("Share report") or a Saved matches row. `paintSummary` draws a 1080×1350
+  portrait card, dark theme (`reportTheme('dark')`). Shared with
+  `navigator.share({files})`, download fallback. Files are rendered when the
+  modal opens so the tap keeps the phone's share gesture.
+- **PDF** (Letter, light theme, 4 pages: summary, set by set, players,
+  rotations and errors). jsPDF 4.2.1 loads from jsDelivr with an integrity
+  hash only when a report opens (`loadJsPdf`); without signal the image still
+  works and the PDF button says "PDF needs signal the first time".
+- The momentum chart painter `paintMomentum` is shared by the Stats screen,
+  the image and the PDF.
 4. Season stats tab and past matches; season CSV.
 5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
    cron-job.org) like SK Bite Advisor.
