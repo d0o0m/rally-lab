@@ -7,8 +7,10 @@ starts in January.
 - **Single file:** the app is `index.html` (HTML, CSS, JS). No build step, no
   framework, no package.json. Keep it that way. Loading a pinned client
   library from a CDN `<script>` tag (with an integrity hash) is fine.
-- **Hosting:** GitHub Pages from `main`. Work on a branch; merge only when the
-  owner says so.
+- **Hosting:** GitHub Pages from `main`; merging to `main` deploys the app
+  live. **Never push straight to `main`.** Every change goes on a branch and
+  gets a pull request; the owner reviews, tests and merges it.
+  Keep one logical change per pull request.
 - **Phones first:** used courtside on a phone, often with poor gym signal.
   Recording must never wait on the network.
 - **Data on the phone (until the cloud phases ship):** localStorage keys

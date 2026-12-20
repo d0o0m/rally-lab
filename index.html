@@ -1561,6 +1561,20 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .saved-match .sm-text { flex: 1; min-width: 0; }
 .saved-match .sm-sub { font-size: 12px; color: var(--text-muted); }
 
+/* ---------- Stat help pop-up ---------- */
+[data-stat] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pc-v[data-stat] { border-radius: 8px; margin: -3px -4px; padding: 3px 4px; transition: background .15s; }
+.pc-v[data-stat]:active, .pc-v[data-stat]:hover { background: rgba(255,255,255,.06); }
+.kpi[data-stat]:active, .kpi[data-stat]:hover { border-color: var(--border-strong); }
+.pc-pts[data-stat]:active b { opacity: .7; }
+.sh-what { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
+.sh-box { padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px; }
+.sh-box-title { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
+.sh-box p { margin: 0; font-size: 14px; line-height: 1.45; }
+.sh-calc { font-variant-numeric: tabular-nums; }
+.sh-calc b { color: var(--us); }
+.pc-tip { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 10px; }
+
 /* ---------- Team / cloud ---------- */
 .cloud-status { padding: 0 16px 12px; font-size: 13px; color: var(--text-muted); display: flex; gap: 8px; align-items: flex-start; }
 .cloud-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--text-dim); }
@@ -2126,6 +2140,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
       </div>
       <div class="pcards" id="playerCards"></div>
       <div class="pc-idle" id="playerIdle"></div>
+      <div class="pc-tip" id="playerTip">Tap any number to see what it means.</div>
     </section>
 
     <!-- ================= SETTINGS ================= -->
@@ -2419,6 +2434,17 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<div id="statHelpModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title" id="statHelpTitle">Stat</h2>
+      <button class="close-btn" id="closeStatHelp" aria-label="Close">&times;</button>
+    </div>
+    <div id="statHelpBody"></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="closeStatHelp2">Got it</button></div>
+  </div>
+</div>
+
 <div id="organizerModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -2517,6 +2543,17 @@ function setupEventListeners() {
   on('psSub', () => { const pos = sheetState.pos; closeModal('playerSheet'); openSubstitution(pos); });
   on('psSetter', toggleSetter);
   on('closePassGuide', () => closeModal('passGuideModal'));
+  on('closeStatHelp', () => closeModal('statHelpModal'));
+  on('closeStatHelp2', () => closeModal('statHelpModal'));
+  document.getElementById('playerCards').addEventListener('click', e => {
+    const el = e.target.closest('[data-stat]');
+    const card = e.target.closest('[data-player]');
+    if (el && card) openStatHelp(el.dataset.stat, statCardData[card.dataset.player]);
+  });
+  document.getElementById('teamStats').addEventListener('click', e => {
+    const el = e.target.closest('[data-stat]');
+    if (el) openStatHelp(el.dataset.stat, statCardData.__team);
+  });
   on('closePassGuide2', () => closeModal('passGuideModal'));
   document.getElementById('passRowToggle').addEventListener('change', e => { appState.passRow = e.target.checked; saveState(); renderAll(); });
   on('dismissTimeout', () => { timeoutDismissedFor = document.getElementById('timeoutReasons').textContent.replace(/\d+/g, '#'); renderMomentum(); });
@@ -3427,8 +3464,10 @@ function renderTeamStats() {
   const passAtt = t.pass.att + te.receiveError;
   const passAvg = passAtt > 0 ? t.pass.sum / passAtt : null;
 
+  statCardData.__team = { s: t, team: true, pointsUs, rallies: appState.rallies.length, receiveErrors: te.receiveError };
+  const keys = { 'Points won': 'points-won', 'Kills': 'kills', 'Hitting': 'hitting', 'Aces': 'aces', 'Pass avg': 'pass-avg', 'Digs': 'digs', 'Blocks': 'blocks', 'Assists': 'assists' };
   const tile = (label, value, sub = '', bar = null) => `
-    <div class="kpi">
+    <div class="kpi" data-stat="${keys[label] || ''}">
       <div class="kpi-label">${label}</div>
       <div class="kpi-value">${value}</div>
       ${sub ? `<div class="kpi-sub">${sub}</div>` : ''}
@@ -3694,7 +3733,7 @@ function renderPlayerCards() {
   const active = roster.filter(p => per[p.id] && per[p.id].list.some(hasStats));
   const idle = roster.filter(p => !active.includes(p));
 
-  const v = (value, label, dim = false) => `<div class="pc-v${dim ? ' dim' : ''}"><b>${value}</b><span>${label}</span></div>`;
+  const v = (value, label, dim = false, key = '') => `<div class="pc-v${dim ? ' dim' : ''}"${key ? ` data-stat="${key}"` : ''}><b>${value}</b><span>${label}</span></div>`;
   const row = (cls, label, vals) => `<div class="pc-row ${cls}"><div class="pc-label">${label}</div><div class="pc-vals">${vals}</div></div>`;
   const perSet = (n, sets) => sets ? (n / sets).toFixed(2) : '—';
 
@@ -3702,16 +3741,17 @@ function renderPlayerCards() {
     const e = per[p.id];
     const s = sumPlayerStats(e.list);
     const nMatches = e.list.length;
+    statCardData[p.id] = { s, sets: e.sets, name: p.name, matches: nMatches, scope: playerScope };
     const hit = s.attacks.a ? hitStr((s.attacks.k - s.attacks.e) / s.attacks.a) : '—';
     const serveIn = s.serves.att ? Math.round((s.serves.att - s.serves.err) / s.serves.att * 100) + '%' : '—';
     const rows = [];
-    if (s.attacks.a) rows.push(row('sec-attack', 'Attack', v(s.attacks.k, 'kills') + v(s.attacks.e, 'errors', !s.attacks.e) + v(s.attacks.a, 'att') + v(hit, 'hitting') + v(perSet(s.attacks.k, e.sets), 'per set')));
-    if (s.serves.att) rows.push(row('sec-serve', 'Serve', v(s.serves.ace, 'aces', !s.serves.ace) + v(s.serves.err, 'errors', !s.serves.err) + v(s.serves.att, 'serves') + v(serveIn, 'in')));
-    if (s.pass.att) rows.push(row('sec-pass', 'Pass', v(s.pass.avg.toFixed(2), 'average') + v(s.pass.att, 'passes') + v(s.pass.zero, 'aced', !s.pass.zero)));
-    if (s.blocks.solo || s.blocks.assist || s.blocks.touch || s.blocks.err) rows.push(row('sec-block', 'Block', v(fmtHalf(s.blocks.total), 'blocks', !s.blocks.total) + v(s.blocks.solo, 'solo', !s.blocks.solo) + v(s.blocks.assist, 'assist', !s.blocks.assist) + v(s.blocks.touch, 'touch', !s.blocks.touch) + v(s.blocks.err, 'errors', !s.blocks.err)));
-    if (s.digs) rows.push(row('sec-dig', 'Dig', v(s.digs, 'digs') + v(perSet(s.digs, e.sets), 'per set')));
-    if (s.assists) rows.push(row('sec-set', 'Set', v(s.assists, 'assists') + v(perSet(s.assists, e.sets), 'per set')));
-    rows.push(row('sec-err', 'Errors', v(s.errors, 'total', !s.errors) + v(s.bhe, 'handling', !s.bhe) + v(s.viol, 'net/line', !s.viol) + v(perSet(s.errors, e.sets), 'per set', !s.errors)));
+    if (s.attacks.a) rows.push(row('sec-attack', 'Attack', v(s.attacks.k, 'kills', false, 'kills') + v(s.attacks.e, 'errors', !s.attacks.e, 'attack-errors') + v(s.attacks.a, 'att', false, 'attempts') + v(hit, 'hitting', false, 'hitting') + v(perSet(s.attacks.k, e.sets), 'per set', false, 'kills-per-set')));
+    if (s.serves.att) rows.push(row('sec-serve', 'Serve', v(s.serves.ace, 'aces', !s.serves.ace, 'aces') + v(s.serves.err, 'errors', !s.serves.err, 'serve-errors') + v(s.serves.att, 'serves', false, 'serves') + v(serveIn, 'in', false, 'serve-in')));
+    if (s.pass.att) rows.push(row('sec-pass', 'Pass', v(s.pass.avg.toFixed(2), 'average', false, 'pass-avg') + v(s.pass.att, 'passes', false, 'passes') + v(s.pass.zero, 'aced', !s.pass.zero, 'pass-aced')));
+    if (s.blocks.solo || s.blocks.assist || s.blocks.touch || s.blocks.err) rows.push(row('sec-block', 'Block', v(fmtHalf(s.blocks.total), 'blocks', !s.blocks.total, 'blocks') + v(s.blocks.solo, 'solo', !s.blocks.solo, 'block-solo') + v(s.blocks.assist, 'assist', !s.blocks.assist, 'block-assist') + v(s.blocks.touch, 'touch', !s.blocks.touch, 'block-touch') + v(s.blocks.err, 'errors', !s.blocks.err, 'block-errors')));
+    if (s.digs) rows.push(row('sec-dig', 'Dig', v(s.digs, 'digs', false, 'digs') + v(perSet(s.digs, e.sets), 'per set', false, 'digs-per-set')));
+    if (s.assists) rows.push(row('sec-set', 'Set', v(s.assists, 'assists', false, 'assists') + v(perSet(s.assists, e.sets), 'per set', false, 'assists-per-set')));
+    rows.push(row('sec-err', 'Errors', v(s.errors, 'total', !s.errors, 'errors') + v(s.bhe, 'handling', !s.bhe, 'handling') + v(s.viol, 'net/line', !s.viol, 'net-line') + v(perSet(s.errors, e.sets), 'per set', !s.errors, 'errors-per-set')));
 
     const recent = playerScope === 'season' && nMatches > 1 ? `
       <div class="pc-recent">
@@ -3731,13 +3771,14 @@ function renderPlayerCards() {
         <div class="pc-head">
           <div class="pc-jersey">${esc(p.number)}</div>
           <div><div class="pc-name">${esc(p.name)}${p.id === appState.setterId ? ' <span class="setter-tag">S</span>' : ''}</div><div class="pc-sub">${scopeText}</div></div>
-          <div class="pc-pts"><b>${fmtHalf(s.points)}</b><span>points</span></div>
+          <div class="pc-pts" data-stat="points"><b>${fmtHalf(s.points)}</b><span>points</span></div>
         </div>
         <div class="pc-rows">${rows.join('')}</div>
         ${recent}
       </div>`;
   }).join('');
 
+  document.getElementById('playerTip').style.display = active.length ? '' : 'none';
   const idleEl = document.getElementById('playerIdle');
   if (!roster.length) {
     wrap.innerHTML = '<div class="card"><p class="empty-state">Add players on the Lineup screen to see their cards.</p></div>';
@@ -5484,6 +5525,107 @@ async function updateWakeLock() {
   }
 }
 
+
+/* ---------- Stat help: tap a number for what it means ---------- */
+const statCardData = {};   // player id (or __team) -> numbers behind the card on screen
+
+const STAT_HELP = {
+  'points': { title: 'Points', what: 'Points this player won for the team on their own: kills, aces and stuff blocks.',
+    how: 'Kills + aces + solo blocks + ½ for each block assist (two players share a stuff block).',
+    calc: d => `${d.s.attacks.k} kills + ${d.s.serves.ace} aces + ${d.s.blocks.solo} solo blocks + ½ × ${d.s.blocks.assist} block assists = <b>${fmtHalf(d.s.points)}</b> points` },
+  'points-won': { title: 'Points won', what: 'Every rally your team won this match, including points from the other team\'s errors.',
+    how: 'Counted from the score buttons.',
+    calc: d => `<b>${d.pointsUs}</b> of ${d.rallies} rallies won` },
+  'kills': { title: 'Kills', what: 'An attack that wins the point straight away: it lands on their side, or they touch it but can\'t keep it in play.',
+    how: 'Tap Attack → Kill on the player\'s card during the rally.',
+    calc: d => `<b>${d.s.attacks.k}</b> kills from ${d.s.attacks.a} attacks` },
+  'attack-errors': { title: 'Attack errors', what: 'An attack that loses the point: hit out, into the net, or blocked straight back down for a stuff.',
+    how: 'Each one gives the other team a point.',
+    calc: d => `<b>${d.s.attacks.e}</b> errors from ${d.s.attacks.a} attacks` },
+  'attempts': { title: 'Attack attempts', what: 'Every swing at the ball to attack it: kills, errors, and attacks the other team kept in play.',
+    how: 'Kills + errors + attempts still in play.',
+    calc: d => `${d.s.attacks.k} kills + ${d.s.attacks.e} errors + ${d.s.attacks.a - d.s.attacks.k - d.s.attacks.e} kept in play = <b>${d.s.attacks.a}</b>` },
+  'hitting': { title: 'Hitting percentage', what: 'How well a hitter turns swings into points, after taking away their errors. Shown like .250, which means 25%.',
+    how: '(Kills − errors) ÷ attempts. Roughly: above .200 is good and above .300 is excellent for a high-school hitter. Can go below zero.',
+    calc: d => d.s.attacks.a ? `(${d.s.attacks.k} kills − ${d.s.attacks.e} errors) ÷ ${d.s.attacks.a} attempts = <b>${hitStr((d.s.attacks.k - d.s.attacks.e) / d.s.attacks.a)}</b>` : '' },
+  'kills-per-set': { title: 'Kills per set', what: 'Average kills in each set played, so players who played different amounts can be compared fairly.',
+    how: 'Kills ÷ sets played. A set counts if the player was on court for a rally or logged a stat in it.',
+    calc: d => d.sets ? `${d.s.attacks.k} kills ÷ ${d.sets} sets = <b>${(d.s.attacks.k / d.sets).toFixed(2)}</b>` : '' },
+  'aces': { title: 'Aces', what: 'A serve that wins the point straight away: it lands untouched, or the passer can\'t keep it in play.',
+    how: 'Tap Serve → Ace.',
+    calc: d => `<b>${d.s.serves.ace}</b> aces from ${d.s.serves.att} serves` },
+  'serve-errors': { title: 'Serve errors', what: 'A serve into the net or out of bounds (or a foot fault). It gives the other team the point.',
+    how: 'Tap Serve → Error.',
+    calc: d => `<b>${d.s.serves.err}</b> errors from ${d.s.serves.att} serves` },
+  'serves': { title: 'Serves', what: 'Every serve: aces, errors, and serves the other team passed.',
+    how: 'Aces + errors + serves in play.',
+    calc: d => `<b>${d.s.serves.att}</b> serves` },
+  'serve-in': { title: 'Serves in', what: 'How often the serve goes in. Missed serves give away free points, so steady servers matter.',
+    how: '(Serves − errors) ÷ serves. 90% or better is a good target.',
+    calc: d => d.s.serves.att ? `(${d.s.serves.att} − ${d.s.serves.err} errors) ÷ ${d.s.serves.att} serves = <b>${Math.round((d.s.serves.att - d.s.serves.err) / d.s.serves.att * 100)}%</b>` : '' },
+  'pass-avg': { title: 'Pass average', what: 'How good the first touch is when the other team serves. Each pass gets 3 (perfect, right to the setter), 2 (good), 1 (poor, only a high ball possible) or 0 (aced or shanked).',
+    how: 'All the grades added up ÷ number of passes. Around 2.0 is solid; 2.3 or higher is excellent.',
+    calc: d => { const n = d.s.pass.att + (d.team ? d.receiveErrors || 0 : 0); return n ? `${d.s.pass.sum} grade points ÷ ${n} passes = <b>${(d.s.pass.sum / n).toFixed(2)}</b>` : ''; } },
+  'passes': { title: 'Passes', what: 'Serves this player passed (serve receive).',
+    how: 'Tap a grade (3, 2, 1, 0) under the court, then the passer.',
+    calc: d => `<b>${d.s.pass.att}</b> passes` },
+  'pass-aced': { title: 'Aced (0 passes)', what: 'Serves this player couldn\'t keep in play: the other team scored an ace on them.',
+    how: 'Passes graded 0. Each one gives the other team a point and counts as an error.',
+    calc: d => `<b>${d.s.pass.zero}</b> of ${d.s.pass.att} passes` },
+  'blocks': { title: 'Blocks', what: 'Stuff blocks: the block sends the ball straight down on their side and wins the point.',
+    how: 'Solo blocks + ½ for each block assist. A block touch that keeps the rally going isn\'t counted here.',
+    calc: d => `${d.s.blocks.solo} solo + ½ × ${d.s.blocks.assist} assists = <b>${fmtHalf(d.s.blocks.total)}</b>` },
+  'block-solo': { title: 'Solo blocks', what: 'A stuff block by one player alone. Worth a full block and a full point.',
+    how: 'Block → Stuff, then "alone".',
+    calc: d => `<b>${d.s.blocks.solo}</b> solo blocks` },
+  'block-assist': { title: 'Block assists', what: 'A stuff block made by two (or three) players together. Each player gets an assist worth ½ a block.',
+    how: 'Block → Stuff, then pick the partner.',
+    calc: d => `<b>${d.s.blocks.assist}</b> assists = ${fmtHalf(d.s.blocks.assist * 0.5)} block${d.s.blocks.assist === 2 ? '' : 's'}` },
+  'block-touch': { title: 'Block touches', what: 'The blocker got a hand on the ball but the rally kept going. Useful effort (it slows the attack down), but not a block and not a point.',
+    how: 'Block → Touch.',
+    calc: d => `<b>${d.s.blocks.touch}</b> touches` },
+  'block-errors': { title: 'Block errors', what: 'A block that loses the point, such as touching the net or reaching over illegally.',
+    how: 'Block → Error. Gives the other team a point.',
+    calc: d => `<b>${d.s.blocks.err}</b> block errors` },
+  'digs': { title: 'Digs', what: 'Keeping an attacked ball off the floor so the team can play it.',
+    how: 'Tap Dig on the player\'s card.',
+    calc: d => `<b>${d.s.digs}</b> digs` },
+  'digs-per-set': { title: 'Digs per set', what: 'Average digs in each set played.',
+    how: 'Digs ÷ sets played.',
+    calc: d => d.sets ? `${d.s.digs} digs ÷ ${d.sets} sets = <b>${(d.s.digs / d.sets).toFixed(2)}</b>` : '' },
+  'assists': { title: 'Assists', what: 'The set right before a teammate\'s kill. It\'s the setter\'s main stat.',
+    how: 'Added automatically to the player marked as setter (Make setter on their card) whenever someone else gets a kill.',
+    calc: d => `<b>${d.s.assists}</b> assists` },
+  'assists-per-set': { title: 'Assists per set', what: 'Average assists in each set played.',
+    how: 'Assists ÷ sets played.',
+    calc: d => d.sets ? `${d.s.assists} assists ÷ ${d.sets} sets = <b>${(d.s.assists / d.sets).toFixed(2)}</b>` : '' },
+  'errors': { title: 'Errors', what: 'Every mistake charged to this player that gave the other team a point.',
+    how: 'Serve errors + attack errors + 0 passes + block errors + ball-handling + net/line.',
+    calc: d => `${d.s.serves.err} serve + ${d.s.attacks.e} attack + ${d.s.pass.zero} passing + ${d.s.blocks.err} block + ${d.s.bhe} handling + ${d.s.viol} net/line${d.s.otherErr ? ` + ${d.s.otherErr} other` : ''} = <b>${d.s.errors}</b>` },
+  'handling': { title: 'Ball-handling errors', what: 'A double contact (the ball hits the hands twice) or a lift/carry (the ball comes to rest in the hands).',
+    how: 'Errors → Handling on the player\'s card.',
+    calc: d => `<b>${d.s.bhe}</b> handling errors` },
+  'net-line': { title: 'Net and line violations', what: 'Touching the net during play, or stepping over the centre line under the net.',
+    how: 'Errors → Net / line on the player\'s card.',
+    calc: d => `<b>${d.s.viol}</b> violations` },
+  'errors-per-set': { title: 'Errors per set', what: 'Average errors in each set played. Lower is better.',
+    how: 'Errors ÷ sets played.',
+    calc: d => d.sets ? `${d.s.errors} errors ÷ ${d.sets} sets = <b>${(d.s.errors / d.sets).toFixed(2)}</b>` : '' }
+};
+
+function openStatHelp(key, d) {
+  const h = STAT_HELP[key];
+  if (!h) return;
+  let calc = '';
+  try { calc = d ? h.calc(d) : ''; } catch (e) { calc = ''; }
+  const who = !d ? '' : d.team ? 'Team, this match' : `${esc(d.name)}, ${d.scope === 'season' ? `season so far (${d.matches} match${d.matches === 1 ? '' : 'es'})` : 'this match'}`;
+  document.getElementById('statHelpTitle').textContent = h.title;
+  document.getElementById('statHelpBody').innerHTML = `
+    <p class="sh-what">${h.what}</p>
+    <div class="sh-box"><div class="sh-box-title">How it's counted</div><p>${h.how}</p></div>
+    ${calc ? `<div class="sh-box"><div class="sh-box-title">${who}</div><p class="sh-calc">${calc}</p></div>` : ''}`;
+  openModal('statHelpModal');
+}
 
 /* ---------- Cloud: organizer sign-in, team roster, share app (Supabase) ---------- */
 // Public project URL + publishable key: designed to be public. Who can change
