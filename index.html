@@ -5904,6 +5904,22 @@ function rr(ctx, x, y, w, h, r) {
 }
 
 // Shortens text with … until it fits.
+const REPORT_STATS_KEY = 'How the stats work. Momentum: running score difference (above the line, we lead). Points won: rallies won, ' +
+  'incl. opponent errors. Kills: attacks that scored. Hitting: (kills − attack errors) ÷ attempts. Aces: serves that scored. ' +
+  'Pass avg: serve receive graded 3 (perfect) to 0 (aced). Blocks: stuff blocks that win the point (shared = ½). ' +
+  'Digs: attacked balls kept off the floor. Errors: points given away. Assists: sets before a kill. ' +
+  'Leader points: kills + aces + blocks. Leaders need 5 attacks for hitting, 3 passes for pass avg.';
+
+function wrapLines(ctx, text, maxW) {
+  const lines = []; let line = '';
+  text.split(' ').forEach(w => {
+    const t = line ? line + ' ' + w : w;
+    if (line && ctx.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
 function fitStr(ctx, text, maxW) {
   text = String(text);
   if (ctx.measureText(text).width <= maxW) return text;
@@ -6039,7 +6055,7 @@ function paintSummary(ctx, view, T, logo) {
   });
 
   // Momentum
-  const my = 344, mh = 330;
+  const my = 340, mh = 296;
   rr(ctx, M, my, W - 2 * M, mh, 26); ctx.fillStyle = T.card; ctx.fill();
   ctx.font = ui(700, 19); ctx.fillStyle = T.dim; ctx.textAlign = 'left';
   ctx.fillText('MOMENTUM', M + 28, my + 42);
@@ -6061,7 +6077,7 @@ function paintSummary(ctx, view, T, logo) {
       const px = gx + i * (pw + gap);
       ctx.textAlign = 'left'; ctx.font = ui(700, 18); ctx.fillStyle = T.muted;
       ctx.fillText(`SET ${st.set} · ${st.us}–${st.them}`, px + 8, my + 84);
-      paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - 116 },
+      paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - 112 },
         { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
         { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4 });
     });
@@ -6079,35 +6095,41 @@ function paintSummary(ctx, view, T, logo) {
     ['DIGS', `${t.digs}`],
     ['ERRORS', `${team.errors}`]
   ];
-  const ty = 702, tw = (W - 2 * M - 3 * 16) / 4, th = 118;
+  const ty = 658, tw = (W - 2 * M - 3 * 16) / 4, th = 104;
   tiles.forEach(([lab, val], i) => {
-    const tx = M + (i % 4) * (tw + 16), y = ty + Math.floor(i / 4) * (th + 16);
+    const tx = M + (i % 4) * (tw + 16), y = ty + Math.floor(i / 4) * (th + 14);
     rr(ctx, tx, y, tw, th, 20); ctx.fillStyle = T.card; ctx.fill();
-    ctx.textAlign = 'left'; ctx.font = ui(700, 17); ctx.fillStyle = T.dim; ctx.fillText(lab, tx + 22, y + 36);
-    ctx.font = disp(800, 56); ctx.fillStyle = lab === 'ERRORS' ? T.text : T.text; ctx.fillText(val, tx + 22, y + 98);
+    ctx.textAlign = 'left'; ctx.font = ui(700, 17); ctx.fillStyle = T.dim; ctx.fillText(lab, tx + 22, y + 33);
+    ctx.font = disp(800, 52); ctx.fillStyle = T.text; ctx.fillText(val, tx + 22, y + 88);
   });
 
   // Leaders
   const leaders = reportLeaders(view, team.agg);
-  const ly = 990;
+  const ly = 912;
   ctx.textAlign = 'left'; ctx.font = ui(700, 19); ctx.fillStyle = T.dim;
   ctx.fillText('LEADERS', M, ly + 4);
   if (!leaders.length) {
     ctx.font = ui(500, 22); ctx.fillText('Player stats appear once you log them on Live.', M, ly + 60);
   }
-  const cw = (W - 2 * M - 16) / 2, rh = 60;
+  const cw = (W - 2 * M - 16) / 2, rh = 54;
   leaders.slice(0, 8).forEach((l, i) => {
-    const cx = M + (i % 2) * (cw + 16), y = ly + 22 + Math.floor(i / 2) * (rh + 10);
+    const cx = M + (i % 2) * (cw + 16), y = ly + 20 + Math.floor(i / 2) * (rh + 8);
     rr(ctx, cx, y, cw, rh, 16); ctx.fillStyle = T.card; ctx.fill();
-    ctx.font = ui(600, 19); ctx.fillStyle = T.muted; ctx.fillText(l.label, cx + 20, y + 38);
-    ctx.font = disp(800, 34); ctx.fillStyle = T.us; ctx.fillText(l.value, cx + 128, y + 42);
+    ctx.font = ui(600, 19); ctx.fillStyle = T.muted; ctx.fillText(l.label, cx + 20, y + 35);
+    ctx.font = disp(800, 32); ctx.fillStyle = T.us; ctx.fillText(l.value, cx + 128, y + 39);
     ctx.font = ui(600, 21); ctx.fillStyle = T.text;
-    ctx.fillText(fitStr(ctx, whoText(l.who), cw - 236), cx + 216, y + 39);
+    ctx.fillText(fitStr(ctx, whoText(l.who), cw - 236), cx + 216, y + 36);
   });
 
+  // How the stats work (small print)
+  ctx.strokeStyle = T.border; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(M, 1192); ctx.lineTo(W - M, 1192); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.font = ui(500, 15); ctx.fillStyle = T.dim;
+  wrapLines(ctx, REPORT_STATS_KEY, W - 2 * M).slice(0, 5).forEach((line, i) => ctx.fillText(line, M, 1220 + i * 21));
+
   // Footer
-  ctx.textAlign = 'center'; ctx.font = ui(500, 18); ctx.fillStyle = T.dim;
-  ctx.fillText(`Made with Rally Lab · ${appLink().replace(/^https?:\/\//, '').replace(/index\.html$/, '')}`, W / 2, H - 34);
+  ctx.textAlign = 'center'; ctx.font = ui(500, 17); ctx.fillStyle = T.dim;
+  ctx.fillText(`Made with Rally Lab · ${appLink().replace(/^https?:\/\//, '').replace(/index\.html$/, '')}`, W / 2, H - 22);
 }
 
 function reportFileName(view, ext) {
