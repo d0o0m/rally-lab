@@ -10,17 +10,17 @@
 -- Who can do what:
 --   * Anyone with the app (signed out) can READ the season: the roster,
 --     every match and the season stats. Nothing else.
---   * Scorekeepers sign in with name + 4-digit PIN (Supabase anonymous
---     sign-in, no email or phone number). Only signed-in scorekeepers can
---     send matches to the season.
---   * A scorekeeper can change only the matches they recorded, unless they
---     take over a live match (for example when the first phone dies).
---   * Only the organizer can add / remove / rename scorekeepers, reset
---     PINs, edit the roster, start a new season and delete matches.
---   * PINs are stored only as bcrypt hashes. 5 wrong PINs lock a name for
---     15 minutes.
+--   * Only the organizer can change anything: send matches to the season,
+--     edit the roster, start a new season and delete matches. The organizer
+--     signs in with a 4-digit PIN (Supabase anonymous sign-in, no email or
+--     phone number). A phone stays signed in until it signs out.
+--   * The PIN is stored only as a bcrypt hash. 5 wrong PINs block new
+--     sign-ins for 15 minutes (a phone that is already signed in is not
+--     affected).
 --   * All changes go through the functions below; the app cannot write to
 --     the tables directly.
+--   * The tables can hold more scorekeepers later, but today every write
+--     requires the organizer.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -145,7 +145,7 @@ create policy matches_read on public.matches for select to anon, authenticated u
 -- Sign-in functions
 -- ---------------------------------------------------------------------
 
--- Names for the "tap your name" list, visible before sign-in.
+-- The organizer's name and id, so the app knows whose PIN it is asking for.
 create or replace function public.list_scorers()
 returns table (id uuid, display_name text, has_pin boolean, is_organizer boolean)
 language sql stable security definer set search_path = public as $$
@@ -227,30 +227,16 @@ language sql security definer set search_path = public as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Organizer: scorekeepers
+-- Organizer: name
 -- ---------------------------------------------------------------------
 
-create or replace function public.admin_add_scorer(p_name text)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare new_id uuid;
-begin
-  if not public.i_am_organizer() then return jsonb_build_object('ok', false, 'error', 'not_organizer'); end if;
-  if p_name is null or char_length(btrim(p_name)) not between 1 and 30 then
-    return jsonb_build_object('ok', false, 'error', 'name_format');
-  end if;
-  -- A removed scorekeeper with the same name comes back (their matches were kept).
-  update public.scorers set active = true, pin_hash = null, failed_attempts = 0, locked_until = null
-   where lower(btrim(display_name)) = lower(btrim(p_name)) and not active
-  returning id into new_id;
-  if new_id is null then
-    begin
-      insert into public.scorers (display_name) values (btrim(p_name)) returning id into new_id;
-    exception when unique_violation then
-      return jsonb_build_object('ok', false, 'error', 'name_taken');
-    end;
-  end if;
-  return jsonb_build_object('ok', true, 'scorer_id', new_id);
-end $$;
+-- Functions from the first draft that are no longer offered.
+drop function if exists public.admin_add_scorer(text);
+drop function if exists public.admin_remove_scorer(uuid);
+drop function if exists public.admin_reset_pin(uuid);
+drop function if exists public.take_over_match(uuid);
+
+-- Rename the organizer (starts as 'Organizer').
 
 create or replace function public.admin_rename_scorer(p_scorer uuid, p_name text)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -265,29 +251,6 @@ begin
     return jsonb_build_object('ok', false, 'error', 'name_taken');
   end;
   if not found then return jsonb_build_object('ok', false, 'error', 'unknown_scorer'); end if;
-  return jsonb_build_object('ok', true);
-end $$;
-
--- "Remove" keeps their matches but stops them signing in.
-create or replace function public.admin_remove_scorer(p_scorer uuid)
-returns jsonb language plpgsql security definer set search_path = public as $$
-begin
-  if not public.i_am_organizer() then return jsonb_build_object('ok', false, 'error', 'not_organizer'); end if;
-  if p_scorer = public.my_scorer_id() then return jsonb_build_object('ok', false, 'error', 'cannot_remove_self'); end if;
-  update public.scorers set active = false where id = p_scorer;
-  if not found then return jsonb_build_object('ok', false, 'error', 'unknown_scorer'); end if;
-  delete from public.scorer_devices where scorer_id = p_scorer;
-  return jsonb_build_object('ok', true);
-end $$;
-
--- Forgotten PIN: clear it and sign that person out everywhere.
-create or replace function public.admin_reset_pin(p_scorer uuid)
-returns jsonb language plpgsql security definer set search_path = public as $$
-begin
-  if not public.i_am_organizer() then return jsonb_build_object('ok', false, 'error', 'not_organizer'); end if;
-  update public.scorers set pin_hash = null, failed_attempts = 0, locked_until = null where id = p_scorer;
-  if not found then return jsonb_build_object('ok', false, 'error', 'unknown_scorer'); end if;
-  delete from public.scorer_devices where scorer_id = p_scorer;
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -364,9 +327,10 @@ end $$;
 -- Matches
 -- ---------------------------------------------------------------------
 
--- The phone calls this after every change (and again from its upload queue
--- when signal returns). p holds: id, season_id, opponent, event_name,
--- match_date, counts_for_season, status, sets_us, sets_them, version, data.
+-- The organizer's phone calls this after every change (and again from its
+-- upload queue when signal returns). p holds: id, season_id, opponent,
+-- event_name, match_date, counts_for_season, status, sets_us, sets_them,
+-- version, data.
 create or replace function public.save_match(p jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
@@ -377,6 +341,7 @@ declare
   v_id uuid; v_season uuid; v_version int;
 begin
   if me is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if not public.i_am_organizer() then return jsonb_build_object('ok', false, 'error', 'not_organizer'); end if;
   begin
     v_id := (p->>'id')::uuid;
     v_season := (p->>'season_id')::uuid;
@@ -396,9 +361,6 @@ begin
   select * into m from public.matches where id = v_id for update;
   had_row := found;
   if had_row then
-    if m.scorer_id <> me and not public.i_am_organizer() then
-      return jsonb_build_object('ok', false, 'error', 'not_your_match', 'scorer_name', m.scorer_name);
-    end if;
     if v_version <= m.version then
       -- Already have this copy or a newer one: nothing to do.
       return jsonb_build_object('ok', true, 'version', m.version, 'stale', v_version < m.version);
@@ -409,6 +371,8 @@ begin
     if had_row then
       update public.matches set
         season_id = v_season,
+        scorer_id = me,
+        scorer_name = me_name,
         opponent = btrim(p->>'opponent'),
         event_name = nullif(btrim(coalesce(p->>'event_name', '')), ''),
         match_date = (p->>'match_date')::date,
@@ -439,24 +403,6 @@ begin
   return jsonb_build_object('ok', true, 'version', v_version, 'stale', false);
 end $$;
 
--- The scorekeeper's phone died: another scorekeeper takes over a live match.
--- The organizer can take over any match.
-create or replace function public.take_over_match(p_match uuid)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare me uuid := public.my_scorer_id(); m public.matches;
-begin
-  if me is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
-  select * into m from public.matches where id = p_match for update;
-  if not found then return jsonb_build_object('ok', false, 'error', 'unknown_match'); end if;
-  if m.status <> 'live' and not public.i_am_organizer() then
-    return jsonb_build_object('ok', false, 'error', 'match_final');
-  end if;
-  update public.matches
-     set scorer_id = me, scorer_name = (select display_name from public.scorers where id = me)
-   where id = p_match;
-  return jsonb_build_object('ok', true, 'version', m.version);
-end $$;
-
 create or replace function public.admin_delete_match(p_match uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
@@ -476,17 +422,21 @@ grant execute on function
   public.my_scorer_id(), public.i_am_organizer(),
   public.scorer_set_pin(uuid, text), public.scorer_sign_in(uuid, text),
   public.my_scorer(), public.scorer_sign_out(),
-  public.admin_add_scorer(text), public.admin_rename_scorer(uuid, text),
-  public.admin_remove_scorer(uuid), public.admin_reset_pin(uuid),
+  public.admin_rename_scorer(uuid, text),
   public.admin_save_player(uuid, text, text), public.admin_remove_player(uuid),
   public.admin_start_season(text, date, date, boolean),
-  public.save_match(jsonb), public.take_over_match(uuid), public.admin_delete_match(uuid)
+  public.save_match(jsonb), public.admin_delete_match(uuid)
   to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Starting data: the 2027 season and the organizer. The organizer picks a
--- PIN in the app the first time (tap your name), and can rename
--- 'Organizer' to their own name there.
+-- PIN in the app the first time (Settings → Organizer sign-in) and can
+-- rename 'Organizer' there.
+--
+-- Forgotten PIN: in the Supabase dashboard, SQL Editor, run
+--   update public.scorers set pin_hash = null, failed_attempts = 0, locked_until = null where is_organizer;
+--   delete from public.scorer_devices;
+-- then choose a new PIN in the app.
 -- ---------------------------------------------------------------------
 
 insert into public.seasons (name, starts_on, ends_on, is_current)
