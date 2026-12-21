@@ -4103,7 +4103,7 @@ function renderMomentumChart() {
       </div>
       <div class="chart-container"><canvas class="chart-canvas"></canvas></div>`;
     container.appendChild(card);
-    drawMomentumChart(card.querySelector('canvas'), ralliesBySet[setNum], setNum);
+    drawMomentumChart(card.querySelector('canvas'), ralliesBySet[setNum], setNum, (appState.firstServe || {})[setNum]);
   });
 }
 
@@ -4111,7 +4111,7 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function drawMomentumChart(canvas, rallies, setNum) {
+function drawMomentumChart(canvas, rallies, setNum, firstServe) {
   const ctx = canvas.getContext('2d');
   const W = canvas.parentElement.clientWidth;
   const H = canvas.parentElement.clientHeight;
@@ -4130,7 +4130,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
     us: cssVar('--us'),
     them: cssVar('--them'),
     font: cssVar('--font-ui')
-  });
+  }, { firstServe });
 }
 
 // Draws one set's running point difference into a box of any canvas
@@ -4155,6 +4155,17 @@ function paintMomentum(ctx, rallies, box, c, opt = {}) {
       rotationChanges.push({ x: idx, rotation: lastRotation });
     }
   });
+  // A side-out on the latest point of a set still being played: the team has
+  // already rotated, but no rally has been played in the new rotation yet.
+  const lastRally = rallies[rallies.length - 1];
+  const prevRally = rallies[rallies.length - 2];
+  const servedLast = prevRally ? prevRally.pointTo : opt.firstServe || null;
+  const sc = lastRally.scoreAfter;
+  const target = lastRally.set === 3 ? 15 : 25;
+  const setOver = sc && (sc.us >= target || sc.them >= target) && Math.abs(sc.us - sc.them) >= 2;
+  if (lastRally.pointTo === 'us' && servedLast === 'them' && !setOver) {
+    rotationChanges.push({ x: rallies.length, rotation: (lastRotation + 1) % 6 });
+  }
 
   const pad = { l: fs * 3.1, r: 12, t: opt.rotLabels === false ? fs : fs * 2.3, b: opt.xLabel === false ? fs * 0.8 : fs * 2 };
   const gw = W - pad.l - pad.r;
@@ -6456,7 +6467,7 @@ function renderWatch() {
   }
   requestAnimationFrame(() => body.querySelectorAll('canvas[data-wset]').forEach(cv => {
     const n = Number(cv.dataset.wset);
-    drawMomentumChart(cv, v.rallies.filter(r => r.set === n), n);
+    drawMomentumChart(cv, v.rallies.filter(r => r.set === n), n, (v.firstServe || {})[n]);
   }));
 }
 
@@ -6838,7 +6849,7 @@ function paintSummary(ctx, view, T, logo) {
       ctx.fillText(`SET ${st.set} · ${st.us}–${st.them}`, px + 8, my + 84);
       paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - sh - 112 },
         { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
-        { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4 });
+        { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4, firstServe: (view.firstServe || {})[st.set] });
       if (!sh) return;
       const starters = setStarters(view, st.set);
       const sy = my + mh - sh;
@@ -7084,7 +7095,7 @@ function paintPdfSets(ctx, view, T, n, total) {
     const gx = lx + lw + 24;
     paintMomentum(ctx, st.rallies, { x: gx, y: y + 66, w: PDF_W - PDF_M - 10 - gx, h: blockH - 106 },
       { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
-      { fontPx: 16, lineWidth: 3.5 });
+      { fontPx: 16, lineWidth: 3.5, firstServe: (view.firstServe || {})[st.set] });
   });
   ctx.textAlign = 'left'; ctx.font = `500 18px ${T.ui}`; ctx.fillStyle = T.dim;
   ctx.fillText(`Above the line, ${names.us} lead; below, ${names.them} lead. Dashed lines mark rotations (R1–R6).`, PDF_M, PDF_H - 128);
