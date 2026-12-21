@@ -93,6 +93,11 @@ no direct write grants. Other phones can score locally but never upload.
   works and the PDF button says "PDF needs signal the first time".
 - The momentum chart painter `paintMomentum` is shared by the Stats screen,
   the image and the PDF.
+- **Starting lineups:** `setStarters(view, n)` reads the lineup of a set's
+  first rally (`rotationAtRally`); `paintStarters` draws it as a small court
+  (net at top, P4 P3 P2 / P5 P6 P1, P1 outlined, S = setter). The image shows
+  jersey numbers under each set's momentum chart; PDF page 2 shows numbers
+  and names beside each set. Sets with no lineup say "Not recorded".
 
 ## Security rules
 - **Never commit secret or admin keys** (the Supabase secret / service_role
