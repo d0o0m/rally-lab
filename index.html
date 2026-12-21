@@ -4103,7 +4103,7 @@ function renderMomentumChart() {
       </div>
       <div class="chart-container"><canvas class="chart-canvas"></canvas></div>`;
     container.appendChild(card);
-    drawMomentumChart(card.querySelector('canvas'), ralliesBySet[setNum], setNum);
+    drawMomentumChart(card.querySelector('canvas'), ralliesBySet[setNum], setNum, (appState.firstServe || {})[setNum]);
   });
 }
 
@@ -4111,7 +4111,7 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function drawMomentumChart(canvas, rallies, setNum) {
+function drawMomentumChart(canvas, rallies, setNum, firstServe) {
   const ctx = canvas.getContext('2d');
   const W = canvas.parentElement.clientWidth;
   const H = canvas.parentElement.clientHeight;
@@ -4130,7 +4130,7 @@ function drawMomentumChart(canvas, rallies, setNum) {
     us: cssVar('--us'),
     them: cssVar('--them'),
     font: cssVar('--font-ui')
-  });
+  }, { firstServe });
 }
 
 // Draws one set's running point difference into a box of any canvas
@@ -4155,6 +4155,17 @@ function paintMomentum(ctx, rallies, box, c, opt = {}) {
       rotationChanges.push({ x: idx, rotation: lastRotation });
     }
   });
+  // A side-out on the latest point of a set still being played: the team has
+  // already rotated, but no rally has been played in the new rotation yet.
+  const lastRally = rallies[rallies.length - 1];
+  const prevRally = rallies[rallies.length - 2];
+  const servedLast = prevRally ? prevRally.pointTo : opt.firstServe || null;
+  const sc = lastRally.scoreAfter;
+  const target = lastRally.set === 3 ? 15 : 25;
+  const setOver = sc && (sc.us >= target || sc.them >= target) && Math.abs(sc.us - sc.them) >= 2;
+  if (lastRally.pointTo === 'us' && servedLast === 'them' && !setOver) {
+    rotationChanges.push({ x: rallies.length, rotation: (lastRotation + 1) % 6 });
+  }
 
   const pad = { l: fs * 3.1, r: 12, t: opt.rotLabels === false ? fs : fs * 2.3, b: opt.xLabel === false ? fs * 0.8 : fs * 2 };
   const gw = W - pad.l - pad.r;
@@ -6456,7 +6467,7 @@ function renderWatch() {
   }
   requestAnimationFrame(() => body.querySelectorAll('canvas[data-wset]').forEach(cv => {
     const n = Number(cv.dataset.wset);
-    drawMomentumChart(cv, v.rallies.filter(r => r.set === n), n);
+    drawMomentumChart(cv, v.rallies.filter(r => r.set === n), n, (v.firstServe || {})[n]);
   }));
 }
 
@@ -6608,7 +6619,8 @@ const REPORT_STATS_KEY = 'How the stats work. Momentum: running score difference
   'incl. opponent errors. Kills: attacks that scored. Hitting: (kills − attack errors) ÷ attempts. Aces: serves that scored. ' +
   'Pass avg: serve receive graded 3 (perfect) to 0 (aced). Blocks: stuff blocks that win the point (shared = ½). ' +
   'Digs: attacked balls kept off the floor. Errors: points given away. Assists: sets before a kill. ' +
-  'Leader points: kills + aces + blocks. Leaders need 5 attacks for hitting, 3 passes for pass avg.';
+  'Leader points: kills + aces + blocks. Leaders need 5 attacks for hitting, 3 passes for pass avg. ' +
+  'Starters: who was on court for each set\'s first rally, net at the top, P1 (serving spot) outlined, S = setter, L = libero.';
 
 function wrapLines(ctx, text, maxW) {
   const lines = []; let line = '';
@@ -6694,6 +6706,62 @@ function whoText(who) {
   return who.length === 2 ? `${short(who[0])} · ${short(who[1])}` : `${short(who[0])} +${who.length - 1}`;
 }
 
+// Who started a set: the lineup on court for its first rally.
+function setStarters(view, n) {
+  const first = (view.rallies || []).find(r => r.set === n && r.rotationAtRally);
+  const rot = first && first.rotationAtRally;
+  if (!rot || !(rot.onCourt || []).some(Boolean)) return null;
+  const find = id => (id && (view.roster || []).find(p => p.id === id)) || null;
+  return { court: [0, 1, 2, 3, 4, 5].map(i => find(rot.onCourt[i]) || (rot.onCourt[i] ? { number: '?', name: '' } : null)), libero: find(rot.libero) };
+}
+
+// A small court: front row P4 P3 P2 at the net, back row P5 P6 P1 (the serving spot).
+// names: true shows "#7" plus the name; false shows jersey numbers only.
+function paintStarters(ctx, view, st, box, T, opt = {}) {
+  const { x, y, w, h } = box;
+  const order = [3, 2, 1, 4, 5, 0];
+  const libH = opt.libH || 0;
+  const gap = opt.gap ?? 6;
+  const cw = (w - gap * 2) / 3, ch = (h - libH - gap) / 2;
+  ctx.strokeStyle = T.zero; ctx.lineWidth = opt.net || 3;
+  ctx.beginPath(); ctx.moveTo(x, y - (opt.netGap || 6)); ctx.lineTo(x + w, y - (opt.netGap || 6)); ctx.stroke();
+  order.forEach((idx, k) => {
+    const cx = x + (k % 3) * (cw + gap), cy = y + Math.floor(k / 3) * (ch + gap);
+    const p = st.court[idx];
+    rr(ctx, cx, cy, cw, ch, opt.r || 8); ctx.fillStyle = T.card2; ctx.fill();
+    if (idx === 0) { ctx.strokeStyle = T.us; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const setter = p && view.setterId && p.id === view.setterId;
+    if (opt.names) {
+      ctx.font = `600 ${opt.posPx || 13}px ${T.ui}`; ctx.fillStyle = T.dim; ctx.textAlign = 'left';
+      ctx.fillText(`P${idx + 1}`, cx + 8, cy + 14);
+      ctx.textAlign = 'center';
+      ctx.font = `800 ${opt.numPx || 30}px ${T.display}`; ctx.fillStyle = p ? T.text : T.dim;
+      ctx.fillText(p ? `#${p.number}${setter ? ' S' : ''}` : '—', cx + cw / 2, cy + ch * 0.46);
+      if (p && p.name) {
+        ctx.font = `500 ${opt.namePx || 15}px ${T.ui}`; ctx.fillStyle = T.muted;
+        ctx.fillText(fitStr(ctx, p.name, cw - 10), cx + cw / 2, cy + ch * 0.78);
+      }
+    } else {
+      ctx.font = `800 ${opt.numPx || 22}px ${T.display}`; ctx.fillStyle = p ? T.text : T.dim;
+      ctx.fillText(p ? String(p.number) : '—', cx + cw / 2, cy + ch / 2 + 1);
+      if (setter) {
+        const nw = ctx.measureText(String(p.number)).width;
+        ctx.font = `700 ${Math.round((opt.numPx || 22) * 0.62)}px ${T.ui}`; ctx.fillStyle = T.us; ctx.textAlign = 'left';
+        ctx.fillText('S', cx + cw / 2 + nw / 2 + 4, cy + ch / 2 - 2);
+      }
+    }
+  });
+  if (libH) {
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${opt.libPx || 15}px ${T.ui}`; ctx.fillStyle = T.muted;
+    const lib = st.libero;
+    const txt = lib ? `Libero #${lib.number}${opt.names && lib.name ? ' ' + lib.name : ''}` : 'No libero';
+    ctx.fillText(fitStr(ctx, txt, w), x + 2, y + h - libH / 2 + 2);
+  }
+  ctx.textBaseline = 'alphabetic';
+}
+
 // The summary, drawn in a 1080 × 1350 space (the caller can scale it).
 function paintSummary(ctx, view, T, logo) {
   const W = 1080, H = 1350, M = 60;
@@ -6754,8 +6822,10 @@ function paintSummary(ctx, view, T, logo) {
     x += w + 10;
   });
 
-  // Momentum
-  const my = 340, mh = 296;
+  // Momentum, with each set's starting lineup under its chart
+  const startersAny = sets.some(st => st.rallies.length && setStarters(view, st.set));
+  const sh = startersAny ? 100 : 0;
+  const my = 340, mh = 296 + sh;
   rr(ctx, M, my, W - 2 * M, mh, 26); ctx.fillStyle = T.card; ctx.fill();
   ctx.font = ui(700, 19); ctx.fillStyle = T.dim; ctx.textAlign = 'left';
   ctx.fillText('MOMENTUM', M + 28, my + 42);
@@ -6777,9 +6847,17 @@ function paintSummary(ctx, view, T, logo) {
       const px = gx + i * (pw + gap);
       ctx.textAlign = 'left'; ctx.font = ui(700, 18); ctx.fillStyle = T.muted;
       ctx.fillText(`SET ${st.set} · ${st.us}–${st.them}`, px + 8, my + 84);
-      paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - 112 },
+      paintMomentum(ctx, st.rallies, { x: px, y: my + 96, w: pw, h: mh - sh - 112 },
         { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
-        { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4 });
+        { fontPx: 15, rotLabels: false, xLabel: false, lineWidth: 4, firstServe: (view.firstServe || {})[st.set] });
+      if (!sh) return;
+      const starters = setStarters(view, st.set);
+      const sy = my + mh - sh;
+      ctx.textAlign = 'left'; ctx.font = ui(700, 14); ctx.fillStyle = T.dim;
+      ctx.fillText(starters && starters.libero ? `STARTERS · L ${starters.libero.number}` : 'STARTERS', px + 8, sy + 2);
+      if (!starters) { ctx.font = ui(500, 16); ctx.fillText('Not recorded', px + 8, sy + 44); return; }
+      const cw = Math.min(pw - 16, 300);
+      paintStarters(ctx, view, starters, { x: px + 8, y: sy + 18, w: cw, h: 62 }, T, { gap: 5, numPx: 22, r: 7, net: 2, netGap: 4 });
     });
   }
 
@@ -6795,37 +6873,38 @@ function paintSummary(ctx, view, T, logo) {
     ['DIGS', `${t.digs}`],
     ['ERRORS', `${team.errors}`]
   ];
-  const ty = 658, tw = (W - 2 * M - 3 * 16) / 4, th = 104;
+  const ty = 658 + sh, tw = (W - 2 * M - 3 * 16) / 4, th = sh ? 90 : 104;
   tiles.forEach(([lab, val], i) => {
     const tx = M + (i % 4) * (tw + 16), y = ty + Math.floor(i / 4) * (th + 14);
     rr(ctx, tx, y, tw, th, 20); ctx.fillStyle = T.card; ctx.fill();
-    ctx.textAlign = 'left'; ctx.font = ui(700, 17); ctx.fillStyle = T.dim; ctx.fillText(lab, tx + 22, y + 33);
-    ctx.font = disp(800, 52); ctx.fillStyle = T.text; ctx.fillText(val, tx + 22, y + 88);
+    ctx.textAlign = 'left'; ctx.font = ui(700, 17); ctx.fillStyle = T.dim; ctx.fillText(lab, tx + 22, y + (sh ? 29 : 33));
+    ctx.font = disp(800, sh ? 46 : 52); ctx.fillStyle = T.text; ctx.fillText(val, tx + 22, y + (sh ? 76 : 88));
   });
 
   // Leaders
   const leaders = reportLeaders(view, team.agg);
-  const ly = 912;
+  const ly = sh ? 972 : 912;
   ctx.textAlign = 'left'; ctx.font = ui(700, 19); ctx.fillStyle = T.dim;
   ctx.fillText('LEADERS', M, ly + 4);
   if (!leaders.length) {
     ctx.font = ui(500, 22); ctx.fillText('Player stats appear once you log them on Live.', M, ly + 60);
   }
-  const cw = (W - 2 * M - 16) / 2, rh = 54;
+  const cw = (W - 2 * M - 16) / 2, rh = sh ? 42 : 54;
   leaders.slice(0, 8).forEach((l, i) => {
     const cx = M + (i % 2) * (cw + 16), y = ly + 20 + Math.floor(i / 2) * (rh + 8);
+    const ty2 = sh ? -6 : 0;
     rr(ctx, cx, y, cw, rh, 16); ctx.fillStyle = T.card; ctx.fill();
-    ctx.font = ui(600, 19); ctx.fillStyle = T.muted; ctx.fillText(l.label, cx + 20, y + 35);
-    ctx.font = disp(800, 32); ctx.fillStyle = T.us; ctx.fillText(l.value, cx + 128, y + 39);
+    ctx.font = ui(600, 19); ctx.fillStyle = T.muted; ctx.fillText(l.label, cx + 20, y + 35 + ty2);
+    ctx.font = disp(800, 32); ctx.fillStyle = T.us; ctx.fillText(l.value, cx + 128, y + 39 + ty2);
     ctx.font = ui(600, 21); ctx.fillStyle = T.text;
-    ctx.fillText(fitStr(ctx, whoText(l.who), cw - 236), cx + 216, y + 36);
+    ctx.fillText(fitStr(ctx, whoText(l.who), cw - 236), cx + 216, y + 36 + ty2);
   });
 
   // How the stats work (small print)
   ctx.strokeStyle = T.border; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(M, 1192); ctx.lineTo(W - M, 1192); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(M, 1190); ctx.lineTo(W - M, 1190); ctx.stroke();
   ctx.textAlign = 'left'; ctx.font = ui(500, 15); ctx.fillStyle = T.dim;
-  wrapLines(ctx, REPORT_STATS_KEY, W - 2 * M).slice(0, 5).forEach((line, i) => ctx.fillText(line, M, 1220 + i * 21));
+  wrapLines(ctx, REPORT_STATS_KEY, W - 2 * M).slice(0, 5).forEach((line, i) => ctx.fillText(line, M, 1214 + i * 20));
 
   // Footer
   ctx.textAlign = 'center'; ctx.font = ui(500, 17); ctx.fillStyle = T.dim;
@@ -6987,7 +7066,7 @@ function paintPdfSets(ctx, view, T, n, total) {
   pdfPageHeader(ctx, view, T, 'Set by set', n, total);
   const names = reportNames(view);
   const sets = reportSets(view).filter(st => st.rallies.length);
-  const blockH = Math.min(450, (PDF_H - 260) / Math.max(1, sets.length));
+  const blockH = Math.min(440, (PDF_H - 300) / Math.max(1, sets.length));
   sets.forEach((st, i) => {
     const y = 200 + i * blockH;
     const d = setDetails(view, st);
@@ -7001,13 +7080,27 @@ function paintPdfSets(ctx, view, T, n, total) {
     const facts = [res, `Longest run ${d.runUs}–${d.runThem}`, d.sideout === null ? '' : `Side-out ${d.sideout}% of ${d.recv}`, `${st.rallies.length} rallies`].filter(Boolean).join('   ·   ');
     ctx.fillText(fitStr(ctx, facts, PDF_W - PDF_M - factsX), factsX, y + 32);
     rr(ctx, PDF_M, y + 56, PDF_W - 2 * PDF_M, blockH - 86, 18); ctx.fillStyle = T.card; ctx.fill();
-    paintMomentum(ctx, st.rallies, { x: PDF_M + 10, y: y + 66, w: PDF_W - 2 * PDF_M - 20, h: blockH - 106 },
+    // Starting lineup on the left, momentum on the right
+    const starters = setStarters(view, st.set);
+    const lw = 330, lx = PDF_M + 20, ly = y + 76;
+    ctx.textAlign = 'left'; ctx.font = `700 16px ${T.ui}`; ctx.fillStyle = T.dim;
+    ctx.fillText('STARTING LINEUP', lx, ly + 12);
+    if (starters) {
+      const ch = Math.min(260, blockH - 150);
+      paintStarters(ctx, view, starters, { x: lx, y: ly + 36, w: lw, h: ch }, T,
+        { names: true, libH: 30, gap: 8, numPx: Math.min(30, ch / 6.5), namePx: 15, posPx: 13, r: 10, net: 3, netGap: 8 });
+    } else {
+      ctx.font = `500 18px ${T.ui}`; ctx.fillText('Not recorded', lx, ly + 60);
+    }
+    const gx = lx + lw + 24;
+    paintMomentum(ctx, st.rallies, { x: gx, y: y + 66, w: PDF_W - PDF_M - 10 - gx, h: blockH - 106 },
       { grid: T.grid, zero: T.zero, rot: T.rot, label: T.dim, us: T.us, them: T.them, font: T.ui },
-      { fontPx: 16, lineWidth: 3.5 });
+      { fontPx: 16, lineWidth: 3.5, firstServe: (view.firstServe || {})[st.set] });
   });
   ctx.textAlign = 'left'; ctx.font = `500 18px ${T.ui}`; ctx.fillStyle = T.dim;
-  ctx.fillText(`Above the line, ${names.us} lead; below, ${names.them} lead. Dashed lines mark rotations (R1–R6).`, PDF_M, PDF_H - 118);
-  ctx.fillText('Longest run: most points in a row (us–them). Side-out: how often we won the point when receiving serve.', PDF_M, PDF_H - 90);
+  ctx.fillText(`Above the line, ${names.us} lead; below, ${names.them} lead. Dashed lines mark rotations (R1–R6).`, PDF_M, PDF_H - 128);
+  ctx.fillText('Longest run: most points in a row (us–them). Side-out: how often we won the point when receiving serve.', PDF_M, PDF_H - 100);
+  ctx.fillText('Starting lineup: who was on court for the set\'s first rally. Net at the top; P1, outlined, is the serving spot. S = setter.', PDF_M, PDF_H - 72);
 }
 
 function paintPdfPlayers(ctx, view, T, n, total) {
