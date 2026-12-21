@@ -188,7 +188,7 @@ svg.icon { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; fill
   bottom: 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   height: calc(var(--nav-h) + var(--safe-b));
   padding-bottom: var(--safe-b);
   background: rgba(13, 17, 24, 0.86);
@@ -1605,6 +1605,35 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .setup-seg button.on.them { background: var(--them-soft); border-color: var(--them); color: var(--them); }
 .bench-away { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); margin-top: 6px; }
 .bench-chip.away { opacity: .45; }
+/* ---------- Season ---------- */
+.season-body { display: grid; gap: 14px; max-width: 820px; }
+.sn-record { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+.sn-wl { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.sn-wl .w { color: var(--us); }
+.sn-wl .l { color: var(--them); }
+.sn-wl .dash { color: var(--text-dim); padding: 0 4px; }
+.sn-facts { display: grid; gap: 4px; font-size: 13px; color: var(--text-muted); padding-bottom: 4px; }
+.sn-facts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.w-tile .s { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sn-leader { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.sn-leader .lab { font-size: 12px; color: var(--text-muted); width: 62px; flex-shrink: 0; }
+.sn-leader .val { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--us); width: 52px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.sn-leader .who { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-match { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: none; border-top: 1px solid var(--border); background: none; color: var(--text); text-align: left; }
+.sn-match:first-of-type { border-top: none; }
+.sn-match .dt { width: 46px; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--text-dim); text-align: center; line-height: 1.2; }
+.sn-match .dt b { display: block; font-family: var(--font-display); font-size: 22px; color: var(--text); }
+.sn-match .mn { flex: 1; min-width: 0; }
+.sn-match .mn b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-match .mn span { font-size: 12px; color: var(--text-dim); }
+.sn-res { font-family: var(--font-display); font-size: 20px; font-weight: 800; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.sn-res.w { color: var(--us); }
+.sn-res.l { color: var(--them); }
+.sn-res.live { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 12px; color: #ff6b6d; }
+.sn-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: 0.04em; vertical-align: 2px; }
+@media (max-width: 420px) { .sn-leaders { grid-template-columns: 1fr; } }
+
 /* ---------- Watch live (parents) ---------- */
 .live-now { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--radius); background: linear-gradient(90deg, rgba(255,77,79,0.14), var(--surface-2) 70%); border: 1px solid rgba(255,77,79,0.35); color: var(--text); text-align: left; font-size: 14px; }
 .live-now .ln-main { flex: 1; min-width: 0; }
@@ -1993,6 +2022,7 @@ body.watching { overflow: hidden; }
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17h2"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
 </svg>
 
@@ -2008,6 +2038,7 @@ body.watching { overflow: hidden; }
     <button class="nav-item" data-view="lineup"><svg class="icon"><use href="#i-court"/></svg><span>Lineup</span></button>
     <button class="nav-item" data-view="stats"><svg class="icon"><use href="#i-stats"/></svg><span>Stats</span></button>
     <button class="nav-item" data-view="players"><svg class="icon"><use href="#i-users"/></svg><span>Players</span></button>
+    <button class="nav-item" data-view="season"><svg class="icon"><use href="#i-calendar"/></svg><span>Season</span></button>
     <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
     <div class="sidebar-foot">Keyboard: <b>U</b> us · <b>T</b> them · <b>Z</b> undo</div>
   </aside>
@@ -2241,6 +2272,15 @@ body.watching { overflow: hidden; }
       <div class="pc-tip" id="playerTip">Tap any number to see what it means.</div>
     </section>
 
+    <!-- ================= SEASON ================= -->
+    <section class="view" id="view-season" aria-label="Season">
+      <div class="view-head">
+        <div><h1 class="view-title">Season</h1><div class="view-sub" id="seasonSub">The team's season so far.</div></div>
+        <button class="btn btn-sm" id="seasonCsvBtn"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
+      </div>
+      <div class="season-body" id="seasonBody"></div>
+    </section>
+
     <!-- ================= SETTINGS ================= -->
     <section class="view" id="view-settings" aria-label="Settings">
       <div class="view-head">
@@ -2296,6 +2336,7 @@ body.watching { overflow: hidden; }
     <button class="nav-item" data-view="lineup"><svg class="icon"><use href="#i-court"/></svg>Lineup</button>
     <button class="nav-item" data-view="stats"><svg class="icon"><use href="#i-stats"/></svg>Stats</button>
     <button class="nav-item" data-view="players"><svg class="icon"><use href="#i-users"/></svg>Players</button>
+    <button class="nav-item" data-view="season"><svg class="icon"><use href="#i-calendar"/></svg>Season</button>
     <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
   </nav>
 </div>
@@ -2668,6 +2709,7 @@ function init() {
   applyAppName();
   loadState();
   loadCloudCache();
+  loadSeasonCache();
   setupEventListeners();
   renderAll();
   appReady = true;
@@ -2699,6 +2741,11 @@ function setupEventListeners() {
   on('closeStatHelp', () => closeModal('statHelpModal'));
   on('statsReportBtn', () => openReport(null));
   on('liveLinkBtn', shareLiveLink);
+  on('seasonCsvBtn', exportSeasonCSV);
+  document.getElementById('seasonBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-watch]');
+    if (b) openWatch(b.dataset.watch);
+  });
   on('liveNowBanner', () => { const id = document.getElementById('liveNowBanner').dataset.match; if (id) openWatch(id); });
   on('watchClose', closeWatch);
   on('watchReportBtn', () => watch.view && openReport(watch.view));
@@ -3892,16 +3939,24 @@ function renderPlayerCards() {
   document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('active', b.dataset.scope === playerScope));
 
   const current = matchHasPlay(appState) ? appState : null;
-  const history = getMatchHistory();
-  const matches = playerScope === 'season'
-    ? [...history.filter(m => !current || m.matchId !== appState.meta.matchId), ...(current && !appState.meta.sample ? [current] : [])]
-    : (current ? [current] : []);
+  const fromCloud = playerScope === 'season' && seasonReady();
+  let matches;
+  if (fromCloud) {
+    matches = seasonEntries().filter(r => r.summary).map(r => ({ label: seasonMatchLabel(r), lines: summaryLines(r.summary), now: r.now }));
+  } else {
+    const history = getMatchHistory();
+    const list = playerScope === 'season'
+      ? [...history.filter(m => !current || m.matchId !== appState.meta.matchId), ...(current && !appState.meta.sample ? [current] : [])]
+      : (current ? [current] : []);
+    matches = list.map(m => ({ label: matchLabel(m.meta ? { ...m.meta, sets: m.sets, matchWinner: m.matchWinner } : m), lines: playerLines(m), now: m === appState }));
+  }
 
   const sub = document.getElementById('playersSub');
   if (playerScope === 'season') {
-    sub.textContent = matches.length
-      ? `Season so far: ${matches.length} match${matches.length === 1 ? '' : 'es'} scored on this phone.`
-      : 'Season so far: no matches yet.';
+    const n = matches.length;
+    sub.textContent = !n ? 'Season so far: no matches yet.'
+      : fromCloud ? `Season so far: ${n} match${n === 1 ? '' : 'es'} from the team database.`
+      : `Season so far: ${n} match${n === 1 ? '' : 'es'} scored on this phone.`;
   } else {
     sub.textContent = appState.meta.opponent ? `This match vs ${appState.meta.opponent}.` : 'This match.';
   }
@@ -3909,8 +3964,7 @@ function renderPlayerCards() {
   // Per player: totals across matches, sets played, and a line per match
   const per = {};
   matches.forEach(m => {
-    const lines = playerLines(m);
-    Object.entries(lines).forEach(([id, line]) => {
+    Object.entries(m.lines).forEach(([id, line]) => {
       const e = per[id] || (per[id] = { list: [], sets: 0, recent: [] });
       e.list.push(line.stats);
       e.sets += line.sets;
@@ -3946,9 +4000,9 @@ function renderPlayerCards() {
       <div class="pc-recent">
         <div class="pc-recent-title">Recent matches</div>
         ${e.recent.slice(-5).reverse().map(({ m, s: ms }) => {
-          const l = matchLabel(m.meta ? { ...m.meta, sets: m.sets, matchWinner: m.matchWinner } : m);
+          const l = m.label;
           const h = ms.attacks.a ? ` · ${hitStr((ms.attacks.k - ms.attacks.e) / ms.attacks.a)}` : '';
-          return `<div class="pc-recent-row"><span>${esc(l.opponent)}${m === appState ? ' <span class="muted">(now)</span>' : ''}</span><span class="muted">${esc(l.date)}</span><span><b>${fmtHalf(ms.points)}</b> <span class="muted">pts${h}</span></span></div>`;
+          return `<div class="pc-recent-row"><span>${esc(l.opponent)}${m.now ? ' <span class="muted">(now)</span>' : ''}</span><span class="muted">${esc(l.date)}</span><span><b>${fmtHalf(ms.points)}</b> <span class="muted">pts${h}</span></span></div>`;
         }).join('')}
       </div>` : '';
 
@@ -5211,7 +5265,8 @@ function showView(name) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (name === 'stats') renderMomentumChart();
   if (name === 'settings') { renderSavedRostersList(); updateSavedMatchesSub(); renderCloud(); }
-  if (name === 'players') renderPlayerCards();
+  if (name === 'players') { renderPlayerCards(); if (playerScope === 'season') refreshSeason(); }
+  if (name === 'season') { renderSeason(); refreshSeason(); }
   renderMomentum();
   // Empty court: arm P1 so tapping bench players fills the court in order
   lineupSel.player = null;
@@ -5945,6 +6000,302 @@ function renderSync() {
   else { cls = 'wait'; text = upload.offline || !navigator.onLine ? `Waiting for signal${n > 1 ? ` (${n} matches)` : ''}` : 'Saved on phone'; }
   pill.classList.add(cls);
   pill.textContent = text;
+}
+
+/* ---------- Season: every uploaded match of the current season ----------
+   The phone keeps a small summary of each match (player and team totals),
+   keyed by version, so the Season screen works with no signal and only
+   new or changed matches are downloaded. */
+const CLOUD_SEASON_KEY = 'vb-cloud-season';
+const SEASON_REFRESH_MS = 60000;
+const season = { seasonId: null, seasonName: '', rows: [], fetchedAt: null, loading: false, lastTry: 0, error: '' };
+
+function loadSeasonCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLOUD_SEASON_KEY) || 'null');
+    if (c && Array.isArray(c.rows)) Object.assign(season, { seasonId: c.seasonId, seasonName: c.seasonName || '', rows: c.rows, fetchedAt: c.fetchedAt });
+  } catch (e) { /* no copy yet */ }
+}
+
+function saveSeasonCache() {
+  try {
+    localStorage.setItem(CLOUD_SEASON_KEY, JSON.stringify({ seasonId: season.seasonId, seasonName: season.seasonName, rows: season.rows, fetchedAt: season.fetchedAt }));
+  } catch (e) { /* storage full: still shown for this visit */ }
+}
+
+function seasonReady() {
+  return !!(season.fetchedAt && (!cloud.season || cloud.season.id === season.seasonId));
+}
+
+function seasonOnScreen() {
+  return document.getElementById('view-season').classList.contains('active') ||
+    (document.getElementById('view-players').classList.contains('active') && playerScope === 'season');
+}
+
+// Player and team totals for one match: all the Season screen needs.
+function matchSummary(view) {
+  const agg = computeAggregates(view);
+  const players = {};
+  view.roster.forEach(p => {
+    if (!agg.perPlayer[p.id]) return;
+    const sets = setsPlayedIn(view, p.id);
+    if (sets) players[p.id] = { number: String(p.number), name: p.name, stats: agg.perPlayer[p.id], sets };
+  });
+  const sets = reportSets(view);
+  return {
+    sets: sets.map(({ set, us, them, winner }) => ({ set, us, them, winner })),
+    setsPlayed: sets.filter(x => x.rallies.length).length,
+    matchWinner: view.matchWinner || null,
+    rallies: view.rallies.length,
+    pointsUs: view.rallies.filter(r => r.pointTo === 'us').length,
+    team: teamTotals(agg),
+    te: agg.teamErrors,
+    players
+  };
+}
+
+function summaryLines(sum) {
+  const out = {};
+  Object.entries(sum.players || {}).forEach(([id, x]) => {
+    const rid = rosterIdFor({ id, number: x.number });
+    if (rid) out[rid] = { stats: x.stats, sets: x.sets };
+  });
+  return out;
+}
+
+function seasonDate(d) {
+  const t = d ? new Date(d + 'T12:00:00') : null;
+  return t && !isNaN(t) ? t : null;
+}
+
+function seasonMatchLabel(r) {
+  const d = seasonDate(r.match_date);
+  return { opponent: `vs ${r.opponent || 'Opponent'}`, date: d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '' };
+}
+
+// Matches of this season: cloud copies, with the organizer's own current
+// match taken from the phone (it is newer than the uploaded copy).
+function seasonEntries(withScrimmages = false) {
+  const m = appState.meta;
+  const curId = isOrganizer() && !m.sample && matchHasPlay(appState) && m.cloudId && m.cloudFor === m.matchId ? m.cloudId : null;
+  const out = season.rows.filter(r => r.id !== curId).map(r => ({ ...r, now: false }));
+  if (curId) {
+    let summary = null;
+    try { summary = matchSummary(matchSnapshot(appState)); } catch (e) { console.error(e); }
+    const sets = appState.sets || [];
+    out.push({
+      id: curId, opponent: m.opponent || 'Opponent', event_name: m.eventName || null, match_date: m.matchDate || localDate(m.createdAt),
+      counts_for_season: m.countsForSeason !== false, status: appState.matchWinner ? 'final' : 'live',
+      sets_us: sets.filter(x => x.winner === 'us').length, sets_them: sets.filter(x => x.winner === 'them').length,
+      updated_at: new Date().toISOString(), summary, now: true
+    });
+  }
+  out.sort((a, b) => (a.match_date || '').localeCompare(b.match_date || '') || (a.updated_at || '').localeCompare(b.updated_at || ''));
+  return withScrimmages ? out : out.filter(r => r.counts_for_season !== false);
+}
+
+async function refreshSeason(force = false) {
+  if (!cloud.sb || season.loading) return;
+  if (!force && Date.now() - season.lastTry < SEASON_REFRESH_MS) return;
+  const sid = cloud.season && cloud.season.id;
+  if (!sid) return;
+  season.loading = true;
+  season.lastTry = Date.now();
+  if (!season.fetchedAt) renderSeasonViews();
+  try {
+    const { data: list, error } = await cloud.sb.from('matches')
+      .select('id,version,opponent,event_name,match_date,counts_for_season,status,sets_us,sets_them,updated_at')
+      .eq('season_id', sid).order('match_date', { ascending: true });
+    if (error) throw error;
+    const old = season.seasonId === sid ? Object.fromEntries(season.rows.map(r => [r.id, r])) : {};
+    const need = (list || []).filter(r => !old[r.id] || old[r.id].version !== r.version || !old[r.id].summary);
+    const got = {};
+    for (let i = 0; i < need.length; i += 5) {
+      const { data, error: e2 } = await cloud.sb.from('matches')
+        .select('id,version,opponent,event_name,match_date,counts_for_season,data').in('id', need.slice(i, i + 5).map(r => r.id));
+      if (e2) throw e2;
+      (data || []).forEach(row => {
+        try { got[row.id] = { version: row.version, summary: matchSummary(watchViewFrom(row)) }; }
+        catch (e) { console.error('Season: could not read match', row.id, e); }
+      });
+    }
+    season.rows = (list || []).map(r => {
+      const g = got[r.id], o = old[r.id];
+      if (g) return { ...r, version: g.version, summary: g.summary };
+      return { ...r, version: o ? o.version : r.version, summary: o ? o.summary : null };
+    });
+    season.seasonId = sid;
+    season.seasonName = cloud.season.name || '';
+    season.fetchedAt = new Date().toISOString();
+    season.error = '';
+    saveSeasonCache();
+  } catch (e) {
+    season.error = 'offline';
+  }
+  season.loading = false;
+  renderSeasonViews();
+}
+
+function renderSeasonViews() {
+  if (document.getElementById('view-season').classList.contains('active')) renderSeason();
+  if (document.getElementById('view-players').classList.contains('active') && playerScope === 'season') renderPlayerCards();
+}
+
+// Totals across the season's matches (scrimmages left out).
+function seasonTotals(entries) {
+  const withSum = entries.filter(r => r.summary);
+  const final = entries.filter(r => r.status === 'final' || (r.summary && r.summary.matchWinner));
+  const won = r => (r.summary && r.summary.matchWinner ? r.summary.matchWinner === 'us' : r.sets_us > r.sets_them);
+  const te = { team: 0, receiveError: 0, dtError: 0, netTouch: 0, netError: 0 };
+  withSum.forEach(r => Object.keys(te).forEach(k => { te[k] += (r.summary.te && r.summary.te[k]) || 0; }));
+  const t = sumPlayerStats(withSum.map(r => r.summary.team));
+  const passAtt = t.pass.att + te.receiveError;
+  const rallies = withSum.reduce((n, r) => n + r.summary.rallies, 0);
+  const pointsUs = withSum.reduce((n, r) => n + r.summary.pointsUs, 0);
+  const players = {};
+  withSum.forEach(r => Object.entries(summaryLines(r.summary)).forEach(([id, line]) => {
+    const e = players[id] || (players[id] = { list: [], sets: 0, matches: 0 });
+    e.list.push(line.stats); e.sets += line.sets; e.matches++;
+  }));
+  Object.values(players).forEach(e => { e.s = sumPlayerStats(e.list); });
+  return {
+    played: entries.length,
+    wins: final.filter(won).length,
+    losses: final.filter(r => !won(r)).length,
+    setsWon: withSum.reduce((n, r) => n + r.summary.sets.filter(x => x.winner === 'us').length, 0),
+    setsLost: withSum.reduce((n, r) => n + r.summary.sets.filter(x => x.winner === 'them').length, 0),
+    setsPlayed: withSum.reduce((n, r) => n + r.summary.setsPlayed, 0),
+    pointsUs, pointsThem: rallies - pointsUs,
+    t, te,
+    hit: t.attacks.a ? (t.attacks.k - t.attacks.e) / t.attacks.a : null,
+    passAvg: passAtt ? t.pass.sum / passAtt : null,
+    errors: t.errors + te.team + te.receiveError + te.dtError + te.netTouch + te.netError,
+    players
+  };
+}
+
+function seasonLeaders(players) {
+  const ps = appState.roster.map(p => ({ p, e: players[p.id] })).filter(x => x.e);
+  const cats = [
+    ['Points', s => s.points, fmtHalf],
+    ['Kills', s => s.attacks.k, v => v],
+    ['Hitting', s => (s.attacks.a >= 20 ? (s.attacks.k - s.attacks.e) / s.attacks.a : null), hitStr],
+    ['Aces', s => s.serves.ace, v => v],
+    ['Blocks', s => s.blocks.total, fmtHalf],
+    ['Digs', s => s.digs, v => v],
+    ['Assists', s => s.assists, v => v],
+    ['Pass avg', s => (s.pass.att >= 10 ? s.pass.avg : null), v => v.toFixed(2)]
+  ];
+  return cats.map(([label, fn, fmt]) => {
+    let best = null, who = [];
+    ps.forEach(x => {
+      const v = fn(x.e.s);
+      if (v === null || v === undefined || v <= 0) return;
+      if (best === null || v > best + 1e-9) { best = v; who = [x.p]; }
+      else if (Math.abs(v - best) < 1e-9) who.push(x.p);
+    });
+    return best === null ? null : { label, value: String(fmt(best)), who };
+  }).filter(Boolean);
+}
+
+function renderSeason() {
+  const body = document.getElementById('seasonBody');
+  const sub = document.getElementById('seasonSub');
+  const name = season.seasonName || (cloud.season && cloud.season.name) || '';
+  document.getElementById('seasonCsvBtn').classList.toggle('hidden', !seasonReady() || !seasonEntries(true).length);
+  if (!seasonReady()) {
+    sub.textContent = `${TEAM_NAME} season so far.`;
+    const msg = cloud.libFailed ? 'The season needs signal the first time. Check the connection and come back.'
+      : cloud.reachable && !cloud.season ? 'No season is set up in the team database yet.'
+      : season.error ? "Can't reach the team database right now. Trying again soon."
+      : 'Loading the season…';
+    body.innerHTML = `<div class="card"><p class="empty-state">${esc(msg)}</p></div>`;
+    return;
+  }
+  const all = seasonEntries(true);
+  const counted = all.filter(r => r.counts_for_season !== false);
+  const T = seasonTotals(counted);
+  const updated = season.error ? `Saved copy from ${timeAgo(season.fetchedAt)}` : `Updated ${timeAgo(season.fetchedAt)}`;
+  sub.textContent = `${TEAM_NAME}${name ? ' · ' + name : ''} · ${updated}`;
+  if (!all.length) {
+    body.innerHTML = `<div class="card"><p class="empty-state">No matches uploaded yet this season. They appear here as the organizer scores them.</p></div>`;
+    return;
+  }
+  const per = n => (T.setsPlayed ? (n / T.setsPlayed).toFixed(1) + ' / set' : '');
+  const pct = T.pointsUs + T.pointsThem ? Math.round(T.pointsUs / (T.pointsUs + T.pointsThem) * 100) : null;
+  const live = counted.filter(r => r.status !== 'final' && !(r.summary && r.summary.matchWinner)).length;
+  let h = `<section class="w-card"><div class="w-h">Record</div><div class="sn-record">
+      <div class="sn-wl"><span class="w">${T.wins}</span><span class="dash">–</span><span class="l">${T.losses}</span></div>
+      <div class="sn-facts"><span>Sets <b>${T.setsWon}–${T.setsLost}</b></span><span>Points <b>${T.pointsUs}–${T.pointsThem}</b>${pct === null ? '' : ` (${pct}%)`}</span>
+      <span>${counted.length} match${counted.length === 1 ? '' : 'es'}${live ? ` · ${live} in progress` : ''}</span></div>
+    </div></section>`;
+  if (T.setsPlayed) {
+    const tiles = [
+      ['Kills', T.t.attacks.k, per(T.t.attacks.k)], ['Hitting', T.hit === null ? '—' : hitStr(T.hit), `${T.t.attacks.a} att`],
+      ['Aces', T.t.serves.ace, per(T.t.serves.ace)], ['Pass avg', T.passAvg === null ? '—' : T.passAvg.toFixed(2), 'out of 3'],
+      ['Blocks', fmtHalf(T.t.blocks.total), per(T.t.blocks.total)], ['Digs', T.t.digs, per(T.t.digs)],
+      ['Assists', T.t.assists, per(T.t.assists)], ['Errors', T.errors, per(T.errors)]
+    ];
+    h += `<section class="w-card"><div class="w-h">Team stats · ${T.setsPlayed} set${T.setsPlayed === 1 ? '' : 's'}</div><div class="w-tiles">${tiles.map(([l, val, sb]) =>
+      `<div class="w-tile"><div class="l">${esc(l)}</div><div class="v">${esc(val)}</div><div class="s">${esc(sb)}</div></div>`).join('')}</div></section>`;
+    const leaders = seasonLeaders(T.players);
+    if (leaders.length) {
+      h += `<section class="w-card"><div class="w-h">Season leaders</div><div class="sn-leaders">${leaders.map(l =>
+        `<div class="sn-leader"><span class="lab">${esc(l.label)}</span><span class="val">${esc(l.value)}</span><span class="who">${esc(whoText(l.who))}</span></div>`).join('')}</div>
+        <p class="w-note" style="margin-top:10px;text-align:left">Hitting leader needs 20 attempts, pass leader 10 passes. Full player cards are on the Players tab.</p></section>`;
+    }
+  }
+  h += `<section class="w-card"><div class="w-h">Matches</div>${[...all].reverse().map(r => {
+    const d = seasonDate(r.match_date);
+    const sum = r.summary;
+    const done = r.status === 'final' || (sum && sum.matchWinner);
+    const won = sum && sum.matchWinner ? sum.matchWinner === 'us' : r.sets_us > r.sets_them;
+    const sets = sum ? sum.sets.filter(x => x.us || x.them).map(x => (x.winner || done ? `${x.us}–${x.them}` : `Set ${x.set} now ${x.us}–${x.them}`)).join(', ') : '';
+    const res = done ? `<span class="sn-res ${won ? 'w' : 'l'}">${won ? 'W' : 'L'} ${r.sets_us}–${r.sets_them}</span>`
+      : `<span class="sn-res live"><span class="live-dot"></span>LIVE ${r.sets_us}–${r.sets_them}</span>`;
+    const detail = [r.event_name, sets].filter(Boolean).join(' · ');
+    return `<button class="sn-match" data-watch="${esc(r.id)}">
+      <span class="dt">${d ? esc(d.toLocaleDateString(undefined, { month: 'short' })) + `<b>${d.getDate()}</b>` : ''}</span>
+      <span class="mn"><b>vs ${esc(r.opponent || 'Opponent')}${r.counts_for_season === false ? '<span class="sn-tag">SCRIMMAGE</span>' : ''}</b><span>${esc(detail)}</span></span>
+      ${res}</button>`;
+  }).join('')}<p class="w-note" style="margin-top:8px">Tap a match to see its score, momentum and stats. Scrimmages are listed but don't count in the season numbers.</p></section>`;
+  body.innerHTML = h;
+}
+
+function exportSeasonCSV() {
+  if (!seasonReady()) return;
+  const all = seasonEntries(true);
+  const T = seasonTotals(all.filter(r => r.counts_for_season !== false));
+  const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const line = arr => arr.map(q).join(',') + '\n';
+  let csv = line([`${TEAM_NAME} season ${season.seasonName || ''}`.trim()]);
+  csv += line([`Record ${T.wins}-${T.losses}`, `Sets ${T.setsWon}-${T.setsLost}`, `Points ${T.pointsUs}-${T.pointsThem}`]) + '\n';
+  csv += line(['PLAYERS (scrimmages not counted)']);
+  csv += line(['Number', 'Name', 'Matches', 'Sets', 'Points', 'Kills', 'Attack errors', 'Attack attempts', 'Hitting', 'Aces', 'Serve errors', 'Serves', 'Passes', 'Pass avg', 'Digs', 'Blocks', 'Block solo', 'Block assist', 'Assists', 'Errors']);
+  [...appState.roster].sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0)).forEach(p => {
+    const e = T.players[p.id];
+    if (!e) return;
+    const s = e.s;
+    csv += line([p.number, p.name, e.matches, e.sets, fmtHalf(s.points), s.attacks.k, s.attacks.e, s.attacks.a,
+      s.attacks.a ? hitStr((s.attacks.k - s.attacks.e) / s.attacks.a) : '', s.serves.ace, s.serves.err, s.serves.att,
+      s.pass.att, s.pass.att ? s.pass.avg.toFixed(2) : '', s.digs, fmtHalf(s.blocks.total), s.blocks.solo, s.blocks.assist, s.assists, s.errors]);
+  });
+  csv += '\n' + line(['MATCHES']);
+  csv += line(['Date', 'Opponent', 'Event', 'Result', 'Sets', 'Set scores', 'Counts toward season']);
+  all.forEach(r => {
+    const sum = r.summary;
+    const done = r.status === 'final' || (sum && sum.matchWinner);
+    const won = sum && sum.matchWinner ? sum.matchWinner === 'us' : r.sets_us > r.sets_them;
+    csv += line([r.match_date, r.opponent, r.event_name || '', done ? (won ? 'W' : 'L') : 'In progress', `${r.sets_us}-${r.sets_them}`,
+      sum ? sum.sets.filter(x => x.us || x.them).map(x => `${x.us}-${x.them}`).join(' ') : '', r.counts_for_season === false ? 'No' : 'Yes']);
+  });
+  csv += '\n' + line([REPORT_STATS_KEY]);
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${TEAM_NAME}-season-${(season.seasonName || 'stats').replace(/[^A-Za-z0-9]+/g, '-')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /* ---------- Watch live: a read-only view of a match from the cloud ----------
@@ -6984,6 +7335,7 @@ async function refreshCloud() {
   renderCloud();
   renderSync();
   if (cloud.reachable && isOrganizer()) flushUploads();
+  if (cloud.reachable && seasonOnScreen()) refreshSeason();
 }
 
 // Swap every reference to a player id in the current match (ids change when a

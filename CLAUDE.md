@@ -18,7 +18,9 @@ starts in January.
   `vb-saved-rosters`, plus `vb-match-history` (finished matches, kept when a
   new match starts; feeds the Season view on the Players screen until the
   cloud season stats replace it), `vb-cloud-roster` (last team roster read
-  from the cloud), `vb-cloud-me` (signed-in organizer, for no-signal use)
+  from the cloud), `vb-cloud-season` (small per-match summaries of the
+  current season, by version, for the Season tab), `vb-cloud-me` (signed-in
+  organizer, for no-signal use)
   and `rl-cloud-session-v1` (Supabase session, written by the library).
   Keep old data loading: earlier event types (`stuff`,
   `hands-on`, `success`, `receive-error`, `dt-error`, `net-touch`,
@@ -57,6 +59,15 @@ starts in January.
    for `version` every 10 s and downloads the match when it goes up; no
    Supabase change was needed (anyone can already read `matches`).
 4. Season stats tab and past matches; season CSV.
+   **Shipped:** a sixth bottom tab, Season (`#view-season`, `renderSeason`):
+   record, team stats per set, season leaders (hitting needs 20 attempts,
+   pass 10 passes), the match list (tap → Watch page) and `exportSeasonCSV`.
+   `refreshSeason` lists the season's matches and downloads only new or
+   changed ones (5 at a time), keeping `matchSummary` totals in
+   `vb-cloud-season`. Scrimmages are listed but not counted. The Players
+   tab's Season scope uses the same cloud data (`seasonEntries`), and falls
+   back to `vb-match-history` until the season has loaded once. The app
+   still opens on Live for everyone (owner's choice).
 5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
    cron-job.org) like SK Bite Advisor.
 
