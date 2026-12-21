@@ -90,10 +90,38 @@ Then choose a new PIN in the app. Your matches and roster are untouched.
   keep guessing PINs at 5 tries per 15 minutes.
 
 ## Free plan notes
-- Free projects pause after about a week without use. A keep-awake job
-  (like Bite Advisor's) is added in a later phase. Until then, if the
-  project pauses, open the Supabase dashboard and click **Restore**. Data
-  is kept.
+- Free projects pause after about a week without use. Two pingers keep it
+  awake by reading the current season's name (something anyone with the app
+  can already read). If the project pauses anyway, open the Supabase
+  dashboard and click **Restore**. Data is kept.
+- **First pinger: GitHub.** `.github/workflows/supabase-keepalive.yml` runs
+  every 3 days. If it fails, GitHub emails you. GitHub switches scheduled
+  jobs off after 60 days without changes to the repo; to turn it back on,
+  open the repo's **Actions** tab → **Supabase keep-awake** → **Enable
+  workflow**. **Run workflow** there tests it any time.
+- **Second pinger: cron-job.org.** A free cron-job.org job makes the same
+  request once a day. It doesn't depend on GitHub, so Supabase stays awake
+  even if the GitHub job gets switched off. To set it up:
+  1. Sign in at cron-job.org (the same account as Bite Advisor is fine) →
+     **Create cronjob**.
+  2. Tap **Import from cURL** and paste:
+     ```bash
+     curl "https://yuxfycdfhebalyklsoqg.supabase.co/rest/v1/seasons?select=name&is_current=eq.true" -H "apikey: sb_publishable_uKRNXZN9HCnTVPafyzD2ug_qXt-vd3l"
+     ```
+  3. **Common** tab: give it a title (e.g. "RALLY LAB") and set the
+     schedule to **Every day** at a morning time. The import can reset the
+     schedule, so check it.
+  4. **Advanced** tab: check method **GET** and the header `apikey` (ends in
+     `…qXt-vd3l`). Set your time zone.
+  5. **Notifications** tab: turn on emails when the job fails and when it's
+     disabled (cron-job.org switches off a job that keeps failing).
+  6. **Test run** should show **200 OK** and `[{"name":"2027"}]`. Then
+     **Create**.
+
+  Only ever use the public `sb_publishable_…` key here, never the secret /
+  service_role key or the database password. If either pinger emails a
+  failure, open the Supabase dashboard; if the project is paused, click
+  **Restore**.
 - At tournaments many phones share the same gym Wi-Fi. Anonymous sign-ins
   are limited per hour per internet address; if the app can't connect there, check **Authentication** → **Rate Limits**.
 
