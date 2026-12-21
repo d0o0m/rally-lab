@@ -2605,6 +2605,7 @@ body.watching { overflow: hidden; }
   <header class="watch-top">
     <button class="icon-btn" id="watchClose" aria-label="Close">&times;</button>
     <span class="watch-status" id="watchStatus"></span>
+    <button class="icon-btn hidden" id="watchDeleteBtn" aria-label="Delete from team database" title="Delete from team database"><svg class="icon"><use href="#i-trash"/></svg></button>
     <button class="btn btn-sm hidden" id="watchReportBtn"><svg class="icon"><use href="#i-share"/></svg>Report</button>
   </header>
   <div class="watch-body" id="watchBody"></div>
@@ -2749,6 +2750,7 @@ function setupEventListeners() {
   on('liveNowBanner', () => { const id = document.getElementById('liveNowBanner').dataset.match; if (id) openWatch(id); });
   on('watchClose', closeWatch);
   on('watchReportBtn', () => watch.view && openReport(watch.view));
+  on('watchDeleteBtn', deleteWatchedMatch);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     if (watch.id) pollWatch();
@@ -3868,7 +3870,8 @@ function matchSnapshot(st) {
     cloudId: st.meta.cloudFor === st.meta.matchId ? st.meta.cloudId || null : null,
     version: st.meta.version || 0,
     uploadedVersion: st.meta.uploadedVersion || 0,
-    seasonId: st.meta.seasonId || null
+    seasonId: st.meta.seasonId || null,
+    noUpload: !!st.meta.noUpload
   };
 }
 
@@ -5925,7 +5928,7 @@ function matchPayload(snap, seasonId) {
 function pendingUploads() {
   const jobs = [];
   const m = appState.meta;
-  if (matchHasPlay(appState) && !m.sample && m.cloudId && m.cloudFor === m.matchId && (m.version || 0) > (m.uploadedVersion || 0)) {
+  if (matchHasPlay(appState) && !m.sample && !m.noUpload && m.cloudId && m.cloudFor === m.matchId && (m.version || 0) > (m.uploadedVersion || 0)) {
     jobs.push({
       snap: matchSnapshot(appState),
       done: (v, sid) => {
@@ -5937,7 +5940,7 @@ function pendingUploads() {
     });
   }
   getMatchHistory().forEach(h => {
-    if (h.cloudId && (h.version || 0) > (h.uploadedVersion || 0) && h.cloudId !== m.cloudId) {
+    if (h.cloudId && !h.noUpload && (h.version || 0) > (h.uploadedVersion || 0) && h.cloudId !== m.cloudId) {
       jobs.push({
         snap: h,
         done: (v, sid) => {
@@ -5999,12 +6002,13 @@ function renderSync() {
   pill.className = 'sync-pill' + (show ? ' show' : '');
   const m = appState.meta;
   document.getElementById('liveLinkBtn').classList.toggle('hidden',
-    !(isOrganizer() && has && m.cloudId && m.cloudFor === m.matchId && (m.uploadedVersion || 0) > 0 && !appState.matchWinner));
+    !(isOrganizer() && has && !m.noUpload && m.cloudId && m.cloudFor === m.matchId && (m.uploadedVersion || 0) > 0 && !appState.matchWinner));
   renderLiveNow();
   if (!show) { pill.textContent = ''; return; }
   const n = pendingUploads().length;
   let cls, text;
   if (upload.busy) { cls = 'busy'; text = 'Uploading…'; }
+  else if (!n && m.noUpload && has) { cls = 'wait'; text = 'On this phone only'; }
   else if (!n) { cls = 'ok'; text = appState.meta.countsForSeason === false ? 'Uploaded (scrimmage)' : 'Uploaded'; }
   else if (upload.error === 'no_season') { cls = 'bad'; text = 'Not uploaded: no season in the database'; }
   else if (upload.error && upload.error !== 'failed') { cls = 'bad'; text = upload.error === 'too_big' ? 'Not uploaded: match too big' : 'Not uploaded: sign in again in Settings'; }
@@ -6088,7 +6092,7 @@ function seasonMatchLabel(r) {
 // match taken from the phone (it is newer than the uploaded copy).
 function seasonEntries(withScrimmages = false) {
   const m = appState.meta;
-  const curId = isOrganizer() && !m.sample && matchHasPlay(appState) && m.cloudId && m.cloudFor === m.matchId ? m.cloudId : null;
+  const curId = isOrganizer() && !m.sample && !m.noUpload && matchHasPlay(appState) && m.cloudId && m.cloudFor === m.matchId ? m.cloudId : null;
   const out = season.rows.filter(r => r.id !== curId).map(r => ({ ...r, now: false }));
   if (curId) {
     let summary = null;
@@ -6358,6 +6362,48 @@ function closeWatch() {
   refreshLiveList();
 }
 
+// Organizer only: remove a match from the team database (for example a
+// test upload). A copy on this phone stays in Saved matches, marked so it
+// never uploads again.
+async function deleteWatchedMatch() {
+  const id = watch.id, row = watch.row;
+  if (!id || !row || !isOrganizer() || !cloud.sb) return;
+  const names = reportNames(watch.view || {});
+  const when = reportDate(watch.view || { matchDate: row.match_date });
+  const ok = await customConfirm('Delete from the team database?',
+    `${names.us} vs ${names.them}${when ? ', ' + when : ''}.\nIt disappears from Season and Watch on every phone. This can't be undone.\nIf this phone has a copy, it stays in Saved matches and won't upload again.`,
+    { confirmText: 'Delete match', danger: true });
+  if (!ok || watch.id !== id) return;
+  const btn = document.getElementById('watchDeleteBtn');
+  btn.disabled = true;
+  let res;
+  try {
+    const { data, error, status } = await cloud.sb.rpc('admin_delete_match', { p_match: id });
+    if (error && (status === 401 || status === 403)) { setCloudMe(null); renderCloud(); res = 'signed_out'; }
+    else if (error) throw error;
+    else res = data && data.ok ? 'ok' : (data && data.error) || 'failed';
+  } catch (e) { res = 'offline'; }
+  btn.disabled = false;
+  if (res === 'not_organizer' || res === 'not_signed_in') { setCloudMe(null); renderCloud(); res = 'signed_out'; }
+  if (res !== 'ok' && res !== 'unknown_match') {
+    showToast(res === 'offline' ? 'No signal: the match was not deleted' : res === 'signed_out' ? 'Sign in again in Settings to delete' : "Couldn't delete the match", 'bad');
+    return;
+  }
+  // Keep any copy on this phone from uploading it again.
+  const m = appState.meta;
+  if (m.cloudId === id && m.cloudFor === m.matchId) { m.noUpload = true; saveState({ bump: false }); }
+  const list = getMatchHistory();
+  let changed = false;
+  list.forEach(h => { if (h.cloudId === id && !h.noUpload) { h.noUpload = true; changed = true; } });
+  if (changed) saveMatchHistory(list);
+  season.rows = season.rows.filter(r => r.id !== id);
+  saveSeasonCache();
+  closeWatch();
+  renderSync();
+  renderSeasonViews();
+  showToast('Match deleted from the team database');
+}
+
 function watchViewFrom(row) {
   const d = row.data && typeof row.data === 'object' ? row.data : {};
   const arr = x => (Array.isArray(x) ? x : []);
@@ -6389,7 +6435,7 @@ async function pollWatch() {
     const { data: head, error } = await cloud.sb.from('matches')
       .select('id,version,status,updated_at').eq('id', id).maybeSingle();
     if (error) throw error;
-    if (!head) watch.error = 'missing';
+    if (!head) { watch.error = 'missing'; watch.row = null; watch.view = null; }
     else {
       if (!watch.row || head.version > watch.row.version) {
         const { data: full, error: e2 } = await cloud.sb.from('matches')
@@ -6449,6 +6495,7 @@ function renderWatch() {
   document.getElementById('watchStatus').innerHTML = watchStatusHtml();
   const v = watch.view;
   document.getElementById('watchReportBtn').classList.toggle('hidden', !(v && v.rallies.length));
+  document.getElementById('watchDeleteBtn').classList.toggle('hidden', !(isOrganizer() && watch.row));
   if (!v) {
     const msg = {
       nolib: 'Watching needs signal. Check the connection, then open the link again.',

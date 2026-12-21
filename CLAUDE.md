@@ -75,6 +75,10 @@ starts in January.
    publishable key. Older matches saved on the phone (all from before 2027)
    stay on the phone and are not uploaded (owner's choice); matches without
    a `cloudId` never upload.
+   **Deleting a match:** the organizer's Watch page has a trash button
+   (`deleteWatchedMatch` → `admin_delete_match`, with a confirm). A copy on
+   the phone (current match or Saved matches) gets `noUpload` so it never
+   uploads again; the sync pill then says "On this phone only".
 
 Access model: **anyone with the app can read** seasons, players and
 matches (signed out). **Only the organizer writes** (matches, roster,
