@@ -48,7 +48,14 @@ starts in January.
    current match and pending Saved matches with `flushUploads()` (2 s after a
    change, on `online`, after sign-in, retry every 30 s); `uploadedVersion`
    marks what the cloud has. Status in the top bar (`#syncPill`).
-   3b (to do): live read-only viewing for parents.
+   **3b shipped:** live read-only viewing. The organizer's top bar shows a
+   share button (`#liveLinkBtn`) once the current match is uploaded; it
+   shares `?match=<cloudId>`. Opening that link (or the "Live now" banner on
+   the Live screen, `refreshLiveList`, live matches updated in the last 3 h)
+   shows the Watch page (`openWatch`, `#watchView`): score, server, momentum,
+   recent points, team and player stats, and Report. `pollWatch` asks only
+   for `version` every 10 s and downloads the match when it goes up; no
+   Supabase change was needed (anyone can already read `matches`).
 4. Season stats tab and past matches; season CSV.
 5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
    cron-job.org) like SK Bite Advisor.

@@ -1605,6 +1605,60 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
 .setup-seg button.on.them { background: var(--them-soft); border-color: var(--them); color: var(--them); }
 .bench-away { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); margin-top: 6px; }
 .bench-chip.away { opacity: .45; }
+/* ---------- Watch live (parents) ---------- */
+.live-now { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--radius); background: linear-gradient(90deg, rgba(255,77,79,0.14), var(--surface-2) 70%); border: 1px solid rgba(255,77,79,0.35); color: var(--text); text-align: left; font-size: 14px; }
+.live-now .ln-main { flex: 1; min-width: 0; }
+.live-now .ln-main b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-now .ln-sub { display: block; font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.live-now .ln-go { font-weight: 800; color: var(--us); flex-shrink: 0; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; flex-shrink: 0; animation: livepulse 1.6s infinite; }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(255,77,79,0.55); } 70% { box-shadow: 0 0 0 9px rgba(255,77,79,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,79,0); } }
+.watch { position: fixed; inset: 0; z-index: 900; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+body.watching { overflow: hidden; }
+.watch-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(10,13,19,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.watch-status { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-dim); white-space: nowrap; overflow: hidden; }
+.w-badge { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--text-muted); }
+.w-badge.live { color: #ff6b6d; }
+.w-badge.final { color: var(--text); }
+.watch-body { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.w-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; min-width: 0; }
+.w-title { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.1; }
+.w-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+.w-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 14px; }
+.w-team { text-align: center; min-width: 0; }
+.w-team .nm { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; }
+.w-team .nm span { overflow: hidden; text-overflow: ellipsis; }
+.w-team .pts { font-family: var(--font-display); font-size: 76px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.w-team.us .pts { color: var(--us); }
+.w-team.them .pts { color: var(--them); }
+.w-ball { width: 15px; height: 15px; flex-shrink: 0; }
+.w-team.us .w-ball { color: var(--us); }
+.w-team.them .w-ball { color: var(--them); }
+.w-mid { text-align: center; font-size: 12px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.w-mid .w-setsline { margin-top: 4px; font-size: 11px; font-weight: 700; }
+.w-sets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+.w-set { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.w-set.us { border-color: var(--us); color: var(--us); }
+.w-set.them { border-color: var(--them); color: var(--them); }
+.w-h { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+.w-chart-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 4px 0 6px; }
+.w-chart { height: 170px; position: relative; margin-bottom: 8px; }
+.w-chart canvas { width: 100%; height: 100%; display: block; }
+.w-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.w-tile { background: var(--surface-2); border-radius: 12px; padding: 10px; min-width: 0; }
+.w-tile .l { font-size: 10px; font-weight: 800; color: var(--text-dim); letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-tile .v { font-family: var(--font-display); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.w-tablewrap { overflow-x: auto; margin: 0 -4px; }
+.w-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.w-table th { font-size: 10px; font-weight: 800; color: var(--text-dim); letter-spacing: 0.05em; text-align: right; padding: 6px 4px; white-space: nowrap; }
+.w-table td { text-align: right; padding: 9px 4px; border-top: 1px solid var(--border); white-space: nowrap; }
+.w-table th:first-child, .w-table td:first-child { text-align: left; }
+.w-table td:first-child { font-weight: 600; }
+.w-table tr.dim td { color: var(--text-dim); }
+.w-note { font-size: 12px; color: var(--text-dim); text-align: center; line-height: 1.5; }
+.w-empty { padding: 48px 12px; text-align: center; color: var(--text-muted); line-height: 1.5; }
+@media (max-width: 380px) { .w-tiles { grid-template-columns: repeat(2, 1fr); } .w-team .pts { font-size: 64px; } }
+
 .sync-pill { display: none; align-items: center; gap: 5px; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--text-dim); }
 .sync-pill.show { display: inline-flex; }
 .sync-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
@@ -1973,6 +2027,7 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="instructionsBarBtn" title="How to use" aria-label="How to use"><svg class="icon"><use href="#i-help"/></svg></button>
+        <button class="icon-btn hidden" id="liveLinkBtn" title="Share live link" aria-label="Share live link"><svg class="icon"><use href="#i-share"/></svg></button>
         <button class="icon-btn" id="newMatchMainBtn" title="New match" aria-label="New match"><svg class="icon"><use href="#i-plus"/></svg></button>
       </div>
     </header>
@@ -1981,6 +2036,8 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
     <section class="view active" id="view-live" aria-label="Live scoring">
       <div class="live-grid">
         <div class="live-main">
+
+          <button class="live-now hidden" id="liveNowBanner"></button>
 
           <div class="score-strip">
             <div class="ss-team us">
@@ -2503,6 +2560,15 @@ tr.row-total td { border-top: 2px solid var(--border-strong); font-weight: 700; 
   </div>
 </div>
 
+<div id="watchView" class="watch hidden" role="dialog" aria-label="Watch live">
+  <header class="watch-top">
+    <button class="icon-btn" id="watchClose" aria-label="Close">&times;</button>
+    <span class="watch-status" id="watchStatus"></span>
+    <button class="btn btn-sm hidden" id="watchReportBtn"><svg class="icon"><use href="#i-share"/></svg>Report</button>
+  </header>
+  <div class="watch-body" id="watchBody"></div>
+</div>
+
 <div id="reportModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -2608,6 +2674,8 @@ function init() {
   if (window.sbLibReady) initCloud();
   else if (window.sbLibFailed) cloudLibFailed();
   renderCloud();
+  const shared = new URLSearchParams(location.search).get('match');
+  if (shared) openWatch(shared);
 }
 
 function setupEventListeners() {
@@ -2630,6 +2698,15 @@ function setupEventListeners() {
   on('closePassGuide', () => closeModal('passGuideModal'));
   on('closeStatHelp', () => closeModal('statHelpModal'));
   on('statsReportBtn', () => openReport(null));
+  on('liveLinkBtn', shareLiveLink);
+  on('liveNowBanner', () => { const id = document.getElementById('liveNowBanner').dataset.match; if (id) openWatch(id); });
+  on('watchClose', closeWatch);
+  on('watchReportBtn', () => watch.view && openReport(watch.view));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (watch.id) pollWatch();
+    refreshLiveList();
+  });
   on('closeReport', () => closeModal('reportModal'));
   on('shareImageBtn', () => report.file && shareFile(report.file, report.title));
   on('sharePdfBtn', () => report.pdf && shareFile(report.pdf, report.title));
@@ -2719,6 +2796,7 @@ function setupEventListeners() {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('.modal.active')) return;
+    if (watch.id) { if (e.key === 'Escape') closeWatch(); return; }
     const key = e.key.toLowerCase();
     if (key === 'u') scorePoint('us');
     else if (key === 't') scorePoint('them');
@@ -5485,9 +5563,9 @@ function pointWinnerFor(tagType, result) {
   return POINT_FOR[`${tagType}:${result}`] || POINT_FOR[tagType] || null;
 }
 
-function statLabel(e, withPlayer = true) {
+function statLabel(e, withPlayer = true, roster = appState.roster) {
   if (TEAM_ERROR_TAGS.includes(e.type)) return TEAM_ERROR_LABELS[e.type];
-  const player = appState.roster.find(p => p.id === e.playerId);
+  const player = roster.find(p => p.id === e.playerId);
   const who = withPlayer && player ? ` #${player.number} ${firstName(player.name)}` : '';
   let what;
   if (SIMPLE_LABELS[e.type]) what = SIMPLE_LABELS[e.type];
@@ -5502,13 +5580,13 @@ function statLabel(e, withPlayer = true) {
 }
 
 // The label for a whole play: a kill names the setter, a block assist names the partner
-function playLabel(e, withPlayer = true) {
-  const extras = appState.events.filter(x => x.groupId && x.groupId === e.id && x.id !== e.id);
-  return statLabel(e, withPlayer) + extras.map(x => (x.type === 'set' ? ` · ast ${playerTag(x.playerId)}` : ` + ${playerTag(x.playerId)}`)).join('');
+function playLabel(e, withPlayer = true, events = appState.events, roster = appState.roster) {
+  const extras = events.filter(x => x.groupId && x.groupId === e.id && x.id !== e.id);
+  return statLabel(e, withPlayer, roster) + extras.map(x => (x.type === 'set' ? ` · ast ${playerTag(x.playerId, roster)}` : ` + ${playerTag(x.playerId, roster)}`)).join('');
 }
 
-function playerTag(id) {
-  const p = appState.roster.find(x => x.id === id);
+function playerTag(id, roster = appState.roster) {
+  const p = roster.find(x => x.id === id);
   return p ? `#${p.number} ${firstName(p.name)}` : '';
 }
 
@@ -5853,6 +5931,10 @@ function renderSync() {
   const has = matchHasPlay(appState) && !appState.meta.sample;
   const show = isOrganizer() && (has || pendingUploads().length);
   pill.className = 'sync-pill' + (show ? ' show' : '');
+  const m = appState.meta;
+  document.getElementById('liveLinkBtn').classList.toggle('hidden',
+    !(isOrganizer() && has && m.cloudId && m.cloudFor === m.matchId && (m.uploadedVersion || 0) > 0 && !appState.matchWinner));
+  renderLiveNow();
   if (!show) { pill.textContent = ''; return; }
   const n = pendingUploads().length;
   let cls, text;
@@ -5863,6 +5945,273 @@ function renderSync() {
   else { cls = 'wait'; text = upload.offline || !navigator.onLine ? `Waiting for signal${n > 1 ? ` (${n} matches)` : ''}` : 'Saved on phone'; }
   pill.classList.add(cls);
   pill.textContent = text;
+}
+
+/* ---------- Watch live: a read-only view of a match from the cloud ----------
+   The organizer's phone uploads each change about 2 s after it happens
+   (flushUploads). Viewers read the public matches table: a small version
+   check every 10 s, and the whole match only when the version goes up. */
+const WATCH_POLL_MS = 10000;
+const LIVE_LIST_POLL_MS = 60000;
+const LIVE_WINDOW_MS = 3 * 3600000;   // a "live" match with no update for 3 h is not shown as live
+const STALE_MS = 15 * 60000;          // no update for 15 min: shown as paused
+const watch = { id: null, row: null, view: null, timer: null, busy: false, error: '' };
+const liveList = { rows: [], timer: null };
+
+function liveLink(id) { return `${appLink()}?match=${encodeURIComponent(id)}`; }
+function isUuid(s) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s || '')); }
+
+async function shareLiveLink() {
+  const m = appState.meta;
+  if (!m.cloudId || m.cloudFor !== m.matchId) return;
+  const link = liveLink(m.cloudId);
+  const title = `${TEAM_NAME} vs ${opponentName()}: live`;
+  const text = `Follow ${TEAM_NAME} vs ${opponentName()} live in Rally Lab (score, momentum and stats, updated every few seconds): ${link}`;
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); }
+    catch (e) { if (e && e.name !== 'AbortError') showToast("Couldn't open the share sheet", 'bad'); }
+    return;
+  }
+  try { await navigator.clipboard.writeText(link); showToast('Live link copied: paste it into a text or group chat'); }
+  catch (e) { window.prompt('Copy this live link', link); }
+}
+
+function openWatch(id) {
+  if (!isUuid(id)) { showToast("That match link isn't complete", 'bad'); return; }
+  if (watch.id !== id) { watch.row = null; watch.view = null; watch.error = ''; }
+  watch.id = id;
+  document.getElementById('watchView').classList.remove('hidden');
+  document.getElementById('watchView').scrollTop = 0;
+  document.body.classList.add('watching');
+  renderWatch();
+  pollWatch();
+}
+
+function closeWatch() {
+  watch.id = null;
+  clearTimeout(watch.timer);
+  document.getElementById('watchView').classList.add('hidden');
+  document.body.classList.remove('watching');
+  if (new URLSearchParams(location.search).has('match')) history.replaceState(null, '', appLink());
+  refreshLiveList();
+}
+
+function watchViewFrom(row) {
+  const d = row.data && typeof row.data === 'object' ? row.data : {};
+  const arr = x => (Array.isArray(x) ? x : []);
+  return {
+    ...d,
+    roster: arr(d.roster).filter(p => p && p.id),
+    rallies: arr(d.rallies),
+    events: arr(d.events),
+    sets: arr(d.sets),
+    opponent: d.opponent || row.opponent,
+    eventName: d.eventName || row.event_name || '',
+    matchDate: d.matchDate || row.match_date,
+    countsForSeason: row.counts_for_season !== false,
+    cloudId: row.id
+  };
+}
+
+async function pollWatch() {
+  clearTimeout(watch.timer);
+  const id = watch.id;
+  if (!id || document.hidden || watch.busy) return;
+  if (!cloud.sb) {
+    watch.error = cloud.libFailed ? 'nolib' : '';
+    renderWatch();
+    return;   // initCloud or cloudLibFailed calls back
+  }
+  watch.busy = true;
+  try {
+    const { data: head, error } = await cloud.sb.from('matches')
+      .select('id,version,status,updated_at').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!head) watch.error = 'missing';
+    else {
+      if (!watch.row || head.version > watch.row.version) {
+        const { data: full, error: e2 } = await cloud.sb.from('matches')
+          .select('id,version,status,updated_at,opponent,event_name,match_date,counts_for_season,data').eq('id', id).maybeSingle();
+        if (e2) throw e2;
+        if (full && watch.id === id) { watch.row = full; watch.view = watchViewFrom(full); }
+      } else {
+        watch.row.status = head.status;
+        watch.row.updated_at = head.updated_at;
+      }
+      watch.error = '';
+    }
+  } catch (e) {
+    watch.error = 'offline';
+  }
+  watch.busy = false;
+  if (watch.id !== id) return;
+  renderWatch();
+  const final = watch.row && watch.row.status === 'final';
+  watch.timer = setTimeout(pollWatch, watch.error === 'missing' ? 30000 : final ? 60000 : WATCH_POLL_MS);
+}
+
+function timeAgo(when) {
+  const sec = Math.max(0, Math.round((Date.now() - new Date(when).getTime()) / 1000));
+  if (sec < 45) return 'just now';
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `${h} h ago` : 'over a day ago';
+}
+
+function watchStatusHtml() {
+  const row = watch.row;
+  if (!row) return watch.error === 'offline' || watch.error === 'nolib' ? '<span class="w-badge">NO SIGNAL</span>' : '';
+  if (row.status === 'final') return `<span class="w-badge final">FINAL</span><span>Updated ${esc(timeAgo(row.updated_at))}</span>`;
+  if (watch.error === 'offline') return `<span class="w-badge">NO SIGNAL</span><span>Last update ${esc(timeAgo(row.updated_at))}</span>`;
+  if (Date.now() - new Date(row.updated_at).getTime() > STALE_MS) return `<span class="w-badge">PAUSED</span><span>Last update ${esc(timeAgo(row.updated_at))}</span>`;
+  return `<span class="live-dot"></span><span class="w-badge live">LIVE</span><span>Updated ${esc(timeAgo(row.updated_at))}</span>`;
+}
+
+// Current set, its score and who is serving.
+function watchNow(view) {
+  const lastRallySet = Math.max(0, ...view.rallies.map(r => r.set || 0));
+  const set = view.matchWinner ? Math.max(1, lastRallySet) : Math.max(1, view.sets.length + 1, lastRallySet);
+  const rs = view.rallies.filter(r => r.set === set);
+  const last = rs[rs.length - 1];
+  return {
+    set,
+    us: rs.filter(r => r.pointTo === 'us').length,
+    them: rs.filter(r => r.pointTo === 'them').length,
+    serving: last ? last.pointTo : ((view.firstServe || {})[set] || null)
+  };
+}
+
+function renderWatch() {
+  const body = document.getElementById('watchBody');
+  document.getElementById('watchStatus').innerHTML = watchStatusHtml();
+  const v = watch.view;
+  document.getElementById('watchReportBtn').classList.toggle('hidden', !(v && v.rallies.length));
+  if (!v) {
+    const msg = {
+      nolib: 'Watching needs signal. Check the connection, then open the link again.',
+      missing: "This match isn't in the cloud yet. It appears once the scorer's phone uploads it; this page keeps checking.",
+      offline: "Can't reach the cloud right now. Trying again…"
+    }[watch.error] || 'Loading the match…';
+    body.innerHTML = `<div class="w-empty">${esc(msg)}</div>`;
+    return;
+  }
+  try {
+    body.innerHTML = watchHtml(v);
+  } catch (e) {
+    console.error(e);
+    body.innerHTML = `<div class="w-empty">Couldn't show this match.</div>`;
+    return;
+  }
+  requestAnimationFrame(() => body.querySelectorAll('canvas[data-wset]').forEach(cv => {
+    const n = Number(cv.dataset.wset);
+    drawMomentumChart(cv, v.rallies.filter(r => r.set === n), n);
+  }));
+}
+
+function watchHtml(v) {
+  const names = reportNames(v);
+  const now = watchNow(v);
+  const sets = reportSets(v);
+  const final = !!v.matchWinner;
+  const usSets = v.sets.filter(x => x.winner === 'us').length;
+  const themSets = v.sets.filter(x => x.winner === 'them').length;
+  const ball = side => (!final && now.serving === side ? '<svg class="icon w-ball" aria-label="Serving"><use href="#i-ball"/></svg>' : '');
+  const sub = [reportDate(v), v.eventName, v.countsForSeason === false ? 'Scrimmage' : ''].filter(Boolean).join(' · ');
+  const big = final ? [usSets, themSets] : [now.us, now.them];
+  const mid = final ? `${esc(v.matchWinner === 'us' ? names.us : names.them)} win` : `Set ${now.set}<div class="w-setsline">Sets ${usSets}–${themSets}</div>`;
+  const chips = sets.map(x => `<span class="w-set ${x.winner === 'us' ? 'us' : x.winner === 'them' ? 'them' : ''}">S${x.set} ${x.us}–${x.them}</span>`).join('');
+  let h = `<section class="w-card">
+    <div class="w-title">${esc(names.us)} vs ${esc(names.them)}</div>
+    <div class="w-sub">${esc(sub)}</div>
+    <div class="w-score">
+      <div class="w-team us"><div class="nm">${ball('us')}<span>${esc(names.us)}</span></div><div class="pts">${big[0]}</div></div>
+      <div class="w-mid">${mid}</div>
+      <div class="w-team them"><div class="nm"><span>${esc(names.them)}</span>${ball('them')}</div><div class="pts">${big[1]}</div></div>
+    </div>
+    ${chips ? `<div class="w-sets">${chips}</div>` : ''}
+  </section>`;
+
+  let chartSets = final ? sets.filter(x => x.rallies.length) : sets.filter(x => x.set === now.set && x.rallies.length);
+  if (!chartSets.length) chartSets = sets.filter(x => x.rallies.length).slice(-1);
+  if (chartSets.length) {
+    h += `<section class="w-card"><div class="w-h">Momentum</div>${chartSets.map(x =>
+      `<div class="w-chart-label">Set ${x.set} · ${x.us}–${x.them}</div><div class="w-chart"><canvas data-wset="${x.set}"></canvas></div>`).join('')}
+      <div class="w-note">Above the line, ${esc(names.us)} lead; below, ${esc(names.them)} lead.</div></section>`;
+  }
+
+  h += watchRecentHtml(v, names);
+
+  if (v.rallies.length) {
+    const team = reportTeam(v);
+    const t = team.t;
+    const tiles = [
+      ['Points won', team.pointsUs], ['Kills', t.attacks.k], ['Hitting', team.hit === null ? '—' : hitStr(team.hit)], ['Aces', t.serves.ace],
+      ['Pass avg', team.passAvg === null ? '—' : team.passAvg.toFixed(2)], ['Blocks', fmtHalf(t.blocks.total)], ['Digs', t.digs], ['Errors', team.errors]
+    ];
+    h += `<section class="w-card"><div class="w-h">${esc(names.us)} team stats</div><div class="w-tiles">${tiles.map(([l, val]) =>
+      `<div class="w-tile"><div class="l">${esc(l)}</div><div class="v">${esc(val)}</div></div>`).join('')}</div></section>`;
+    h += watchPlayersHtml(v, team.agg);
+  }
+  h += `<p class="w-note">Read only. Updates about every 10 seconds while this page is open.<br>${REPORT_STATS_KEY.replace(/^How the stats work\. /, '')}</p>`;
+  return h;
+}
+
+function watchRecentHtml(v, names) {
+  const isPrimary = e => !e.groupId || e.groupId === e.id;
+  const linked = {};
+  v.events.forEach(e => { if (e && e.rallyId && isPrimary(e)) linked[e.rallyId] = e; });
+  const items = v.rallies.slice(-8).reverse();
+  if (!items.length) return `<section class="w-card"><div class="w-empty" style="padding:20px 0">No points yet. The score appears here as soon as play starts.</div></section>`;
+  return `<section class="w-card"><div class="w-h">Recent points</div><ul class="feed">${items.map(r => {
+    const st = linked[r.id];
+    const sa = r.scoreAfter || {};
+    const side = r.pointTo === 'us' ? 'us' : 'them';
+    return `<li><span class="feed-dot ${side}">+1</span><div class="feed-main">${esc(side === 'us' ? names.us : names.them)}<div class="sub">${st ? esc(playLabel(st, true, v.events, v.roster)) + ' · ' : ''}Set ${esc(r.set)}</div></div><span class="feed-score">${esc(sa.us ?? '')}–${esc(sa.them ?? '')}</span></li>`;
+  }).join('')}</ul></section>`;
+}
+
+function watchPlayersHtml(v, agg) {
+  const played = s => s.serves.att || s.attacks.a || s.pass.att || s.digs || s.blocks.solo || s.blocks.assist || s.blocks.touch || s.blocks.err || s.assists || s.errors;
+  const rows = v.roster
+    .filter(p => agg.perPlayer[p.id] && (played(agg.perPlayer[p.id]) || (v.present || []).includes(p.id)))
+    .map(p => ({ p, s: agg.perPlayer[p.id] }))
+    .sort((a, b) => (b.s.points - a.s.points) || ((parseInt(a.p.number) || 0) - (parseInt(b.p.number) || 0)));
+  if (!rows.length) return '';
+  const cell = x => `<td>${esc(x)}</td>`;
+  return `<section class="w-card"><div class="w-h">Players</div><div class="w-tablewrap"><table class="w-table">
+    <thead><tr><th>Player</th><th>PTS</th><th>K</th><th>ACE</th><th>BLK</th><th>DIG</th><th>PASS</th><th>AST</th></tr></thead>
+    <tbody>${rows.map(({ p, s }) => `<tr class="${played(s) ? '' : 'dim'}">${cell(`#${p.number} ${p.name}`)}${cell(fmtHalf(s.points))}${cell(s.attacks.k)}${cell(s.serves.ace)}${cell(fmtHalf(s.blocks.total))}${cell(s.digs)}${cell(s.pass.att ? s.pass.avg.toFixed(2) : '—')}${cell(s.assists)}</tr>`).join('')}</tbody>
+  </table></div><p class="w-note" style="margin-top:10px">PTS kills + aces + blocks · K kills · BLK stuff blocks (shared = ½) · PASS average, 3 to 0 · AST assists</p></section>`;
+}
+
+// "Live now" banner on the Live screen, for any phone with the app.
+async function refreshLiveList() {
+  clearTimeout(liveList.timer);
+  if (!cloud.sb || document.hidden) { renderLiveNow(); return; }
+  try {
+    const since = new Date(Date.now() - LIVE_WINDOW_MS).toISOString();
+    const { data, error } = await cloud.sb.from('matches')
+      .select('id,opponent,event_name,status,sets_us,sets_them,updated_at')
+      .eq('status', 'live').gte('updated_at', since).order('updated_at', { ascending: false }).limit(3);
+    if (error) throw error;
+    liveList.rows = data || [];
+  } catch (e) { /* no signal: keep the last list */ }
+  renderLiveNow();
+  liveList.timer = setTimeout(refreshLiveList, LIVE_LIST_POLL_MS);
+}
+
+function renderLiveNow() {
+  const el = document.getElementById('liveNowBanner');
+  if (!el) return;
+  const m = appState.meta;
+  const mine = m.cloudFor === m.matchId ? m.cloudId : null;
+  const row = liveList.rows.find(r => r.id !== mine && Date.now() - new Date(r.updated_at).getTime() < LIVE_WINDOW_MS);
+  el.classList.toggle('hidden', !row);
+  if (!row) { delete el.dataset.match; return; }
+  el.dataset.match = row.id;
+  const sub = [row.event_name, `Sets ${row.sets_us}–${row.sets_them}`, `updated ${timeAgo(row.updated_at)}`].filter(Boolean).join(' · ');
+  el.innerHTML = `<span class="live-dot"></span><span class="ln-main"><b>Live now: ${esc(TEAM_NAME)} vs ${esc(row.opponent)}</b><span class="ln-sub">${esc(sub)}</span></span><span class="ln-go">Watch ›</span>`;
 }
 
 /* ---------- Match report: summary image (the PDF pages reuse these painters) ---------- */
@@ -6570,6 +6919,7 @@ function setCloudMe(me) {
 function cloudLibFailed() {
   cloud.libFailed = true;
   renderCloud();
+  if (watch.id) pollWatch();
 }
 
 // Called by the library's onload and by init(); safe to call twice.
@@ -6578,6 +6928,8 @@ async function initCloud() {
   cloud.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rl-cloud-session-v1' }
   });
+  if (watch.id) pollWatch();
+  refreshLiveList();
   await refreshCloud();
 }
 
