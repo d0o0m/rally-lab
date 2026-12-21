@@ -68,8 +68,13 @@ starts in January.
    tab's Season scope uses the same cloud data (`seasonEntries`), and falls
    back to `vb-match-history` until the season has loaded once. The app
    still opens on Live for everyone (owner's choice).
-5. Move existing phone data to the cloud; keep-awake jobs (GitHub workflow +
-   cron-job.org) like SK Bite Advisor.
+5. Keep-awake jobs like SK Bite Advisor.
+   **Shipped:** `.github/workflows/supabase-keepalive.yml` (every 3 days)
+   and a daily cron-job.org job (owner sets it up, steps in
+   `supabase/SETUP.md`). Both read the current season's name with the
+   publishable key. Older matches saved on the phone (all from before 2027)
+   stay on the phone and are not uploaded (owner's choice); matches without
+   a `cloudId` never upload.
 
 Access model: **anyone with the app can read** seasons, players and
 matches (signed out). **Only the organizer writes** (matches, roster,
