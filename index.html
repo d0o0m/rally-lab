@@ -5742,11 +5742,12 @@ function openPlayerSheet(pos) {
   const std = tag => STAT_RESULTS[tag].map(r => outcomeButton(tag, r, player.id));
   const passSection = () => section('pass', 'dig', 'Pass', std('pass'), '<button class="link-btn pg-open" type="button">What do these mean?</button>');
 
-  if (serving === 'them') passSection();
-  if (canServe) section('serve', 'serve', 'Serve', std('serve'));
+  // Same order every time, whoever is serving: Pass, Attack, then Block
+  // (front row) or Serve (P1 when we serve), then Dig and Errors.
+  passSection();
   if (!isLibero) section('attack', 'attack', 'Attack', std('attack'));
   if (front) section('block', 'block', 'Block', std('block'));
-  if (serving !== 'them') passSection();
+  if (canServe) section('serve', 'serve', 'Serve', std('serve'));
   sections.push(`<div class="ps-split">${sectionHtml('dig', 'dig', 'Dig', std('dig'))}${sectionHtml('err', 'flag', 'Errors', ERROR_BUTTONS.map(b => outcomeButton(b.tag, b, player.id)))}</div>`);
 
   const body = document.getElementById('psBody');
