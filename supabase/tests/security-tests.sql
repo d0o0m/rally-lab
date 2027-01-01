@@ -149,5 +149,27 @@ select t_check('public sees 1 match', t_val('select count(*)::text from matches'
 select t_check('public sees both seasons', t_val($$select string_agg(name, ',' order by name) from seasons$$), '2027,2028');
 reset role;
 
+\echo '=== 7. Keep-awake heartbeat ==='
+update heartbeat set beat_at = now() - interval '1 day';
+set role anon;
+select t_check('anyone can call keep_awake', t_val($$select keep_awake()->>'ok'$$), 'true');
+reset role;
+select t_check('keep_awake stamped the time', t_val($$select (beat_at > now() - interval '1 minute')::text from heartbeat$$), 'true');
+update heartbeat set beat_at = now() - interval '5 minutes';
+set role anon;
+select t_check('second call within 10 min', t_val($$select keep_awake()->>'ok'$$), 'true');
+reset role;
+select t_check('changes nothing (throttled)', t_val($$select (beat_at < now() - interval '4 minutes')::text from heartbeat$$), 'true');
+set role anon;
+select t_check('cannot read heartbeat table', t_err('select * from heartbeat'), 'permission denied');
+select t_check('cannot write heartbeat table', t_err($$update heartbeat set beat_at = now()$$), 'permission denied');
+select t_check('cannot add heartbeat rows', t_err($$insert into heartbeat (id) values (2)$$), 'permission denied');
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c',false) \gset
+select t_check('stranger can call keep_awake', t_val($$select keep_awake()->>'ok'$$), 'true');
+select t_check('stranger cannot write heartbeat', t_err($$update heartbeat set beat_at = now()$$), 'permission denied');
+reset role;
+select t_check('still one heartbeat row', t_val('select count(*)::text from heartbeat'), '1');
+
 \echo '=== Summary ==='
 select count(*) filter (where ok) || ' passed, ' || count(*) filter (where not ok) || ' failed' from t_results;

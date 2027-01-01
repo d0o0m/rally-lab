@@ -69,10 +69,13 @@ starts in January.
    back to `vb-match-history` until the season has loaded once. The app
    still opens on Live for everyone (owner's choice).
 5. Keep-awake jobs like SK Bite Advisor.
-   **Shipped:** `.github/workflows/supabase-keepalive.yml` (every 3 days)
-   and a daily cron-job.org job (owner sets it up, steps in
-   `supabase/SETUP.md`). Both read the current season's name with the
-   publishable key. Older matches saved on the phone (all from before 2027)
+   **Shipped:** `.github/workflows/supabase-keepalive.yml` and a
+   cron-job.org job (owner sets it up, steps in `supabase/SETUP.md`), both
+   daily. Reads alone didn't stop a pause warning (Jan 2027), so both call
+   `keep_awake()` with the publishable key: the one write anyone may make. It
+   only stamps `heartbeat.beat_at` (one row, at most every 10 minutes); keep
+   it that narrow. The workflow falls back to a read if the function is
+   missing. Older matches saved on the phone (all from before 2027)
    stay on the phone and are not uploaded (owner's choice); matches without
    a `cloudId` never upload.
    **Deleting a match:** the organizer's Watch page has a trash button
