@@ -90,12 +90,18 @@ Then choose a new PIN in the app. Your matches and roster are untouched.
   keep guessing PINs at 5 tries per 15 minutes.
 
 ## Free plan notes
-- Free projects pause after about a week without use. Two pingers keep it
-  awake by reading the current season's name (something anyone with the app
-  can already read). If the project pauses anyway, open the Supabase
-  dashboard and click **Restore**. Data is kept.
+- Free projects pause after about a week without "activity", and a plain
+  read doesn't always count (Supabase sent a pause warning in January 2027
+  while a read every 3 days was working). So two pingers call
+  `keep_awake()` every day. It writes one timestamp to its own one-row
+  `heartbeat` table and can't change anything else. If the project pauses
+  anyway, open the Supabase dashboard and click **Restore**. Data is kept.
+- **After updating the repo, run `supabase/schema.sql` again** (SQL Editor →
+  New query → paste the whole file → Run) so the database has
+  `keep_awake()`. It's safe to run again. Until then the GitHub pinger falls
+  back to a read and shows a warning.
 - **First pinger: GitHub.** `.github/workflows/supabase-keepalive.yml` runs
-  every 3 days. If it fails, GitHub emails you. GitHub switches scheduled
+  every day. If it fails, GitHub emails you. GitHub switches scheduled
   jobs off after 60 days without changes to the repo; to turn it back on,
   open the repo's **Actions** tab → **Supabase keep-awake** → **Enable
   workflow**. **Run workflow** there tests it any time.
@@ -106,16 +112,18 @@ Then choose a new PIN in the app. Your matches and roster are untouched.
      **Create cronjob**.
   2. Tap **Import from cURL** and paste:
      ```bash
-     curl "https://yuxfycdfhebalyklsoqg.supabase.co/rest/v1/seasons?select=name&is_current=eq.true" -H "apikey: sb_publishable_uKRNXZN9HCnTVPafyzD2ug_qXt-vd3l"
+     curl -X POST "https://yuxfycdfhebalyklsoqg.supabase.co/rest/v1/rpc/keep_awake" -H "apikey: sb_publishable_uKRNXZN9HCnTVPafyzD2ug_qXt-vd3l" -H "Content-Type: application/json" -d '{}'
      ```
   3. **Common** tab: give it a title (e.g. "RALLY LAB") and set the
      schedule to **Every day** at a morning time. The import can reset the
      schedule, so check it.
-  4. **Advanced** tab: check method **GET** and the header `apikey` (ends in
-     `…qXt-vd3l`). Set your time zone.
+  4. **Advanced** tab: check method **POST**, the headers `apikey` (ends in
+     `…qXt-vd3l`) and `Content-Type: application/json`, and the request
+     body `{}`. Set your time zone.
   5. **Notifications** tab: turn on emails when the job fails and when it's
      disabled (cron-job.org switches off a job that keeps failing).
-  6. **Test run** should show **200 OK** and `[{"name":"2027"}]`. Then
+  6. **Test run** should show **200 OK** and `{"ok": true, "beat_at": …}`.
+     (A 404 means `schema.sql` hasn't been run since this update.) Then
      **Create**.
 
   Only ever use the public `sb_publishable_…` key here, never the secret /

@@ -1,7 +1,8 @@
 # Keep the free Supabase project awake.
-# Free projects pause after about a week with no database activity. This job
-# makes one small read every 3 days: the name of the current season, which
-# anyone with the app can already read (signed out).
+# Free projects pause after about a week without "activity", and a plain read
+# doesn't always count. Every day this job calls keep_awake(), which writes one
+# timestamp to its own one-row table (see supabase/schema.sql). It can't change
+# the season, roster or matches.
 # It uses the public Project URL and publishable key that are already in
 # index.html; they are public by design. Never put the secret / service_role
 # key or the database password here.
@@ -14,7 +15,7 @@ name: Supabase keep-awake
 
 on:
   schedule:
-    - cron: '37 14 */3 * *'   # every 3 days, 14:37 UTC (morning in North America)
+    - cron: '37 14 * * *'     # every day, 14:37 UTC (morning in North America)
   workflow_dispatch:          # "Run workflow" button on the Actions tab
 
 permissions: {}
@@ -29,13 +30,22 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          status=$(curl -sS -o response.json -w '%{http_code}' --max-time 30 \
-            "$SUPABASE_URL/rest/v1/seasons?select=name&is_current=eq.true" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+          status=$(curl -sS -o response.json -w '%{http_code}' --max-time 30 -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/keep_awake" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" -d '{}')
           echo "HTTP $status"
+          if [ "$status" = "404" ] && grep -q PGRST202 response.json; then
+            # keep_awake() isn't in the database yet: fall back to a read.
+            echo "::warning::keep_awake() is missing. Run supabase/schema.sql in the Supabase SQL Editor (see supabase/SETUP.md)."
+            status=$(curl -sS -o response.json -w '%{http_code}' --max-time 30 \
+              "$SUPABASE_URL/rest/v1/seasons?select=name&is_current=eq.true" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+            echo "Fallback read: HTTP $status"
+          fi
           if [ "$status" != "200" ]; then
             echo "Supabase did not answer normally. If the project is paused, open the Supabase dashboard and click Restore."
             cat response.json
             exit 1
           fi
-          echo "Supabase is awake. Current season: $(cat response.json)"
+          echo "Supabase is awake: $(cat response.json)"

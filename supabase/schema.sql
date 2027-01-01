@@ -21,6 +21,10 @@
 --     the tables directly.
 --   * The tables can hold more scorekeepers later, but today every write
 --     requires the organizer.
+--   * One exception, for the keep-awake pinger: keep_awake() stamps the time
+--     in its own one-row "heartbeat" table. Anyone can call it, but it can
+--     only set that one timestamp (at most once every 10 minutes); it cannot
+--     touch the season, roster, matches or scorekeepers.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -413,11 +417,38 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- Keep-awake heartbeat
+-- Free Supabase projects pause after about a week without "activity", and a
+-- plain read doesn't always count. The GitHub and cron-job.org pingers
+-- (supabase/SETUP.md) call keep_awake() every day, which writes one
+-- timestamp. Calls within 10 minutes of the last write change nothing, so
+-- calling it over and over does no harm.
+-- ---------------------------------------------------------------------
+
+create table if not exists public.heartbeat (
+  id       smallint primary key default 1 check (id = 1),   -- only ever one row
+  beat_at  timestamptz not null default now()
+);
+alter table public.heartbeat enable row level security;
+revoke all on public.heartbeat from anon, authenticated;   -- no direct access; use keep_awake()
+insert into public.heartbeat (id) values (1) on conflict (id) do nothing;
+
+create or replace function public.keep_awake()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_at timestamptz;
+begin
+  update public.heartbeat set beat_at = now()
+   where id = 1 and beat_at < now() - interval '10 minutes';
+  select beat_at into v_at from public.heartbeat where id = 1;
+  return jsonb_build_object('ok', true, 'beat_at', v_at);
+end $$;
+
+-- ---------------------------------------------------------------------
 -- Function permissions
 -- ---------------------------------------------------------------------
 
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.list_scorers(), public.current_season_id() to anon, authenticated;
+grant execute on function public.list_scorers(), public.current_season_id(), public.keep_awake() to anon, authenticated;
 grant execute on function
   public.my_scorer_id(), public.i_am_organizer(),
   public.scorer_set_pin(uuid, text), public.scorer_sign_in(uuid, text),
